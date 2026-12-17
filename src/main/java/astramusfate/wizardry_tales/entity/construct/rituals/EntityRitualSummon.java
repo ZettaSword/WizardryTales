@@ -24,6 +24,7 @@ public abstract class EntityRitualSummon extends EntityRitual {
     public String getLocation() {
         return "u_necromancy";
     }
+
     @Override
     protected void ritualEnd() {
         this.playSound(WizardrySounds.BLOCK_LECTERN_LOCATE_SPELL, 1, 1);
@@ -33,24 +34,28 @@ public abstract class EntityRitualSummon extends EntityRitual {
             world.spawnEntity(entity);
         }
 
-        if(world.isRemote){
+        if (world.isRemote) {
             clientParticlesAtEnd();
         }
     }
 
-    /** Get entity to summon. You can do all stuff except for changing position.
-     *  If you want to change position yourself - override setSpecificPosition method.
-     *  This class will take care of spawning entity though.
-     *  This all is on server side.
-     *  **/
+    /**
+     * Get entity to summon. You can do all stuff except for changing position.
+     * If you want to change position yourself - override setSpecificPosition method.
+     * This class will take care of spawning entity though.
+     * This all is on server side.
+     *
+     **/
     public abstract Entity getSummon();
 
-    /** Prepare entity to be summoned. Set position and all other stuff. **/
-    public void prepareSummon(Entity entity){
+    /**
+     * Prepare entity to be summoned. Set position and all other stuff.
+     **/
+    public void prepareSummon(Entity entity) {
         entity.setPositionAndUpdate(this.posX, this.posY, this.posZ);
     }
 
-    public void clientParticlesAtEnd(){
+    public void clientParticlesAtEnd() {
         Vec3d target = new Vec3d(this.posX, 255, this.posZ);
 
         ParticleBuilder.create(ParticleBuilder.Type.BEAM).clr(ArcaneColor.colorByElement(Element.NECROMANCY).getRGB())

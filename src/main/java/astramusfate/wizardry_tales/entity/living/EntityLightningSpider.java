@@ -23,7 +23,7 @@ public class EntityLightningSpider extends EntitySpider implements ISpellCaster 
     public EntityLightningSpider(World worldIn) {
         super(worldIn);
         this.tasks.addTask(0, new EntityAIAttackSpellSmart<>(this,
-                1.0, 5,14.0f,
+                1.0, 5, 14.0f,
                 30, 50));
     }
 
@@ -32,15 +32,15 @@ public class EntityLightningSpider extends EntitySpider implements ISpellCaster 
     public List<Spell> getSpells() {
         List<Spell> spells = Lists.newArrayList();
         spells.add(Spells.lightning_disc);
-        if(this.getHealth() <= this.getMaxHealth() * 0.6f) spells.add(Spells.paralysis);
+        if (this.getHealth() <= this.getMaxHealth() * 0.6f) spells.add(Spells.paralysis);
         return spells;
     }
 
     @SubscribeEvent
-    public static void onCheckSpawnEvent(LivingSpawnEvent.CheckSpawn event){
+    public static void onCheckSpawnEvent(LivingSpawnEvent.CheckSpawn event) {
         // We have no way of checking if it's a spawner in getCanSpawnHere() so this has to be done here instead
-        if(event.getEntityLiving() instanceof EntityLightningSpider && !event.isSpawner()){
-            if(!ArrayUtils.contains(Tales.entities.mobSpawnDimensions, event.getWorld().provider.getDimension()))
+        if (event.getEntityLiving() instanceof EntityLightningSpider && !event.isSpawner()) {
+            if (!ArrayUtils.contains(Tales.entities.mobSpawnDimensions, event.getWorld().provider.getDimension()))
                 event.setResult(Event.Result.DENY);
         }
     }

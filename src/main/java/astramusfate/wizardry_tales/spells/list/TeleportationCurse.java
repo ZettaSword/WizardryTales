@@ -24,91 +24,91 @@ import net.minecraft.world.World;
 
 public class TeleportationCurse extends SpellRay {
 
-	public static final String MINIMUM_TELEPORT_DISTANCE = "minimum_teleport_distance";
-	public static final String MAXIMUM_TELEPORT_DISTANCE = "maximum_teleport_distance";
+    public static final String MINIMUM_TELEPORT_DISTANCE = "minimum_teleport_distance";
+    public static final String MAXIMUM_TELEPORT_DISTANCE = "maximum_teleport_distance";
 
-	public TeleportationCurse(){
-		super(WizardryTales.MODID,"teleportation_curse", SpellActions.POINT, false);
-		this.addProperties(MINIMUM_TELEPORT_DISTANCE, MAXIMUM_TELEPORT_DISTANCE);
-	}
+    public TeleportationCurse() {
+        super(WizardryTales.MODID, "teleportation_curse", SpellActions.POINT, false);
+        this.addProperties(MINIMUM_TELEPORT_DISTANCE, MAXIMUM_TELEPORT_DISTANCE);
+    }
 
-	@Override
-	protected boolean onEntityHit(World world, Entity target, Vec3d hit, EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers){
-		
-		if(target instanceof EntityLivingBase){
+    @Override
+    protected boolean onEntityHit(World world, Entity target, Vec3d hit, EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
 
-			EntityLivingBase entity = (EntityLivingBase)target;
+        if (target instanceof EntityLivingBase) {
 
-			entity.addPotionEffect(new PotionEffect(TalesEffects.teleportation_curse, Integer.MAX_VALUE, 0));
-			return true;
-		}
-		
-		return false;
-	}
+            EntityLivingBase entity = (EntityLivingBase) target;
 
-	@Override
-	protected boolean onBlockHit(World world, BlockPos pos, EnumFacing side, Vec3d hit, EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers){
-		return false;
-	}
+            entity.addPotionEffect(new PotionEffect(TalesEffects.teleportation_curse, Integer.MAX_VALUE, 0));
+            return true;
+        }
 
-	@Override
-	protected boolean onMiss(World world, EntityLivingBase caster, Vec3d origin, Vec3d direction, int ticksInUse, SpellModifiers modifiers){
-		return true;
-	}
-	
-	@Override
-	protected void spawnParticle(World world, double x, double y, double z, double vx, double vy, double vz){
-		world.spawnParticle(EnumParticleTypes.PORTAL, x, y - 0.5, z, 0, 0, 0);
-		ParticleBuilder.create(Type.DARK_MAGIC).pos(x, y, z).clr(0.2f, 0, 0.2f).spawn(world);
-	}
+        return false;
+    }
 
-	// Extracted as a separate method for external use
-	public static boolean teleport(EntityLivingBase entity, World world, double radius){
+    @Override
+    protected boolean onBlockHit(World world, BlockPos pos, EnumFacing side, Vec3d hit, EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
+        return false;
+    }
 
-		float angle = world.rand.nextFloat() * (float)Math.PI * 2;
+    @Override
+    protected boolean onMiss(World world, EntityLivingBase caster, Vec3d origin, Vec3d direction, int ticksInUse, SpellModifiers modifiers) {
+        return true;
+    }
 
-		int x = MathHelper.floor(entity.posX + MathHelper.sin(angle) * radius);
-		int z = MathHelper.floor(entity.posZ - MathHelper.cos(angle) * radius);
-		Integer y = BlockUtils.getNearestFloor(world,
-				new BlockPos(x, (int)entity.posY, z), (int)radius);
+    @Override
+    protected void spawnParticle(World world, double x, double y, double z, double vx, double vy, double vz) {
+        world.spawnParticle(EnumParticleTypes.PORTAL, x, y - 0.5, z, 0, 0, 0);
+        ParticleBuilder.create(Type.DARK_MAGIC).pos(x, y, z).clr(0.2f, 0, 0.2f).spawn(world);
+    }
 
-		if(world.isRemote){
+    // Extracted as a separate method for external use
+    public static boolean teleport(EntityLivingBase entity, World world, double radius) {
 
-			for(int i=0; i<10; i++){
-				double dx1 = entity.posX;
-				double dy1 = entity.posY + entity.height * world.rand.nextFloat();
-				double dz1 = entity.posZ;
-				world.spawnParticle(EnumParticleTypes.PORTAL, dx1, dy1, dz1, world.rand.nextDouble() - 0.5,
-						world.rand.nextDouble() - 0.5, world.rand.nextDouble() - 0.5);
-			}
+        float angle = world.rand.nextFloat() * (float) Math.PI * 2;
 
-			if(entity instanceof EntityPlayer) Wizardry.proxy.playBlinkEffect((EntityPlayer)entity);
-		}
+        int x = MathHelper.floor(entity.posX + MathHelper.sin(angle) * radius);
+        int z = MathHelper.floor(entity.posZ - MathHelper.cos(angle) * radius);
+        Integer y = BlockUtils.getNearestFloor(world,
+                new BlockPos(x, (int) entity.posY, z), (int) radius);
 
-		if(y != null){
+        if (world.isRemote) {
 
-			// This means stuff like snow layers is ignored, meaning when on snow-covered ground the target does
-			// not teleport 1 block above the ground.
-			if(!world.getBlockState(new BlockPos(x, y, z)).getMaterial().blocksMovement()){
-				y--;
-			}
+            for (int i = 0; i < 10; i++) {
+                double dx1 = entity.posX;
+                double dy1 = entity.posY + entity.height * world.rand.nextFloat();
+                double dz1 = entity.posZ;
+                world.spawnParticle(EnumParticleTypes.PORTAL, dx1, dy1, dz1, world.rand.nextDouble() - 0.5,
+                        world.rand.nextDouble() - 0.5, world.rand.nextDouble() - 0.5);
+            }
 
-			if(world.getBlockState(new BlockPos(x, y + 1, z)).getMaterial().blocksMovement()
-					|| world.getBlockState(new BlockPos(x, y + 2, z)).getMaterial().blocksMovement()){
-				return false;
-			}
+            if (entity instanceof EntityPlayer) Wizardry.proxy.playBlinkEffect((EntityPlayer) entity);
+        }
 
-			if(!world.isRemote){
-				entity.setPositionAndUpdate(x + 0.5, y + 1, z + 0.5);
-			}
-		}
+        if (y != null) {
 
-		return true;
-	}
+            // This means stuff like snow layers is ignored, meaning when on snow-covered ground the target does
+            // not teleport 1 block above the ground.
+            if (!world.getBlockState(new BlockPos(x, y, z)).getMaterial().blocksMovement()) {
+                y--;
+            }
 
-	@Override
-	public boolean applicableForItem(Item item) {
-		return item == TalesItems.tales_book || item == TalesItems.tales_scroll;
-	}
+            if (world.getBlockState(new BlockPos(x, y + 1, z)).getMaterial().blocksMovement()
+                    || world.getBlockState(new BlockPos(x, y + 2, z)).getMaterial().blocksMovement()) {
+                return false;
+            }
+
+            if (!world.isRemote) {
+                entity.setPositionAndUpdate(x + 0.5, y + 1, z + 0.5);
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean applicableForItem(Item item) {
+        return item == TalesItems.tales_book || item == TalesItems.tales_scroll;
+    }
 
 }

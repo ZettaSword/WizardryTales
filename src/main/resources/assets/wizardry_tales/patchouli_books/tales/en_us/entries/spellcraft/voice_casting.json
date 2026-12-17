@@ -1,0 +1,13 @@
+{
+  "name": "3. Spoken Chants",
+  "icon": "minecraft:book",
+  "category": "wizardry_tales:spellcraft",
+  "pages": [
+    {"type": "text", "text": "Voice casting is optional and client-only. Install only the Wizardry Tales mod jar. The Vosk and JNA runtime libraries and English model are included. On first use, the client verifies and installs the model locally (about 40 MB); voice casting makes no network downloads. Recognition is English-only."},
+    {"type": "text", "text": "Hold B by default, speak one chant, then release. Wait for the local model installation to finish and the MIC status to say it is ready. Recognition runs after you release the key; the transcript is normalized and submitted through the existing Chanting parser."},
+    {"type": "text", "text": "Name a chant in the wheel by editing a slot as Name | chant text. Existing playlist files remain valid. Say 'cast Name' or 'Mana cast Name' to submit a uniquely named chant from the selected playlist. Duplicate or missing names are rejected. Voice transcription never bypasses Codex knowledge, skill-tree requirements, mana, server permissions, or anti-magic."},
+    {"type": "text", "text": "While holding Push-to-Chant, you may omit the starter word because the key press already marks the chant. Trigger-only mode restricts recognition to phrases in the saved-phrase list and accepts only an exact match. The live transcript appears after you release the key."},
+    {"type": "text", "text": "Edit config/wizardry_tales_voice_triggers.txt with one English spoken phrase = full chant per line. Example: Speed = mana, apply speed. The file is UTF-8 and each player's copy is local. Phrase hints containing non-English characters are ignored. Microphone audio is held in memory only and is never sent to the server. The server validates every chant as usual."},
+    {"type": "text", "text": "Microphone audio is captured only while Push-to-Chant is held or during a player-started one-shot microphone test. A visible voice-casting indicator appears while capture is active. Audio stays in memory and is not saved or sent; only the recognized chant text is sent through the normal server-authoritative Chanting parser. The extracted model is stored at config/vosk-model-small-en-us-0.15. Voice settings can point to another local Vosk model directory. If local model setup fails, text casting and the Chanting Wheel continue to work."}
+  ]
+}

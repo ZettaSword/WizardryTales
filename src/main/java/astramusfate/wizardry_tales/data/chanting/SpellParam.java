@@ -6,16 +6,16 @@ public class SpellParam {
     private Number number = 1.0F;
     private String value = "";
 
-    public SpellParam(String name){
+    public SpellParam(String name) {
         this.name = name;
     }
 
-    public SpellParam(String name, float value){
+    public SpellParam(String name, float value) {
         this.name = name;
         this.number = value;
     }
 
-    public SpellParam(String name, String value){
+    public SpellParam(String name, String value) {
         this.name = name;
         this.value = value;
     }
@@ -24,29 +24,31 @@ public class SpellParam {
         this.number = number;
     }
 
-    public Number getNumber(){
+    public Number getNumber() {
         return number;
     }
-    public float num(){
+
+    public float num() {
         return number.floatValue();
     }
 
     public void setValue(String value) {
         this.value = value;
     }
-    public String val(){
+
+    public String val() {
         return value;
     }
 
-    public String name(){
+    public String name() {
         return name;
     }
 
-    public boolean canApply(String value){
+    public boolean canApply(String value) {
         return false;
     }
 
-    public boolean canApply(Number number){
+    public boolean canApply(Number number) {
         return true;
     }
 }

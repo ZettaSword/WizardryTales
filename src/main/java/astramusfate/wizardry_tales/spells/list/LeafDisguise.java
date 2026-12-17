@@ -17,8 +17,8 @@ public class LeafDisguise extends SpellBuff {
     }
 
     @Override
-    protected boolean applyEffects(EntityLivingBase caster, SpellModifiers spellModifiers){
-        caster.addPotionEffect(new PotionEffect(TalesEffects.leaf_disguise, (int)(getProperty(DURATION).intValue()  * spellModifiers.get(WizardryItems.duration_upgrade)), 0));
+    protected boolean applyEffects(EntityLivingBase caster, SpellModifiers spellModifiers) {
+        caster.addPotionEffect(new PotionEffect(TalesEffects.leaf_disguise, (int) (getProperty(DURATION).intValue() * spellModifiers.get(WizardryItems.duration_upgrade)), 0));
         return true;
     }
 

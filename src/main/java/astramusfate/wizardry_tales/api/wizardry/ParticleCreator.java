@@ -11,15 +11,17 @@ import java.util.Random;
 
 public class ParticleCreator {
     public static class Type {
-        /** 3D-rendered expanding ring.<p></p><b>Defaults:</b><<br>Lifetime: 6 ticks<br>Colour: white */
-        public static final ResourceLocation RING = new ResourceLocation(WizardryTales.MODID,"ring");
+        /**
+         * 3D-rendered expanding ring.<p></p><b>Defaults:</b><<br>Lifetime: 6 ticks<br>Colour: white
+         */
+        public static final ResourceLocation RING = new ResourceLocation(WizardryTales.MODID, "ring");
 
     }
-    
-    public static void createSmoke(World world, Entity entity){
+
+    public static void createSmoke(World world, Entity entity) {
         Random rand = new Random();
-        if (world.isRemote){
-            for(int i = 0; i < 20; i++){
+        if (world.isRemote) {
+            for (int i = 0; i < 20; i++) {
                 ParticleBuilder.create(ParticleBuilder.Type.CLOUD)
                         .pos(entity.posX + (rand.nextDouble() - 0.5) * entity.width, entity.posY
                                 + rand.nextDouble() * entity.height, entity.posZ + (rand.nextDouble() - 0.5) * entity.width)
@@ -31,10 +33,10 @@ public class ParticleCreator {
         }
     }
 
-    public static void createSmoke(World world, Entity entity, Color color){
+    public static void createSmoke(World world, Entity entity, Color color) {
         Random rand = new Random();
-        if (world.isRemote){
-            for(int i = 0; i < 20; i++){
+        if (world.isRemote) {
+            for (int i = 0; i < 20; i++) {
                 ParticleBuilder.create(ParticleBuilder.Type.CLOUD)
                         .pos(entity.posX + (rand.nextDouble() - 0.5) * entity.width, entity.posY
                                 + rand.nextDouble() * entity.height, entity.posZ + (rand.nextDouble() - 0.5) * entity.width)

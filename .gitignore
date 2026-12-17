@@ -1,26 +1,39 @@
-# eclipse
-bin
-*.launch
-.settings
-.metadata
-.classpath
-.project
+# Gradle outputs and caches
+.gradle/
+build/
+mcmodsrepo/
 
-# idea
-out
+# Local Minecraft development data
+run/
+/config/
+saves/
+world/
+world_nether/
+world_the_end/
+logs/
+crash-reports/
+screenshots/
+options.txt
+server.properties
+eula.txt
+
+# IDE and operating system files
+.idea/
+.vscode/
+*.iml
 *.ipr
 *.iws
-*.iml
-.idea
+.DS_Store
+Thumbs.db
 
-# gradle
-build
-.gradle
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
 
-# other
-eclipse
-run
-
-# Files from Forge MDK
-forge*changelog.txt
-liblib/
+# Local secrets and credentials
+.env
+.env.*
+local.properties
+*.jks
+*.keystore

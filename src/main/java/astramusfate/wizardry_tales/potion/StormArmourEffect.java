@@ -36,6 +36,7 @@ public class StormArmourEffect extends PotionMagicEffect {
     }
 
     @Override
-    public void performEffect(@Nonnull EntityLivingBase entity, int amplifier) {}
+    public void performEffect(@Nonnull EntityLivingBase entity, int amplifier) {
+    }
 
 }

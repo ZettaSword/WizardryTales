@@ -18,7 +18,7 @@ public class BurningDiseaseEffect extends PotionMagicEffect {
     public BurningDiseaseEffect() {
         super(true,
                 Color.RED.getRGB(), new ResourceLocation(WizardryTales.MODID, "textures/potions/burning_disease.png"));
-            this.setPotionName("potion." + WizardryTales.MODID + ":burning_disease");
+        this.setPotionName("potion." + WizardryTales.MODID + ":burning_disease");
     }
 
     @Override
@@ -28,12 +28,12 @@ public class BurningDiseaseEffect extends PotionMagicEffect {
 
     @Override
     public void performEffect(EntityLivingBase entity, int amplifier) {
-            //entity.setFire(entity.setFire(););
+        //entity.setFire(entity.setFire(););
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    protected void drawIcon(int x, int y, PotionEffect effect, net.minecraft.client.Minecraft mc){
+    protected void drawIcon(int x, int y, PotionEffect effect, net.minecraft.client.Minecraft mc) {
         Arcanist.push();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         mc.renderEngine.bindTexture(new ResourceLocation(WizardryTales.MODID,

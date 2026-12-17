@@ -1,0 +1,16 @@
+{
+  "name": "Chanting Powers",
+  "icon": "wizardry_tales:chanting_stone",
+  "category": "wizardry_tales:spellcraft",
+  "priority": true,
+  "pages": [
+    {
+      "type": "text",
+      "text": "The current list of chanting powers and their supported parameters is shown in the Chanting Codex. Press K to browse powers and see an example for each one."
+    },
+    {
+      "type": "text",
+      "text": "The Codex examples stay aligned with the installed mod version. Open it with K, choose Powers, then select an entry to see what it does, its magical requirements, and how to cast it."
+    }
+  ]
+}

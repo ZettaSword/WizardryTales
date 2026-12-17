@@ -1,6 +1,8 @@
 package astramusfate.wizardry_tales.data.cap;
 
-/** Contains stats id's to refer. Each stat at least requires 10 usages in Capability folder to be function-able. Tip is just for me and Intelij. **/
+/**
+ * Contains stats id's to refer. Each stat at least requires 10 usages in Capability folder to be function-able. Tip is just for me and Intelij.
+ **/
 public class StatIds {
     public static final int str_id = 0;
     public static final int con_id = 1;

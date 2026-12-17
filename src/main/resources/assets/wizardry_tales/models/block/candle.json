@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "wizardry_tales:items/candle_yellow"
+  }
+}

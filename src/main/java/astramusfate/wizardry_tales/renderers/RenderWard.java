@@ -25,11 +25,11 @@ public class RenderWard {
 
     // Third person
     @SubscribeEvent
-    public static void onRenderPlayerEvent(RenderPlayerEvent.Post event){
+    public static void onRenderPlayerEvent(RenderPlayerEvent.Post event) {
 
         EntityPlayer player = event.getEntityPlayer();
 
-        if(player.isPotionActive(WizardryPotions.ward) && !player.isInvisible()){
+        if (player.isPotionActive(WizardryPotions.ward) && !player.isInvisible()) {
 
             GlStateManager.pushMatrix();
             GlStateManager.enableBlend();
@@ -37,13 +37,13 @@ public class RenderWard {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
             GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
 
-            GlStateManager.translate(event.getX(), event.getY() + player.getEyeHeight()+0.35, event.getZ());
+            GlStateManager.translate(event.getX(), event.getY() + player.getEyeHeight() + 0.35, event.getZ());
 
             // GlStateManager.rotate(-entityplayer.rotationYawHead, 0, 1, 0);
             // GlStateManager.rotate(180, 1, 0, 0);
 
             Minecraft.getMinecraft().renderEngine.bindTexture(TEXTURE);
-            GlStateManager.color(1f,1f,1f,1f);
+            GlStateManager.color(1f, 1f, 1f, 1f);
             GlStateManager.rotate(-90, 1, 0, 0);
             GlStateManager.rotate(player.ticksExisted * -2, 0, 0, 1);
             Tessellator tessellator = Tessellator.getInstance();

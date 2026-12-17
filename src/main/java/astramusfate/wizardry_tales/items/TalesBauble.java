@@ -28,6 +28,7 @@ import java.util.List;
 public abstract class TalesBauble extends Item implements IBauble {
 
     private String description = "";
+
     public TalesBauble(String name) {
         super();
         this.setRegistryName(WizardryTales.MODID, name);
@@ -37,21 +38,23 @@ public abstract class TalesBauble extends Item implements IBauble {
     }
 
     public TalesBauble(String name, String description) {
-        this.description=description;
+        this.description = description;
         this.setRegistryName(WizardryTales.MODID, name);
         this.setUnlocalizedName(WizardryTales.MODID + ":" + name);
         this.setCreativeTab(TalesTabs.Items);
         this.setMaxStackSize(1);
     }
 
-    public boolean canBeTraded(){return true;}
+    public boolean canBeTraded() {
+        return true;
+    }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, net.minecraft.client.util.ITooltipFlag advanced){
-        if(!description.equals("")) {
+    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, net.minecraft.client.util.ITooltipFlag advanced) {
+        if (!description.equals("")) {
             tooltip.add(I18n.format(description));
-        }else{
+        } else {
             tooltip.add(I18n.format(getUnlocalizedName() + ".desc"));
         }
     }

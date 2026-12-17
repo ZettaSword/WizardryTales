@@ -8,26 +8,26 @@ import software.bernie.geckolib3.model.AnimatedTickingGeoModel;
 
 public class TenebriaModel extends AnimatedTickingGeoModel<EntityTenebria> {
 
-	@Override
-	public ResourceLocation getAnimationFileLocation(EntityTenebria entity) {
-		return new ResourceLocation(WizardryTales.MODID, "animations/tenebria.animation.json");
-	}
+    @Override
+    public ResourceLocation getAnimationFileLocation(EntityTenebria entity) {
+        return new ResourceLocation(WizardryTales.MODID, "animations/tenebria.animation.json");
+    }
 
-	@Override
-	public ResourceLocation getModelLocation(EntityTenebria entity) {
-		return new ResourceLocation(WizardryTales.MODID, "geo/tenebria.geo.json");
-	}
+    @Override
+    public ResourceLocation getModelLocation(EntityTenebria entity) {
+        return new ResourceLocation(WizardryTales.MODID, "geo/tenebria.geo.json");
+    }
 
-	@Override
-	public ResourceLocation getTextureLocation(EntityTenebria entity) {
-		return new ResourceLocation(WizardryTales.MODID, "textures/entity/gods/tenebria.png");
-	}
+    @Override
+    public ResourceLocation getTextureLocation(EntityTenebria entity) {
+        return new ResourceLocation(WizardryTales.MODID, "textures/entity/gods/tenebria.png");
+    }
 
-	@SuppressWarnings({ "rawtypes"})
-	@Override
-	public void setLivingAnimations(EntityTenebria entity, Integer uniqueID, AnimationEvent customPredicate) {
-		super.setLivingAnimations(entity, uniqueID, customPredicate);
-	}
+    @SuppressWarnings({"rawtypes"})
+    @Override
+    public void setLivingAnimations(EntityTenebria entity, Integer uniqueID, AnimationEvent customPredicate) {
+        super.setLivingAnimations(entity, uniqueID, customPredicate);
+    }
 
 
 }

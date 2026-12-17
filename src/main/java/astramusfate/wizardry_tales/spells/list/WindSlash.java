@@ -29,12 +29,12 @@ public class WindSlash extends SpellRay {
 
     @Override
     protected boolean onEntityHit(World world, Entity target, Vec3d hit, @Nullable EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
-        if(target instanceof EntityLivingBase) {
+        if (target instanceof EntityLivingBase) {
             target.setFire(0);
             target.attackEntityFrom(new DamageSource(MagicDamage.DamageType.BLAST.name()), this.getProperty(DAMAGE).intValue() * modifiers.get(SpellModifiers.POTENCY));
-            if(caster != null) {
+            if (caster != null) {
                 EntityUtils.applyStandardKnockback(caster, (EntityLivingBase) target, 0.4F);
-            }else{
+            } else {
                 Selena.pushOne((EntityLivingBase) target, 0.4F);
             }
             return true;
@@ -45,12 +45,12 @@ public class WindSlash extends SpellRay {
     @Override
     protected boolean onBlockHit(World world, BlockPos pos, EnumFacing side, Vec3d hit, @Nullable EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
         IBlockState state = world.getBlockState(pos);
-        if(state.getBlockHardness(world, pos) == 0.0f || state.getBlock() == Blocks.WEB
-                || state.getBlock() == Blocks.LEAVES || state.getBlock() == Blocks.LEAVES2){
+        if (state.getBlockHardness(world, pos) == 0.0f || state.getBlock() == Blocks.WEB
+                || state.getBlock() == Blocks.LEAVES || state.getBlock() == Blocks.LEAVES2) {
             world.destroyBlock(pos, false);
             return true;
         }
-        if(state.getBlock() == Blocks.FIRE){
+        if (state.getBlock() == Blocks.FIRE) {
             world.setBlockToAir(pos);
         }
         return false;

@@ -10,17 +10,17 @@ import javax.annotation.Nonnull;
 
 public class RenderMushroom extends GeoEntityRenderer<EntityMushroom> {
 
-	public RenderMushroom(RenderManager renderManager) {
-		super(renderManager, new MushroomModel());
-	}
+    public RenderMushroom(RenderManager renderManager) {
+        super(renderManager, new MushroomModel());
+    }
 
-	@Override
-	public void doRender(@Nonnull EntityMushroom entity, double x, double y, double z, float entityYaw, float partialTicks) {
-		super.doRender(entity, x, y, z, entityYaw, partialTicks);
-	}
+    @Override
+    public void doRender(@Nonnull EntityMushroom entity, double x, double y, double z, float entityYaw, float partialTicks) {
+        super.doRender(entity, x, y, z, entityYaw, partialTicks);
+    }
 
-	@Override
-	public void renderEarly(EntityMushroom animatable, float ticks, float red, float green, float blue, float partialTicks) {
-		Arcanist.scale(1.0f);
-	}
+    @Override
+    public void renderEarly(EntityMushroom animatable, float ticks, float red, float green, float blue, float partialTicks) {
+        Arcanist.scale(1.0f);
+    }
 }

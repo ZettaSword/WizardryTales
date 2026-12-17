@@ -7,11 +7,12 @@ import electroblob.wizardry.util.WandHelper;
 import net.minecraft.creativetab.CreativeTabs;
 
 public class TalesWandUpgrade extends ItemWandUpgrade {
-    public TalesWandUpgrade(){
+    public TalesWandUpgrade() {
         super();
         setCreativeTab(TalesTabs.Items);
     }
-    public TalesWandUpgrade(CreativeTabs tab){
+
+    public TalesWandUpgrade(CreativeTabs tab) {
         super();
         setCreativeTab(tab);
     }

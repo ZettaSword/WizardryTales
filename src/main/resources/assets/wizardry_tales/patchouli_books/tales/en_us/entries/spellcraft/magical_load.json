@@ -1,0 +1,27 @@
+{
+  "name": "Magical Strain",
+  "icon": "wizardry_tales:chanting_stone",
+  "category": "wizardry_tales:spellcraft",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Mana pays the energy cost of a cast. Magical Strain tracks exertion that builds across successful Chants. The Codex lists every feature; the shared skill tree trains Wand Casting or Chanting capability. Wand Casting does not generate Magical Strain."
+    },
+    {
+      "type": "text",
+      "text": "Strain is calculated from a Chant's action cost, affected targets or blocks, parameters, and shape. Large workloads and stronger potency, size, range, or duration can add more strain. Restore adds strain as each recorded block is successfully restored and stops when the strain limit is reached."
+    },
+    {
+      "type": "text",
+      "text": "Every successful Chant has a configurable minimum strain cost. Magical mastery and racial modifiers are applied before that minimum, so weak Chants still build exhaustion. Rapid casts increase one exertion multiplier shared across powers and casting methods."
+    },
+    {
+      "type": "text",
+      "text": "Successful magic adds strain based on its workload. Strain recovers over time and does not disappear when a spell ends, when you log out, or when the server restarts. At high strain, spells become less efficient; severe strain can apply Weakness and Slowness, critical strain blocks advanced magic, and maximum strain prevents further casting until recovery. Thresholds and effects are configurable."
+    },
+    {
+      "type": "text",
+      "text": "Strain recovers gradually after its recovery delay. Severe strain can cause Weakness and Slowness, critical strain blocks advanced Chants, and maximum strain prevents further casting until recovery. Infinite mana does not grant strain immunity. Use /chanting status to view strain; operators can set it with /chanting strain <player> <amount|clear> or toggle immunity with /chanting strainimmunity <player> <true|false>."
+    }
+  ]
+}

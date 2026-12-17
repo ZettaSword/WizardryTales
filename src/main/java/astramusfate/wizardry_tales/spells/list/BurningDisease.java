@@ -34,9 +34,9 @@ public class BurningDisease extends SpellRay {
     @Override
     protected boolean onEntityHit(World world, Entity target, Vec3d hit, @Nullable EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
 
-        if(EntityUtils.isLiving(target)){
-            ((EntityLivingBase)target).addPotionEffect(new PotionEffect(TalesEffects.burning_disease,
-                    (int)(getProperty(EFFECT_DURATION).floatValue() * modifiers.get(Sage.DURATION)),
+        if (EntityUtils.isLiving(target)) {
+            ((EntityLivingBase) target).addPotionEffect(new PotionEffect(TalesEffects.burning_disease,
+                    (int) (getProperty(EFFECT_DURATION).floatValue() * modifiers.get(Sage.DURATION)),
                     getProperty(EFFECT_STRENGTH).intValue()));
 
             return true;
@@ -56,7 +56,7 @@ public class BurningDisease extends SpellRay {
     }
 
     @Override
-    protected void spawnParticle(World world, double x, double y, double z, double vx, double vy, double vz){
+    protected void spawnParticle(World world, double x, double y, double z, double vx, double vy, double vz) {
         world.spawnParticle(EnumParticleTypes.FLAME, x, y, z, 0, 0, 0);
     }
 

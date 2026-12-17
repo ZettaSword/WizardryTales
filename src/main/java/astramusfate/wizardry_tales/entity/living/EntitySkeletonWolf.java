@@ -38,13 +38,13 @@ public class EntitySkeletonWolf extends EntityWolf implements ISpellCaster {
     public EntitySkeletonWolf(World worldIn) {
         super(worldIn);
         this.tasks.addTask(3, new EntityAIAttackSpellSmart<>(this,
-                1.0, 5,14.0f,
+                1.0, 5, 14.0f,
                 30, 50));
     }
 
     @Override
     public boolean isPotionApplicable(PotionEffect potioneffectIn) {
-        if(potioneffectIn.getPotion() == MobEffects.WITHER) return false;
+        if (potioneffectIn.getPotion() == MobEffects.WITHER) return false;
         return super.isPotionApplicable(potioneffectIn);
     }
 
@@ -64,15 +64,15 @@ public class EntitySkeletonWolf extends EntityWolf implements ISpellCaster {
     public List<Spell> getSpells() {
         List<Spell> spells = Lists.newArrayList();
         spells.add(Spells.darkness_orb);
-        if(this.getHealth() <= this.getMaxHealth() * 0.7f) spells.add(Spells.banish);
+        if (this.getHealth() <= this.getMaxHealth() * 0.7f) spells.add(Spells.banish);
         return spells;
     }
 
     @SubscribeEvent
-    public static void onCheckSpawnEvent(LivingSpawnEvent.CheckSpawn event){
+    public static void onCheckSpawnEvent(LivingSpawnEvent.CheckSpawn event) {
         // We have no way of checking if it's a spawner in getCanSpawnHere() so this has to be done here instead
-        if(event.getEntityLiving() instanceof EntitySkeletonWolf && !event.isSpawner()){
-            if(!ArrayUtils.contains(Tales.entities.mobSpawnDimensions, event.getWorld().provider.getDimension()))
+        if (event.getEntityLiving() instanceof EntitySkeletonWolf && !event.isSpawner()) {
+            if (!ArrayUtils.contains(Tales.entities.mobSpawnDimensions, event.getWorld().provider.getDimension()))
                 event.setResult(Event.Result.DENY);
         }
     }
@@ -85,39 +85,30 @@ public class EntitySkeletonWolf extends EntityWolf implements ISpellCaster {
     @Override
     public boolean processInteract(EntityPlayer player, @Nonnull EnumHand hand) {
         ItemStack itemstack = player.getHeldItem(hand);
-        if (!itemstack.isEmpty()){
-            if (itemstack.getItem() == TalesItems.infinite_summon){
+        if (!itemstack.isEmpty()) {
+            if (itemstack.getItem() == TalesItems.infinite_summon) {
                 return true;
             }
         }
-        if (this.isTamed())
-        {
-            if (!itemstack.isEmpty())
-            {
-                if (itemstack.getItem() == Items.BONE)
-                {
+        if (this.isTamed()) {
+            if (!itemstack.isEmpty()) {
+                if (itemstack.getItem() == Items.BONE) {
 
-                    if (this.getHealth() < 20.0F)
-                    {
-                        if (!player.capabilities.isCreativeMode)
-                        {
+                    if (this.getHealth() < 20.0F) {
+                        if (!player.capabilities.isCreativeMode) {
                             itemstack.shrink(1);
                         }
 
                         this.heal(4);
                         return true;
                     }
-                }
-                else if (itemstack.getItem() == Items.DYE)
-                {
+                } else if (itemstack.getItem() == Items.DYE) {
                     EnumDyeColor enumdyecolor = EnumDyeColor.byDyeDamage(itemstack.getMetadata());
 
-                    if (enumdyecolor != this.getCollarColor())
-                    {
+                    if (enumdyecolor != this.getCollarColor()) {
                         this.setCollarColor(enumdyecolor);
 
-                        if (!player.capabilities.isCreativeMode)
-                        {
+                        if (!player.capabilities.isCreativeMode) {
                             itemstack.shrink(1);
                         }
 
@@ -126,37 +117,29 @@ public class EntitySkeletonWolf extends EntityWolf implements ISpellCaster {
                 }
             }
 
-            if (this.isOwner(player) && !this.world.isRemote && !this.isBreedingItem(itemstack))
-            {
+            if (this.isOwner(player) && !this.world.isRemote && !this.isBreedingItem(itemstack)) {
                 this.aiSit.setSitting(!this.isSitting());
                 this.isJumping = false;
                 this.navigator.clearPath();
                 this.setAttackTarget(null);
             }
-        }
-        else if (itemstack.getItem() == Items.BONE && !this.isAngry())
-        {
-            if (!player.capabilities.isCreativeMode)
-            {
+        } else if (itemstack.getItem() == Items.BONE && !this.isAngry()) {
+            if (!player.capabilities.isCreativeMode) {
                 itemstack.shrink(1);
             }
 
-            if (!this.world.isRemote)
-            {
-                if (this.rand.nextInt(3) == 0 && !net.minecraftforge.event.ForgeEventFactory.onAnimalTame(this, player))
-                {
+            if (!this.world.isRemote) {
+                if (this.rand.nextInt(3) == 0 && !net.minecraftforge.event.ForgeEventFactory.onAnimalTame(this, player)) {
                     this.setTamedBy(player);
                     this.navigator.clearPath();
                     this.setAttackTarget(null);
                     this.aiSit.setSitting(true);
                     this.setHealth(20.0F);
                     this.playTameEffect(true);
-                    this.world.setEntityState(this, (byte)7);
-                }
-                else
-                {
+                    this.world.setEntityState(this, (byte) 7);
+                } else {
                     this.playTameEffect(false);
-                    this.world.setEntityState(this, (byte)6);
+                    this.world.setEntityState(this, (byte) 6);
                 }
             }
 
@@ -169,31 +152,27 @@ public class EntitySkeletonWolf extends EntityWolf implements ISpellCaster {
 
     @Override
     public boolean attackEntityFrom(@Nonnull DamageSource source, float amount) {
-        if(source == DamageSource.DROWN) return false;
+        if (source == DamageSource.DROWN) return false;
         return super.attackEntityFrom(source, amount);
     }
 
     @Override
-    protected void playStepSound(@Nonnull BlockPos pos, @Nonnull Block blockIn)
-    {
+    protected void playStepSound(@Nonnull BlockPos pos, @Nonnull Block blockIn) {
         this.playSound(SoundEvents.ENTITY_SKELETON_STEP, 0.15F, 1.0F);
     }
 
     @Override
-    protected SoundEvent getHurtSound(@Nonnull DamageSource damageSourceIn)
-    {
+    protected SoundEvent getHurtSound(@Nonnull DamageSource damageSourceIn) {
         return SoundEvents.ENTITY_SKELETON_HURT;
     }
 
     @Override
-    protected SoundEvent getDeathSound()
-    {
+    protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_SKELETON_DEATH;
     }
 
     @Override
-    protected SoundEvent getAmbientSound()
-    {
+    protected SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_SKELETON_AMBIENT;
     }
 }

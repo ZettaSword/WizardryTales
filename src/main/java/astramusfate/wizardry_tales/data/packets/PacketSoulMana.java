@@ -7,30 +7,31 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
-public class PacketSoulMana implements IMessage
-{
+public class PacketSoulMana implements IMessage {
     public double mana;
 
-    public PacketSoulMana(){}
+    public PacketSoulMana() {
+    }
 
-    public PacketSoulMana(double mana){
+    public PacketSoulMana(double mana) {
         this.mana = mana;
     }
 
-    @Override public void toBytes(ByteBuf buf) {
+    @Override
+    public void toBytes(ByteBuf buf) {
         buf.writeDouble(this.mana);
     }
 
-    @Override public void fromBytes(ByteBuf buf) {
+    @Override
+    public void fromBytes(ByteBuf buf) {
         this.mana = buf.readDouble();
     }
 
-    public static class PacketHandler implements IMessageHandler<PacketSoulMana, IMessage>
-    {
+    public static class PacketHandler implements IMessageHandler<PacketSoulMana, IMessage> {
 
-        @Override public IMessage onMessage(PacketSoulMana message, MessageContext ctx)
-        {
-            if(ctx.side.isClient()) {
+        @Override
+        public IMessage onMessage(PacketSoulMana message, MessageContext ctx) {
+            if (ctx.side.isClient()) {
                 Minecraft.getMinecraft().addScheduledTask(() -> WizardryTales.proxy.handleSoulMana(message));
             }
 

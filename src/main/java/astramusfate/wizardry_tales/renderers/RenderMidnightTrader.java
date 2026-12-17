@@ -13,28 +13,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 
 @SideOnly(Side.CLIENT)
-public class RenderMidnightTrader extends RenderLiving<EntityMidnightTrader>
-{
+public class RenderMidnightTrader extends RenderLiving<EntityMidnightTrader> {
     private static final ResourceLocation MIDNIGHT_TEXTURES = new ResourceLocation(WizardryTales.MODID
-            ,"textures/entity/midnight/midnight_trader.png");
-    public RenderMidnightTrader(RenderManager renderManagerIn)
-    {
+            , "textures/entity/midnight/midnight_trader.png");
+
+    public RenderMidnightTrader(RenderManager renderManagerIn) {
         super(renderManagerIn, new ModelVillager(0.0F), 0.5F);
     }
 
     @Nonnull
-    public ModelVillager getMainModel()
-    {
-        return (ModelVillager)super.getMainModel();
+    public ModelVillager getMainModel() {
+        return (ModelVillager) super.getMainModel();
     }
 
-    protected ResourceLocation getEntityTexture(EntityMidnightTrader entity)
-    {
+    protected ResourceLocation getEntityTexture(EntityMidnightTrader entity) {
         return MIDNIGHT_TEXTURES;
     }
 
-    protected void preRenderCallback(@Nonnull EntityMidnightTrader entitylivingbaseIn, float partialTickTime)
-    {
+    protected void preRenderCallback(@Nonnull EntityMidnightTrader entitylivingbaseIn, float partialTickTime) {
         float f = 0.9375F;
         this.shadowSize = 0.5F;
 

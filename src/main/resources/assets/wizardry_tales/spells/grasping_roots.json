@@ -1,0 +1,24 @@
+{
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": false,
+    "dispensers": false,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "apprentice",
+  "element": "earth",
+  "type": "alteration",
+  "cost": 25,
+  "chargeup": 5,
+  "cooldown": 40,
+  "base_properties": {
+    "effect_radius": 6.0,
+    "effect_duration": 80,
+    "damage": 3.0
+  }
+}

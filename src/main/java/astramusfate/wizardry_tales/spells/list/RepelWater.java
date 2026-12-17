@@ -8,7 +8,7 @@ import net.minecraft.item.Item;
 
 public class RepelWater extends SpellBuff {
     public RepelWater() {
-        super(WizardryTales.MODID, "repel_water", 64/255f, 124/255f, 223/255f, () -> TalesEffects.repel);
+        super(WizardryTales.MODID, "repel_water", 64 / 255f, 124 / 255f, 223 / 255f, () -> TalesEffects.repel);
     }
 
     @Override

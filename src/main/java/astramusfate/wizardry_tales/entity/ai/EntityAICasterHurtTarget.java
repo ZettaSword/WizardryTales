@@ -5,37 +5,28 @@ import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAITarget;
 
-public class EntityAICasterHurtTarget extends EntityAITarget
-{
+public class EntityAICasterHurtTarget extends EntityAITarget {
     ISummonedCreature summon;
     EntityCreature creature;
     EntityLivingBase attacker;
     private int timestamp;
 
-    public EntityAICasterHurtTarget(ISummonedCreature summon, EntityCreature entityCreature)
-    {
+    public EntityAICasterHurtTarget(ISummonedCreature summon, EntityCreature entityCreature) {
         super(entityCreature, false);
         this.creature = entityCreature;
         this.summon = summon;
         this.setMutexBits(1);
     }
 
-    public boolean shouldExecute()
-    {
-        if (this.summon.getCaster() == null)
-        {
+    public boolean shouldExecute() {
+        if (this.summon.getCaster() == null) {
             return false;
-        }
-        else
-        {
+        } else {
             EntityLivingBase entitylivingbase = this.summon.getCaster();
 
-            if (entitylivingbase == null)
-            {
+            if (entitylivingbase == null) {
                 return false;
-            }
-            else
-            {
+            } else {
                 this.attacker = entitylivingbase.getLastAttackedEntity();
                 int i = entitylivingbase.getLastAttackedEntityTime();
                 return i != this.timestamp && this.isSuitableTarget(this.attacker, false);
@@ -43,13 +34,11 @@ public class EntityAICasterHurtTarget extends EntityAITarget
         }
     }
 
-    public void startExecuting()
-    {
+    public void startExecuting() {
         this.taskOwner.setAttackTarget(this.attacker);
         EntityLivingBase entitylivingbase = this.summon.getCaster();
 
-        if (entitylivingbase != null)
-        {
+        if (entitylivingbase != null) {
             this.timestamp = entitylivingbase.getLastAttackedEntityTime();
         }
 

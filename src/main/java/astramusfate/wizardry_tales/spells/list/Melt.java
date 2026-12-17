@@ -27,96 +27,97 @@ import net.minecraft.world.World;
 
 public class Melt extends SpellRay {
 
-	public Melt(){
-		super(WizardryTales.MODID,"melt", SpellActions.POINT, false);
-		this.soundValues(1, 1, 0.4f);
-		addProperties(DAMAGE, BURN_DURATION);
-		this.hitLiquids(true);
-		this.ignoreUncollidables(false);
-	}
+    public Melt() {
+        super(WizardryTales.MODID, "melt", SpellActions.POINT, false);
+        this.soundValues(1, 1, 0.4f);
+        addProperties(DAMAGE, BURN_DURATION);
+        this.hitLiquids(true);
+        this.ignoreUncollidables(false);
+    }
 
-	@Override
-	protected boolean onEntityHit(World world, Entity target, Vec3d hit, EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers){
-		
-		if(EntityUtils.isLiving(target)){
+    @Override
+    protected boolean onEntityHit(World world, Entity target, Vec3d hit, EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
 
-			if(target instanceof EntitySnowman || target instanceof EntityIceWraith || target instanceof EntityIceGiant){
-				target.attackEntityFrom(MagicDamage.causeDirectMagicDamage(caster, DamageType.FIRE),
-						getProperty(DAMAGE).floatValue() * modifiers.get(SpellModifiers.POTENCY));
-			}
+        if (EntityUtils.isLiving(target)) {
 
-			if(MagicDamage.isEntityImmune(DamageType.FIRE, target)){
-				if(!world.isRemote && caster instanceof EntityPlayer) ((EntityPlayer)caster).sendStatusMessage(
-						new TextComponentTranslation("spell.resist", target.getName(), this.getNameForTranslationFormatted()), true);
-			}else{
-				target.setFire((int)(getProperty(BURN_DURATION).floatValue() * modifiers.get(WizardryItems.duration_upgrade)));
-			}
+            if (target instanceof EntitySnowman || target instanceof EntityIceWraith || target instanceof EntityIceGiant) {
+                target.attackEntityFrom(MagicDamage.causeDirectMagicDamage(caster, DamageType.FIRE),
+                        getProperty(DAMAGE).floatValue() * modifiers.get(SpellModifiers.POTENCY));
+            }
 
-			if(target.isBurning()) target.extinguish();
+            if (MagicDamage.isEntityImmune(DamageType.FIRE, target)) {
+                if (!world.isRemote && caster instanceof EntityPlayer) ((EntityPlayer) caster).sendStatusMessage(
+                        new TextComponentTranslation("spell.resist", target.getName(), this.getNameForTranslationFormatted()), true);
+            } else {
+                target.setFire((int) (getProperty(BURN_DURATION).floatValue() * modifiers.get(WizardryItems.duration_upgrade)));
+            }
 
-			return true;
-		}
-		
-		return false; // If the spell hit a non-living entity
-	}
+            if (target.isBurning()) target.extinguish();
 
-	@Override
-	protected boolean onBlockHit(World world, BlockPos pos, EnumFacing side, Vec3d hit, EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers){
+            return true;
+        }
 
-		if(!world.isRemote && BlockUtils.canPlaceBlock(caster, world, pos)){
-			melt(world, pos, true);
-		}
-		
-		return true; // Always succeeds if it hits a block
-	}
+        return false; // If the spell hit a non-living entity
+    }
 
-	@Override
-	protected boolean onMiss(World world, EntityLivingBase caster, Vec3d origin, Vec3d direction, int ticksInUse, SpellModifiers modifiers){
-		return false;
-	}
+    @Override
+    protected boolean onBlockHit(World world, BlockPos pos, EnumFacing side, Vec3d hit, EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
 
-	@Override
-	protected void spawnParticle(World world, double x, double y, double z, double vx, double vy, double vz){
-		world.spawnParticle(EnumParticleTypes.FLAME, x, y, z, 0, 0, 0);
-	}
+        if (!world.isRemote && BlockUtils.canPlaceBlock(caster, world, pos)) {
+            melt(world, pos, true);
+        }
+
+        return true; // Always succeeds if it hits a block
+    }
+
+    @Override
+    protected boolean onMiss(World world, EntityLivingBase caster, Vec3d origin, Vec3d direction, int ticksInUse, SpellModifiers modifiers) {
+        return false;
+    }
+
+    @Override
+    protected void spawnParticle(World world, double x, double y, double z, double vx, double vy, double vz) {
+        world.spawnParticle(EnumParticleTypes.FLAME, x, y, z, 0, 0, 0);
+    }
 
 
-	/**
-	 * Freezes the given block, either by turning water to ice, lava to obsidian/cobblestone or by placing snow on top
-	 * of it if possible.
-	 * @param world The world the block is in
-	 * @param pos The position of the block to freeze
-	 * @param meltToLava True to melt some blocks to lava state, false to leave it unchanged
-	 * @return True if any blocks were changed, false if not.
-	 */
-	public static boolean melt(World world, BlockPos pos, boolean meltToLava){
+    /**
+     * Freezes the given block, either by turning water to ice, lava to obsidian/cobblestone or by placing snow on top
+     * of it if possible.
+     *
+     * @param world      The world the block is in
+     * @param pos        The position of the block to freeze
+     * @param meltToLava True to melt some blocks to lava state, false to leave it unchanged
+     * @return True if any blocks were changed, false if not.
+     */
+    public static boolean melt(World world, BlockPos pos, boolean meltToLava) {
 
-		IBlockState state = world.getBlockState(pos);
-		Block block = state.getBlock();
+        IBlockState state = world.getBlockState(pos);
+        Block block = state.getBlock();
 
-		if((state.getMaterial() == Material.ICE || block == Blocks.ICE || block == Blocks.FROSTED_ICE)){
-			world.setBlockState(pos, Blocks.WATER.getDefaultState());
-		}else if(meltToLava && (state.getMaterial() == Material.ROCK || block == Blocks.OBSIDIAN || block == Blocks.COBBLESTONE
-				|| block == Blocks.COBBLESTONE_WALL || block == Blocks.MOSSY_COBBLESTONE
-				|| block == Blocks.STONE)){
-			world.setBlockState(pos, Blocks.LAVA.getDefaultState());
-		}else if(BlockUtils.canBlockBeReplaced(world, pos.up()) && world.getBlockState(pos.up()).getBlock() == Blocks.SNOW_LAYER){
-			world.setBlockState(pos.up(), Blocks.AIR.getDefaultState());
-		}else if(block == Blocks.GRASS || block == Blocks.DIRT){
-			world.setBlockState(pos, Blocks.SAND.getDefaultState());
-		}else if(block == Blocks.SAND){
-			world.setBlockState(pos, Blocks.GLASS.getDefaultState());
-		}else if(meltToLava && block == Blocks.GLASS){
-			world.setBlockState(pos, Blocks.LAVA.getDefaultState());
-		}else{
-			return false;
-		}
+        if ((state.getMaterial() == Material.ICE || block == Blocks.ICE || block == Blocks.FROSTED_ICE)) {
+            world.setBlockState(pos, Blocks.WATER.getDefaultState());
+        } else if (meltToLava && (state.getMaterial() == Material.ROCK || block == Blocks.OBSIDIAN || block == Blocks.COBBLESTONE
+                || block == Blocks.COBBLESTONE_WALL || block == Blocks.MOSSY_COBBLESTONE
+                || block == Blocks.STONE)) {
+            world.setBlockState(pos, Blocks.LAVA.getDefaultState());
+        } else if (BlockUtils.canBlockBeReplaced(world, pos.up()) && world.getBlockState(pos.up()).getBlock() == Blocks.SNOW_LAYER) {
+            world.setBlockState(pos.up(), Blocks.AIR.getDefaultState());
+        } else if (block == Blocks.GRASS || block == Blocks.DIRT) {
+            world.setBlockState(pos, Blocks.SAND.getDefaultState());
+        } else if (block == Blocks.SAND) {
+            world.setBlockState(pos, Blocks.GLASS.getDefaultState());
+        } else if (meltToLava && block == Blocks.GLASS) {
+            world.setBlockState(pos, Blocks.LAVA.getDefaultState());
+        } else {
+            return false;
+        }
 
-		return true;
-	}
+        return true;
+    }
 
-	@Override
-	public boolean applicableForItem(Item item) {
-		return item == TalesItems.tales_book || item == TalesItems.tales_scroll;
-	}
+    @Override
+    public boolean applicableForItem(Item item) {
+        return item == TalesItems.tales_book || item == TalesItems.tales_scroll;
+    }
 }

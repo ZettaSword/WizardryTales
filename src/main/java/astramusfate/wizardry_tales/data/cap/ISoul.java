@@ -6,53 +6,78 @@ import net.minecraft.entity.player.EntityPlayer;
 import java.util.Map;
 
 public interface ISoul {
- void addMana(EntityPlayer player, double add);
- void setMP(EntityPlayer player, double set);
- void addMaxMana(EntityPlayer player, double add);
- void setMaxMP(EntityPlayer player, double set);
+    void addMana(EntityPlayer player, double add);
 
- void setCooldown(EntityPlayer player, int set);
- void setCooldown(int set);
- void decreaseCooldown(EntityPlayer player, int decrease);
+    void setMP(EntityPlayer player, double set);
 
- int getCooldown();
+    void addMaxMana(EntityPlayer player, double add);
 
- void addMana(double add);
- void setMP(double set);
- void addMaxMana(double add);
- void setMaxMP(double set);
+    void setMaxMP(EntityPlayer player, double set);
 
- double getMP();
- double getMaxMP();
+    void setCooldown(EntityPlayer player, int set);
 
- int getMode();
- void setMode(EntityPlayer player, int mode);
- void setMode(int mode);
+    void setCooldown(int set);
 
- String getRace();
- void setRace(EntityPlayer player, String race);
- void setRace(String race);
+    void decreaseCooldown(EntityPlayer player, int decrease);
 
- void addStat(EntityPlayer player, int id, int amount);
- void setStat(EntityPlayer player, int id, int amount);
- void setStat(int id, int amount);
- int getStat(int id);
+    int getCooldown();
+
+    void addMana(double add);
+
+    void setMP(double set);
+
+    void addMaxMana(double add);
+
+    void setMaxMP(double set);
+
+    double getMP();
+
+    double getMaxMP();
+
+    int getMode();
+
+    void setMode(EntityPlayer player, int mode);
+
+    void setMode(int mode);
+
+    String getRace();
+
+    void setRace(EntityPlayer player, String race);
+
+    void setRace(String race);
+
+    void addStat(EntityPlayer player, int id, int amount);
+
+    void setStat(EntityPlayer player, int id, int amount);
+
+    void setStat(int id, int amount);
+
+    int getStat(int id);
 
 
- void sync(EntityPlayer player);
- void syncMana(EntityPlayer player, double mana);
- void syncMaxMana(EntityPlayer player, double maxMana);
- void syncCooldown(EntityPlayer player, int cooldown);
- void syncMode(EntityPlayer player, int mode);
- void syncRace(EntityPlayer player, String race);
- void syncStat(EntityPlayer player, int id, int stat);
+    void sync(EntityPlayer player);
 
- void syncLearnedSpells(EntityPlayer player);
- void syncLearnSpell(EntityPlayer player, Spell spell);
- void setLearnedSpells(EntityPlayer player, Map<Spell, Integer> spellsLearned);
+    void syncMana(EntityPlayer player, double mana);
 
- void learnSpell(EntityPlayer player, Spell spell);
- int getLearned(Spell spell);
+    void syncMaxMana(EntityPlayer player, double maxMana);
 
- Map<Spell, Integer> getLearnedSpells();
+    void syncCooldown(EntityPlayer player, int cooldown);
+
+    void syncMode(EntityPlayer player, int mode);
+
+    void syncRace(EntityPlayer player, String race);
+
+    void syncStat(EntityPlayer player, int id, int stat);
+
+    void syncLearnedSpells(EntityPlayer player);
+
+    void syncLearnSpell(EntityPlayer player, Spell spell);
+
+    void setLearnedSpells(EntityPlayer player, Map<Spell, Integer> spellsLearned);
+
+    void learnSpell(EntityPlayer player, Spell spell);
+
+    int getLearned(Spell spell);
+
+    Map<Spell, Integer> getLearnedSpells();
 }

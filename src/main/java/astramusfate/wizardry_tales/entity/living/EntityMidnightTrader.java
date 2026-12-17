@@ -59,15 +59,21 @@ import static electroblob.wizardry.entity.living.EntityWizard.getBookStackForSpe
 public class EntityMidnightTrader extends EntityCreature implements INpc, IMerchant, IRendaCreature, IRandomTrading {
     private int lifetime = -1;
     private UUID casterUUID;
-    /** Trades. */
+    /**
+     * Trades.
+     */
     private MerchantRecipeList trades;
-    /** Current customer. */
+    /**
+     * Current customer.
+     */
     @Nullable
     private EntityPlayer customer;
 
     private int timeUntilReset;
 
-    /** addDefaultEquipmentAndRecipies is called if this is true */
+    /**
+     * addDefaultEquipmentAndRecipies is called if this is true
+     */
     private boolean updateRecipes;
 
     public EntityMidnightTrader(World worldIn) {
@@ -75,7 +81,7 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
     }
 
     @Override
-    protected void applyEntityAttributes(){
+    protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0);
         this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(5);
@@ -83,24 +89,24 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
 
 
     @Override
-    protected void updateAITasks(){
-        if(!this.isTrading() && this.timeUntilReset > 0){
+    protected void updateAITasks() {
+        if (!this.isTrading() && this.timeUntilReset > 0) {
 
             --this.timeUntilReset;
 
-            if(this.timeUntilReset <= 0){
+            if (this.timeUntilReset <= 0) {
 
-                if(this.updateRecipes){
+                if (this.updateRecipes) {
 
-                    for(MerchantRecipe merchantrecipe : this.trades){
+                    for (MerchantRecipe merchantrecipe : this.trades) {
 
-                        if(merchantrecipe.isRecipeDisabled()){
+                        if (merchantrecipe.isRecipeDisabled()) {
                             // Increases the number of allowed uses of a disabled recipe by a random number.
                             merchantrecipe.increaseMaxTradeUses(this.rand.nextInt(6) + this.rand.nextInt(6) + 2);
                         }
                     }
 
-                    if(this.trades.size() < 12){
+                    if (this.trades.size() < 12) {
                         this.addRandomRecipes(1);
                     }
 
@@ -118,7 +124,7 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
     public void onEntityUpdate() {
         super.onEntityUpdate();
 
-        if(Solver.doEvery(this,4) && this.getHealth() < this.getMaxHealth() * 0.5f){
+        if (Solver.doEvery(this, 4) && this.getHealth() < this.getMaxHealth() * 0.5f) {
             Alchemy.applyPotion(this, Solver.duration(6), MobEffects.INVISIBILITY);
         }
     }
@@ -129,10 +135,12 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
         super.damageEntity(damageSrc, damageAmount);
     }
 
-    private Element getElement(){return Element.NECROMANCY;}
+    private Element getElement() {
+        return Element.NECROMANCY;
+    }
 
     @SuppressWarnings("Deprecation")
-    private ItemStack getRandomItemOfTier(Tier tier){
+    private ItemStack getRandomItemOfTier(Tier tier) {
 
         int randomiser;
 
@@ -146,24 +154,24 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
         specialismSpells.removeIf(s -> !s.isEnabled(SpellProperties.Context.BOOK));
 
         // This code is sooooooo much neater with the new filter system!
-        switch(tier){
+        switch (tier) {
 
             case NOVICE:
                 randomiser = rand.nextInt(5);
-                if(randomiser < 4 && !spells.isEmpty()){
-                    if(this.getElement() != Element.MAGIC && rand.nextInt(4) > 0 && !specialismSpells.isEmpty()){
+                if (randomiser < 4 && !spells.isEmpty()) {
+                    if (this.getElement() != Element.MAGIC && rand.nextInt(4) > 0 && !specialismSpells.isEmpty()) {
                         // This means it is more likely for spell books sold to be of the same element as the wizard if the
                         // wizard has an element.
                         return getBookStackForSpell(specialismSpells.get(rand.nextInt(specialismSpells.size())));
-                    }else{
+                    } else {
                         return getBookStackForSpell(spells.get(rand.nextInt(spells.size())));
                     }
-                }else{
-                    if(this.getElement() != Element.MAGIC && rand.nextInt(4) > 0){
+                } else {
+                    if (this.getElement() != Element.MAGIC && rand.nextInt(4) > 0) {
                         // This means it is more likely for wands sold to be of the same element as the wizard if the wizard
                         // has an element.
                         return new ItemStack(ItemWand.getWand(tier, this.getElement()));
-                    }else{
+                    } else {
                         return new ItemStack(
                                 ItemWand.getWand(tier, Element.values()[rand.nextInt(Element.values().length)]));
                     }
@@ -171,62 +179,62 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
 
             case APPRENTICE:
                 randomiser = rand.nextInt(Wizardry.settings.discoveryMode ? 12 : 10);
-                if(randomiser < 5 && !spells.isEmpty()){
-                    if(this.getElement() != Element.MAGIC && rand.nextInt(4) > 0 && !specialismSpells.isEmpty()){
+                if (randomiser < 5 && !spells.isEmpty()) {
+                    if (this.getElement() != Element.MAGIC && rand.nextInt(4) > 0 && !specialismSpells.isEmpty()) {
                         // This means it is more likely for spell books sold to be of the same element as the wizard if the
                         // wizard has an element.
                         return getBookStackForSpell(specialismSpells.get(rand.nextInt(specialismSpells.size())));
-                    }else{
+                    } else {
                         return getBookStackForSpell(spells.get(rand.nextInt(spells.size())));
                     }
-                }else if(randomiser < 6){
-                    if(this.getElement() != Element.MAGIC && rand.nextInt(4) > 0){
+                } else if (randomiser < 6) {
+                    if (this.getElement() != Element.MAGIC && rand.nextInt(4) > 0) {
                         // This means it is more likely for wands sold to be of the same element as the wizard if the wizard
                         // has an element.
                         return new ItemStack(ItemWand.getWand(tier, this.getElement()));
-                    }else{
+                    } else {
                         return new ItemStack(
                                 ItemWand.getWand(tier, Element.values()[rand.nextInt(Element.values().length)]));
                     }
-                }else if(randomiser < 8){
+                } else if (randomiser < 8) {
                     return new ItemStack(WizardryItems.arcane_tome, 1, 1);
-                }else if(randomiser < 10){
+                } else if (randomiser < 10) {
                     EntityEquipmentSlot slot = InventoryUtils.ARMOUR_SLOTS[rand.nextInt(InventoryUtils.ARMOUR_SLOTS.length)];
-                    if(this.getElement() != Element.MAGIC && rand.nextInt(4) > 0){
+                    if (this.getElement() != Element.MAGIC && rand.nextInt(4) > 0) {
                         // This means it is more likely for armour sold to be of the same element as the wizard if the
                         // wizard has an element.
                         return new ItemStack(WizardryItems.getArmour(this.getElement(), slot));
-                    }else{
+                    } else {
                         return new ItemStack(
                                 WizardryItems.getArmour(Element.values()[rand.nextInt(Element.values().length)], slot));
                     }
-                }else{
+                } else {
                     // Don't need to check for discovery mode here since it is done above
                     return new ItemStack(WizardryItems.identification_scroll);
                 }
 
             case ADVANCED:
                 randomiser = rand.nextInt(12);
-                if(randomiser < 5 && !spells.isEmpty()){
-                    if(this.getElement() != Element.MAGIC && rand.nextInt(4) > 0 && !specialismSpells.isEmpty()){
+                if (randomiser < 5 && !spells.isEmpty()) {
+                    if (this.getElement() != Element.MAGIC && rand.nextInt(4) > 0 && !specialismSpells.isEmpty()) {
                         // This means it is more likely for spell books sold to be of the same element as the wizard if the
                         // wizard has an element.
                         return getBookStackForSpell(specialismSpells.get(rand.nextInt(specialismSpells.size())));
-                    }else{
+                    } else {
                         return getBookStackForSpell(spells.get(rand.nextInt(spells.size())));
                     }
-                }else if(randomiser < 6){
-                    if(this.getElement() != Element.MAGIC && rand.nextInt(4) > 0){
+                } else if (randomiser < 6) {
+                    if (this.getElement() != Element.MAGIC && rand.nextInt(4) > 0) {
                         // This means it is more likely for wands sold to be of the same element as the wizard if the wizard
                         // has an element.
                         return new ItemStack(ItemWand.getWand(tier, this.getElement()));
-                    }else{
+                    } else {
                         return new ItemStack(
                                 WizardryItems.getWand(tier, Element.values()[rand.nextInt(Element.values().length)]));
                     }
-                }else if(randomiser < 8){
+                } else if (randomiser < 8) {
                     return new ItemStack(WizardryItems.arcane_tome, 1, 2);
-                }else{
+                } else {
                     List<Item> upgrades = new ArrayList<Item>(WandHelper.getSpecialUpgrades());
                     randomiser = rand.nextInt(upgrades.size());
                     return new ItemStack(upgrades.get(randomiser));
@@ -236,18 +244,18 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
                 // If a regular wizard rolls a master trade, it can only be a simple master wand or a tome of arcana
                 randomiser = this.getElement() != Element.MAGIC ? rand.nextInt(8) : 5 + rand.nextInt(3);
 
-                if(randomiser < 5 && this.getElement() != Element.MAGIC && !specialismSpells.isEmpty()){
+                if (randomiser < 5 && this.getElement() != Element.MAGIC && !specialismSpells.isEmpty()) {
                     // Master spells can only be sold by a specialist in that element.
                     return getBookStackForSpell(specialismSpells.get(rand.nextInt(specialismSpells.size())));
 
-                }else if(randomiser < 6){
-                    if(this.getElement() != Element.MAGIC && rand.nextInt(4) > 0){
+                } else if (randomiser < 6) {
+                    if (this.getElement() != Element.MAGIC && rand.nextInt(4) > 0) {
                         // Master elemental wands can only be sold by a specialist in that element.
                         return new ItemStack(WizardryItems.getWand(tier, this.getElement()));
-                    }else{
+                    } else {
                         return new ItemStack(WizardryItems.master_wand);
                     }
-                }else{
+                } else {
                     return new ItemStack(WizardryItems.arcane_tome, 1, 3);
                 }
         }
@@ -259,12 +267,12 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
     /**
      * This is called once on initialisation and then once each time the wizard gains new trades (the particle thingy).
      */
-    private void addRandomRecipes(int numberOfItemsToAdd){
+    private void addRandomRecipes(int numberOfItemsToAdd) {
 
         MerchantRecipeList merchantrecipelist;
         merchantrecipelist = new MerchantRecipeList();
 
-        for(int i = 0; i < numberOfItemsToAdd; i++){
+        for (int i = 0; i < numberOfItemsToAdd; i++) {
 
             ItemStack itemToSell = ItemStack.EMPTY;
 
@@ -272,7 +280,7 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
 
             Tier tier = Tier.NOVICE;
 
-            while(itemAlreadySold){
+            while (itemAlreadySold) {
 
                 itemAlreadySold = false;
 
@@ -283,41 +291,41 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
                  * 1 46% 25% 20% 9% 2 42% 24% 22% 12% 3 38% 24% 24% 14% 4 34% 22% 26% 17% 5 30% 21% 28% 21% 6 26% 19%
                  * 30% 24% 7 22% 17% 32% 28% 8 18% 15% 34% 33% */
 
-                int rand = Solver.randInt(1,10);
+                int rand = Solver.randInt(1, 10);
 
                 // Uses its own special weighting
-                if(rand < 10)
+                if (rand < 10)
                     tier = Tier.ADVANCED;
                 else
                     tier = Tier.MASTER;
 
                 itemToSell = this.getRandomItemOfTier(tier);
 
-                for(MerchantRecipe recipe : merchantrecipelist){
-                    if(ItemStack.areItemStacksEqual(recipe.getItemToSell(), itemToSell))
+                for (MerchantRecipe recipe : merchantrecipelist) {
+                    if (ItemStack.areItemStacksEqual(recipe.getItemToSell(), itemToSell))
                         itemAlreadySold = true;
                 }
 
-                if(this.trades != null){
-                    for(MerchantRecipe recipe : this.trades){
-                        if(ItemStack.areItemStacksEqual(recipe.getItemToSell(), itemToSell))
+                if (this.trades != null) {
+                    for (MerchantRecipe recipe : this.trades) {
+                        if (ItemStack.areItemStacksEqual(recipe.getItemToSell(), itemToSell))
                             itemAlreadySold = true;
                     }
                 }
             }
 
             // Don't know how it can ever be empty here, but it's a failsafe.
-            if(itemToSell.isEmpty()) return;
+            if (itemToSell.isEmpty()) return;
 
-            ItemStack secondItemToBuy = new ItemStack(WizardryItems.grand_crystal,1);
-            if(tier == Tier.MASTER) secondItemToBuy = new ItemStack(WizardryItems.grand_crystal,4);
+            ItemStack secondItemToBuy = new ItemStack(WizardryItems.grand_crystal, 1);
+            if (tier == Tier.MASTER) secondItemToBuy = new ItemStack(WizardryItems.grand_crystal, 4);
 
             merchantrecipelist.add(new MerchantRecipe(this.getRandomPrice(tier), secondItemToBuy, itemToSell));
         }
 
         Collections.shuffle(merchantrecipelist);
 
-        if(this.trades == null){
+        if (this.trades == null) {
             this.trades = new WildcardTradeList();
         }
 
@@ -326,7 +334,7 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
 
 
     @SuppressWarnings("unchecked")
-    private ItemStack getRandomPrice(Tier tier){
+    private ItemStack getRandomPrice(Tier tier) {
 
         Map<Pair<ResourceLocation, Short>, Integer> map = Wizardry.settings.currencyItems;
         // This isn't that efficient but it's not called very often really so it doesn't matter
@@ -335,11 +343,11 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
         short meta = itemName.getRight();
         int value;
 
-        if(item == null){
+        if (item == null) {
             Wizardry.logger.warn("Invalid item in currency items: {}", itemName);
             item = Items.EMERALD; // Fallback item
             value = 6;
-        }else{
+        } else {
             value = map.get(itemName);
         }
 
@@ -350,25 +358,36 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
     }
 
     @Override
-    public void setCustomer(@Nullable EntityPlayer player){
+    public void setCustomer(@Nullable EntityPlayer player) {
         this.customer = player;
     }
 
     @Nullable
     @Override
-    public EntityPlayer getCustomer(){
+    public EntityPlayer getCustomer() {
         return this.customer;
     }
 
-    public boolean isTrading(){
+    public boolean isTrading() {
         return this.getCustomer() != null;
     }
 
     // Setter + getter implementations
 
-    @Override public int getLifetime(){ return lifetime; }
-    @Override public void setLifetime(int lifetime){ this.lifetime = lifetime; }
-    @Override public UUID getOwnerId(){ return casterUUID; }
+    @Override
+    public int getLifetime() {
+        return lifetime;
+    }
+
+    @Override
+    public void setLifetime(int lifetime) {
+        this.lifetime = lifetime;
+    }
+
+    @Override
+    public UUID getOwnerId() {
+        return casterUUID;
+    }
 
     @Nullable
     @Override
@@ -376,7 +395,10 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
         return this.getCaster();
     }
 
-    @Override public void setOwnerId(UUID uuid){ this.casterUUID = uuid; }
+    @Override
+    public void setOwnerId(UUID uuid) {
+        this.casterUUID = uuid;
+    }
 
     @Override
     public void onSpawn() {
@@ -392,7 +414,7 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
     public void onDeath(@Nonnull DamageSource cause) {
         super.onDeath(cause);
         this.spawnParticleEffect();
-        if(cause.getTrueSource() instanceof EntityPlayer) {
+        if (cause.getTrueSource() instanceof EntityPlayer) {
             if (!this.world.isRemote) {
                 EntityMidnightGuard guard = new EntityMidnightGuard(world);
                 guard.setLifetime(Solver.asTicks(60));
@@ -429,9 +451,9 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
         return true;
     }
 
-    private void spawnParticleEffect(){
-        if(this.world.isRemote){
-            for(int i = 0; i < 15; i++){
+    private void spawnParticleEffect() {
+        if (this.world.isRemote) {
+            for (int i = 0; i < 15; i++) {
                 this.world.spawnParticle(EnumParticleTypes.SMOKE_LARGE, this.posX + this.rand.nextFloat() - 0.5f,
                         this.posY + this.rand.nextFloat() * 2, this.posZ + this.rand.nextFloat() - 0.5f, 0, 0, 0);
             }
@@ -440,38 +462,39 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void setRecipes(MerchantRecipeList recipeList){
+    public void setRecipes(MerchantRecipeList recipeList) {
         // Apparently nothing goes here, and nothing's here in EntityVillager either...
     }
 
     @Override
-    public void useRecipe(MerchantRecipe merchantrecipe){
+    public void useRecipe(MerchantRecipe merchantrecipe) {
 
         merchantrecipe.incrementToolUses();
         this.livingSoundTime = -this.getTalkInterval();
 
-        if(this.getCustomer() != null){
+        if (this.getCustomer() != null) {
 
             // Achievements
             WizardryAdvancementTriggers.wizard_trade.triggerFor(this.getCustomer());
 
-            if(merchantrecipe.getItemToSell().getItem() instanceof ItemSpellBook){
+            if (merchantrecipe.getItemToSell().getItem() instanceof ItemSpellBook) {
 
                 Spell spell = Spell.byMetadata(merchantrecipe.getItemToSell().getItemDamage());
 
-                if(spell.getTier() == Tier.MASTER) WizardryAdvancementTriggers.buy_master_spell.triggerFor(this.getCustomer());
+                if (spell.getTier() == Tier.MASTER)
+                    WizardryAdvancementTriggers.buy_master_spell.triggerFor(this.getCustomer());
 
                 // Spell discovery (a lot of this is the same as in the event handler)
                 WizardData data = WizardData.get(this.getCustomer());
 
-                if(data != null){
+                if (data != null) {
 
-                    if(!MinecraftForge.EVENT_BUS.post(new DiscoverSpellEvent(this.getCustomer(), spell,
-                            DiscoverSpellEvent.Source.PURCHASE)) && data.discoverSpell(spell)){
+                    if (!MinecraftForge.EVENT_BUS.post(new DiscoverSpellEvent(this.getCustomer(), spell,
+                            DiscoverSpellEvent.Source.PURCHASE)) && data.discoverSpell(spell)) {
 
                         data.sync();
 
-                        if(!world.isRemote && !this.getCustomer().isCreative() && Wizardry.settings.discoveryMode){
+                        if (!world.isRemote && !this.getCustomer().isCreative() && Wizardry.settings.discoveryMode) {
                             // Sound and text only happen server-side, in survival, with discovery mode on
                             EntityUtils.playSoundAtPlayer(this.getCustomer(), WizardrySounds.MISC_DISCOVER_SPELL, 1.25f, 1);
                             this.getCustomer().sendMessage(new TextComponentTranslation("spell.discover",
@@ -483,11 +506,11 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
         }
 
         // Changed to a 4 in 5 chance of unlocking a new recipe.
-        if(this.rand.nextInt(5) > 0 || ItemArtefact.isArtefactActive(customer, WizardryItems.charm_haggler)){
+        if (this.rand.nextInt(5) > 0 || ItemArtefact.isArtefactActive(customer, WizardryItems.charm_haggler)) {
             this.timeUntilReset = 40;
             this.updateRecipes = true;
 
-            if(this.getCustomer() != null){
+            if (this.getCustomer() != null) {
                 this.getCustomer().getName();
             }
         }
@@ -497,9 +520,9 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
     // the initialisation is done, i.e. the trades don't actually exist until some player goes to trade with the
     // villager, at which point the first is added.
     @Override
-    public MerchantRecipeList getRecipes(@Nonnull EntityPlayer par1EntityPlayer){
+    public MerchantRecipeList getRecipes(@Nonnull EntityPlayer par1EntityPlayer) {
 
-        if(this.trades == null){
+        if (this.trades == null) {
 
             this.trades = new WildcardTradeList();
 
@@ -519,15 +542,15 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
     }
 
     // Sells item to buy item(by player perspective)
-    public void newRecipe(ItemStack sell, ItemStack buy){
+    public void newRecipe(ItemStack sell, ItemStack buy) {
         this.trades.add(new MerchantRecipe(buy, sell));
     }
 
-    public void addRandomTrading(int amount){
+    public void addRandomTrading(int amount) {
         MerchantRecipeList list;
         list = new MerchantRecipeList();
 
-        for(int i = 0; i < amount; i++) {
+        for (int i = 0; i < amount; i++) {
 
             boolean itemAlreadySold = true;
 
@@ -538,12 +561,12 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
                 MerchantRecipe recipe = getRandomTrading();
                 list.add(recipe);
 
-                if(ItemStack.areItemStacksEqual(recipe.getItemToSell(), recipe.getItemToBuy()))
+                if (ItemStack.areItemStacksEqual(recipe.getItemToSell(), recipe.getItemToBuy()))
                     itemAlreadySold = true;
 
-                if(this.trades != null){
-                    for(MerchantRecipe recipes : this.trades){
-                        if(ItemStack.areItemStacksEqual(recipes.getItemToSell(), recipe.getItemToBuy()))
+                if (this.trades != null) {
+                    for (MerchantRecipe recipes : this.trades) {
+                        if (ItemStack.areItemStacksEqual(recipes.getItemToSell(), recipe.getItemToBuy()))
                             itemAlreadySold = true;
                     }
                 }
@@ -554,21 +577,21 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
 
         Collections.shuffle(list);
 
-        if(this.trades == null){
+        if (this.trades == null) {
             this.trades = new WildcardTradeList();
         }
 
         this.trades.addAll(list);
     }
 
-    public MerchantRecipe getRandomTrading(){
+    public MerchantRecipe getRandomTrading() {
         MerchantRecipeList list;
         list = new MerchantRecipeList();
         ItemStack stack;
-        if(Solver.chance(90))
+        if (Solver.chance(90))
             stack = Trader.getItemToSell(v -> v instanceof ItemArtefact && v.getForgeRarity(stack(v)) != EnumRarity.EPIC);
         else
-            stack = Trader.getItemToSell(v -> v instanceof ItemRitual && ((ItemRitual)v).canBeTraded());
+            stack = Trader.getItemToSell(v -> v instanceof ItemRitual && ((ItemRitual) v).canBeTraded());
 
         int rarity = stack.getItem().getForgeRarity(stack) == EnumRarity.EPIC ? 4
                 : stack.getItem().getForgeRarity(stack) == EnumRarity.RARE ? 3
@@ -632,43 +655,43 @@ public class EntityMidnightTrader extends EntityCreature implements INpc, IMerch
     }
 
     // Sells item to buy item(by player perspective)
-    public MerchantRecipe getRecipe(ItemStack to_get, ItemStack to_give){
+    public MerchantRecipe getRecipe(ItemStack to_get, ItemStack to_give) {
         return new MerchantRecipe(to_give, to_get);
     }
 
 
     @Nonnull
     @Override
-    public World getWorld(){
+    public World getWorld() {
         return this.world;
     }
 
     @Nonnull
     @Override
-    public BlockPos getPos(){
+    public BlockPos getPos() {
         return new BlockPos(this);
     }
 
     @Override
-    public void verifySellingItem(@Nonnull ItemStack stack){
+    public void verifySellingItem(@Nonnull ItemStack stack) {
         // Ignore this
     }
 
     @Override
-    public boolean processInteract(EntityPlayer player, @Nonnull EnumHand hand){
+    public boolean processInteract(EntityPlayer player, @Nonnull EnumHand hand) {
 
         ItemStack stack = player.getHeldItem(hand);
 
         // Won't trade with a player that has attacked them.
-        if(this.isEntityAlive() && !this.isTrading() && !this.isChild()){
-            if(!this.world.isRemote){
+        if (this.isEntityAlive() && !this.isTrading() && !this.isChild()) {
+            if (!this.world.isRemote) {
                 this.setCustomer(player);
                 player.displayVillagerTradeGui(this);
                 // player.displayGUIMerchant(this, this.getElement().getWizardName());
             }
 
             return true;
-        }else{
+        } else {
             return false;
         }
     }

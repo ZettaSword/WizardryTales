@@ -30,7 +30,7 @@ public class CharmEffect extends PotionMagicEffect {
     public CharmEffect() {
         super(true,
                 Color.MAGENTA.getRGB(), new ResourceLocation(WizardryTales.MODID, "textures/potions/charm.png"));
-            this.setPotionName("potion." + WizardryTales.MODID + ":charm");
+        this.setPotionName("potion." + WizardryTales.MODID + ":charm");
     }
 
     @Override
@@ -53,7 +53,7 @@ public class CharmEffect extends PotionMagicEffect {
             }
         }
 
-        if (entity instanceof EntityPlayer){
+        if (entity instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) entity;
             WizardData data = WizardData.get(player);
             if (data != null) {
@@ -65,8 +65,10 @@ public class CharmEffect extends PotionMagicEffect {
         }
     }
 
-    /** The following method is method from Ice & Fire, and same applies to updateRotations method below. **/
-    public static void moveToTarget(EntityLivingBase move, EntityLivingBase to){
+    /**
+     * The following method is method from Ice & Fire, and same applies to updateRotations method below.
+     **/
+    public static void moveToTarget(EntityLivingBase move, EntityLivingBase to) {
         if (move.collidedHorizontally) {
             move.setJumping(true);
         }
@@ -96,15 +98,15 @@ public class CharmEffect extends PotionMagicEffect {
         }
         return angle + f;
     }
-    
+
 
     @SubscribeEvent
-    public static void onPotionExpiryEvent(PotionEvent.PotionExpiryEvent event){
+    public static void onPotionExpiryEvent(PotionEvent.PotionExpiryEvent event) {
         onEffectEnd(event.getPotionEffect(), event.getEntity());
     }
 
     @SubscribeEvent
-    public static void onPotionExpiryEvent(PotionEvent.PotionRemoveEvent event){
+    public static void onPotionExpiryEvent(PotionEvent.PotionRemoveEvent event) {
         onEffectEnd(event.getPotionEffect(), event.getEntity());
     }
 
@@ -116,10 +118,10 @@ public class CharmEffect extends PotionMagicEffect {
     }
 
     @SubscribeEvent
-    public static void onLivingSetAttackTargetEvent(LivingSetAttackTargetEvent event){
+    public static void onLivingSetAttackTargetEvent(LivingSetAttackTargetEvent event) {
         // The != null check prevents infinite loops with mind trick
-        if(event.getTarget() != null && event.getEntityLiving() instanceof EntityLiving &&
-        event.getEntityLiving().isPotionActive(TalesEffects.charm)){
+        if (event.getTarget() != null && event.getEntityLiving() instanceof EntityLiving &&
+                event.getEntityLiving().isPotionActive(TalesEffects.charm)) {
             ((EntityLiving) event.getEntityLiving()).setAttackTarget(null);
         }
 

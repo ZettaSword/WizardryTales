@@ -46,25 +46,26 @@ public class VoidPath extends SpellRay {
 
     @Override
     protected boolean onBlockHit(World world, BlockPos pos, EnumFacing side, Vec3d hit, @Nullable EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
-            IBlockState state = world.getBlockState(pos);
-            pos = pos.offset(side);
-            if (state.getMaterial().isSolid() && caster != null && EntityUtils.canDamageBlocks(caster, world)) {
-                if (!world.isRemote)ITemporaryBlock.placeTemporaryBlock(caster, world, TalesBlocks.conjured_air, pos, this.getProperty(DURATION).intValue(), false);
-                Wizard.castParticles(world, Element.SORCERY, new Vec3d(pos.up()), 2);
-                for (int i = 0; i < 5; i++) {
-                    // Facing
-                    BlockPos place = pos.offset(caster.getHorizontalFacing(), i);
-                    if (!world.isRemote)ITemporaryBlock.placeTemporaryBlock(caster, world, TalesBlocks.conjured_air,
-                            place, this.getProperty(DURATION).intValue(), false);
-                    Wizard.castParticles(world, Element.SORCERY, new Vec3d(place.up()), 2);
-                    // Up
-                    place = place.offset(EnumFacing.UP);
-                    if (!world.isRemote)ITemporaryBlock.placeTemporaryBlock(caster, world, TalesBlocks.conjured_air,
-                            place, this.getProperty(DURATION).intValue(), false);
-                    Wizard.castParticles(world, Element.SORCERY, new Vec3d(place.up()), 2);
-                }
-                return true;
+        IBlockState state = world.getBlockState(pos);
+        pos = pos.offset(side);
+        if (state.getMaterial().isSolid() && caster != null && EntityUtils.canDamageBlocks(caster, world)) {
+            if (!world.isRemote)
+                ITemporaryBlock.placeTemporaryBlock(caster, world, TalesBlocks.conjured_air, pos, this.getProperty(DURATION).intValue(), false);
+            Wizard.castParticles(world, Element.SORCERY, new Vec3d(pos.up()), 2);
+            for (int i = 0; i < 5; i++) {
+                // Facing
+                BlockPos place = pos.offset(caster.getHorizontalFacing(), i);
+                if (!world.isRemote) ITemporaryBlock.placeTemporaryBlock(caster, world, TalesBlocks.conjured_air,
+                        place, this.getProperty(DURATION).intValue(), false);
+                Wizard.castParticles(world, Element.SORCERY, new Vec3d(place.up()), 2);
+                // Up
+                place = place.offset(EnumFacing.UP);
+                if (!world.isRemote) ITemporaryBlock.placeTemporaryBlock(caster, world, TalesBlocks.conjured_air,
+                        place, this.getProperty(DURATION).intValue(), false);
+                Wizard.castParticles(world, Element.SORCERY, new Vec3d(place.up()), 2);
             }
+            return true;
+        }
         return false;
     }
 

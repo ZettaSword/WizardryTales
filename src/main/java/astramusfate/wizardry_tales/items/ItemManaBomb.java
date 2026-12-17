@@ -14,18 +14,18 @@ import net.minecraft.world.World;
 import javax.annotation.Nonnull;
 
 public class ItemManaBomb extends Item {
-    public ItemManaBomb(){
+    public ItemManaBomb() {
         setMaxStackSize(16);
         setCreativeTab(WizardryTabs.WIZARDRY);
     }
 
     @Nonnull
     @Override
-    public ActionResult<ItemStack> onItemRightClick(@Nonnull World world, EntityPlayer player, @Nonnull EnumHand hand){
+    public ActionResult<ItemStack> onItemRightClick(@Nonnull World world, EntityPlayer player, @Nonnull EnumHand hand) {
 
         ItemStack stack = player.getHeldItem(hand);
 
-        if(!player.isCreative()){
+        if (!player.isCreative()) {
             stack.shrink(1);
         }
 
@@ -33,7 +33,7 @@ public class ItemManaBomb extends Item {
 
         player.getCooldownTracker().setCooldown(this, 20);
 
-        if(!world.isRemote){
+        if (!world.isRemote) {
             EntityManaBomb bomb = new EntityManaBomb(world);
             bomb.aim(player, 1);
             world.spawnEntity(bomb);

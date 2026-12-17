@@ -23,7 +23,7 @@ import javax.annotation.Nonnull;
 import java.util.List;
 
 public class RitualRemnantFire extends ItemRitual {
-    public RitualRemnantFire(String name){
+    public RitualRemnantFire(String name) {
         super(name, Element.FIRE);
     }
 

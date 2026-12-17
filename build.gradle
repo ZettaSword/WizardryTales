@@ -25,7 +25,7 @@ apply plugin: 'idea'
 apply plugin: 'maven-publish'
 apply plugin: CurseMavenPlugin
 
-version = '2.2.7'
+version = '3.1.1'
 group = 'astramusfate.wizardry_tales' // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = 'WizardryTales'
 
@@ -33,47 +33,43 @@ sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = co
 
 minecraft {
     mappings channel: 'snapshot', version: '20171003-1.12'
-    // makeObfSourceJar = false // an Srg named sources jar is made by default. uncomment this to disable.
-
-    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
     accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
 
-    // Default run configurations.
-    // These can be tweaked, removed, or duplicated as needed.
     runs {
         client {
             workingDirectory project.file('run')
 
-            // Recommended logging data for a userdev environment
             property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
-
-            // Recommended logging level for the console
             property 'forge.logging.console.level', 'debug'
         }
 
         server {
 
-            // Recommended logging data for a userdev environment
             property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
-
-            // Recommended logging level for the console
             property 'forge.logging.console.level', 'debug'
         }
+    }
+}
+
+configurations {
+    voiceRuntime {
+        transitive = false
     }
 }
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2859'
 
-    //// Dependencies ////
+    // Voice runtime code is included in the release mod jar. It is not downloaded or
+    // dynamically added to LaunchClassLoader by the running game.
+    voiceRuntime 'com.alphacephei:vosk:0.3.45'
+    voiceRuntime 'net.java.dev.jna:jna:5.7.0'
+
+    // Required mod dependencies.
     implementation fg.deobf("curse.maven:ElectroblobsWizardry-${wizardry_projectid}:${wizardry_fileid}")
     implementation fg.deobf("curse.maven:Baubles-${baubles_projectid}:${baubles_fileid}")
     compile "potion-core:PotionCore:1.9_for_1.12.2"
-    //implementation fg.deobf("curse.maven:PotionCore-${potion_core_projectid}:${potion_core_fileid}")
-    //implementation fg.deobf("electroblobs-wizardry:ElectroblobsWizardry:4.3.9:MC1.12.2")
-
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${geckolib_version}")
-
     compile "vazkii.patchouli:Patchouli:${patchouli_version}"
     compile fg.deobf("vazkii.botania:Botania:r1.10-364.4:api")
     compile fg.deobf("vazkii.botania:Botania:r1.10-364.4")
@@ -82,36 +78,40 @@ dependencies {
     implementation fg.deobf("curse.maven:vampirism-become-a-vampire-${vampirism_projectid}:${vampirism_fileid}")
 
     implementation fg.deobf("curse.maven:ancient-spellcraft-${ancient_spellcraft_projectid}:${ancient_spellcraft_fileid}")
-    //compile against the Vampirism API
-    //at runtime (in your development environment) use the full Vampirism jar
-    //runtime "de.teamlapen.vampirism:Vampirism:1.12.2-1.6.2"
-
-    //compile "curse.maven:ElectroblobsWizardry-${wizardry_projectid}:${wizardry_fileid}"
 }
 
-// Example for how to get properties into the manifest for reading by the runtime..
 jar {
+    // Flatten required voice libraries into this mod jar. CurseForge disallows runtime
+    // JAR downloads and nested JAR loading for this release. Native resources remain bundled.
+    from {
+        configurations.voiceRuntime.collect { zipTree(it) }
+    } {
+        exclude 'META-INF/MANIFEST.MF'
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
         attributes([
-            "Specification-Title": "examplemod",
-            "Specification-Vendor": "examplemodsareus",
-            "Specification-Version": "1", // We are version 1 of ourselves
+            "Specification-Title": "WizardryTales",
+            "Specification-Vendor": "astramusfate",
+            "Specification-Version": "${version}",
+            "FMLAT": "accesstransformer.cfg",
+            "FMLCorePlugin": "astramusfate.wizardry_tales.coremod.WizardryTalesCorePlugin",
+            "FMLCorePluginContainsFMLMod": "true",
             "Implementation-Title": project.name,
             "Implementation-Version": "${version}",
-            "Implementation-Vendor" :"examplemodsareus",
+            "Implementation-Vendor": "astramusfate",
             "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
 }
 
-
-// Example configuration to allow publishing using the maven-publish task
-// This is the preferred method to reobfuscate your jar file
-jar.finalizedBy('reobfJar') 
-// However if you are in a multi-project build, dev time needs unobfed jar files, so you can delay the obfuscation until publishing by doing
-//publish.dependsOn('reobfJar')
+jar.finalizedBy('reobfJar')
 
 repositories {
+
+    mavenCentral()
 
     maven {
         name 'Curseforge Maven'
@@ -154,12 +154,30 @@ repositories {
     }
 }
 
-idea {
-    module {
-        inheritOutputDirs = false
-        outputDir = file('build/classes/main/')
+
+sourceSets {
+    main {
+        output.resourcesDir = output.classesDirs.files.iterator().next()
     }
 }
+
+// Small, dependency-free checks for Chant-only strain rules. Run with verifyMagicLoadRules.
+task verifyMagicLoadRules(type: JavaExec) {
+    group = 'verification'
+    description = 'Checks Chanting-only strain rules.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'astramusfate.wizardry_tales.chanting.MagicLoadMathSelfTest'
+}
+
+task verifyChantingPermissions(type: JavaExec) {
+    group = 'verification'
+    description = 'Checks UUID-based Chanting permission persistence and isolation.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'astramusfate.wizardry_tales.data.ChantingPermissionDataSelfTest'
+}
+
 
 publishing {
     publications {

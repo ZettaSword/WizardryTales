@@ -62,8 +62,7 @@ public class EntityTenebria extends EntityMob implements IAnimatable, IAnimation
     }
 
     @Override
-    protected void initEntityAI()
-    {
+    protected void initEntityAI() {
         this.tasks.addTask(0, new EntityAISwimming(this));
         this.tasks.addTask(2, new EntityAIAttackMelee(this, 1.75D, false));
         this.tasks.addTask(4, new EntityAIWander(this, 1.75D));
@@ -72,15 +71,13 @@ public class EntityTenebria extends EntityMob implements IAnimatable, IAnimation
         this.applyEntityAI();
     }
 
-    protected void applyEntityAI()
-    {
+    protected void applyEntityAI() {
         this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, true));
         this.targetTasks.addTask(2, new EntityAINearestAttackableTarget<>(this, EntityPlayer.class, true));
     }
 
     @Override
-    protected void applyEntityAttributes()
-    {
+    protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(10000);
         this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(35.0D);
@@ -102,9 +99,7 @@ public class EntityTenebria extends EntityMob implements IAnimatable, IAnimation
             event.getController().setAnimationSpeed(this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED)
                     .getAttributeValue() * 10.0);
             return PlayState.CONTINUE;
-        }
-
-        else return PlayState.STOP;
+        } else return PlayState.STOP;
     }
 
     @Override
@@ -131,20 +126,20 @@ public class EntityTenebria extends EntityMob implements IAnimatable, IAnimation
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
-        if(this.hurtTime > 0) this.hurtTime--;
+        if (this.hurtTime > 0) this.hurtTime--;
 
         if (this.ticksExisted > Solver.asTicks(60)) {
             if (!spawnOnDeath) {
                 if (!world.isRemote) {
-                    for(int i = 0; i < 10; i++) {
+                    for (int i = 0; i < 10; i++) {
                         BlockPos blockpos = (new BlockPos(EntityTenebria.this)).add(1, 2, 1);
                         EntityBat entitySpawn = new EntityBat(EntityTenebria.this.world);
                         entitySpawn.moveToBlockPosAndAngles(blockpos, 0.0F, 0.0F);
                         this.world.spawnEntity(entitySpawn);
                     }
                 }
-                if (world.isRemote){
-                    for(int i = 0; i < 20; i++){
+                if (world.isRemote) {
+                    for (int i = 0; i < 20; i++) {
                         ParticleBuilder.create(ParticleBuilder.Type.CLOUD)
                                 .pos(this.posX + (this.rand.nextDouble() - 0.5) * this.width, this.posY
                                         + this.rand.nextDouble() * this.height, this.posZ + (this.rand.nextDouble() - 0.5) * this.width)
@@ -168,7 +163,7 @@ public class EntityTenebria extends EntityMob implements IAnimatable, IAnimation
 
     @Override
     public boolean attackEntityAsMob(@Nonnull Entity entityIn) {
-        if(EntityUtils.isLiving(entityIn)) {
+        if (EntityUtils.isLiving(entityIn)) {
             boolean isLowHealth = ((EntityLivingBase) entityIn).getHealth()
                     <= ((EntityLivingBase) entityIn).getMaxHealth() * 0.5f;
             if (isLowHealth) {
@@ -180,7 +175,7 @@ public class EntityTenebria extends EntityMob implements IAnimatable, IAnimation
     }
 
     @Override
-    public boolean getCanSpawnHere(){
+    public boolean getCanSpawnHere() {
         return false;
     }
 

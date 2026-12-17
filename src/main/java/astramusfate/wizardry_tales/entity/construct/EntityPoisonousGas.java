@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class EntityPoisonousGas extends EntitySmartConstruct {
-    public EntityPoisonousGas(World world){
+    public EntityPoisonousGas(World world) {
         super(world);
         setSize(2.0f * 2, 2);
     }
@@ -35,17 +35,17 @@ public class EntityPoisonousGas extends EntitySmartConstruct {
             List<EntityLivingBase> targets = EntityUtils.getLivingWithinRadius(2.0D, this.posX, this.posY,
                     this.posZ, this.world);
 
-            for(EntityLivingBase target : targets){
+            for (EntityLivingBase target : targets) {
 
-                if(this.isValidTarget(target)){
+                if (this.isValidTarget(target)) {
 
-                    if(this.getCaster() != null){
-                        if(Solver.doEvery(this, 2) && !MagicDamage.isEntityImmune(MagicDamage.DamageType.POISON, target)) {
+                    if (this.getCaster() != null) {
+                        if (Solver.doEvery(this, 2) && !MagicDamage.isEntityImmune(MagicDamage.DamageType.POISON, target)) {
                             EntityUtils.attackEntityWithoutKnockback(target,
                                     MagicDamage.causeIndirectMagicDamage(this, getCaster(), MagicDamage.DamageType.POISON),
                                     1 * modifiers.get(Sage.POTENCY));
                         }
-                    }else{
+                    } else {
                         EntityUtils.attackEntityWithoutKnockback(target, DamageSource.MAGIC,
                                 1 * modifiers.get(Sage.POTENCY));
                     }
@@ -56,10 +56,10 @@ public class EntityPoisonousGas extends EntitySmartConstruct {
                 }
 
             }
-        }else{
-            for(int i=0; i<3; i++){
+        } else {
+            for (int i = 0; i < 3; i++) {
                 ParticleBuilder.create(ParticleBuilder.Type.CLOUD).pos(this.posX + Solver.range(2.0),
-                        this.posY + Solver.range(2.0), this.posZ + Solver.range(2.0))
+                                this.posY + Solver.range(2.0), this.posZ + Solver.range(2.0))
                         .clr(0x587246).shaded(true).spawn(world);
             }
         }

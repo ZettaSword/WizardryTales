@@ -11,14 +11,14 @@ import net.minecraft.util.EnumHand;
 import net.minecraftforge.common.IRarity;
 
 public class ItemInfiniteSummon extends ItemTales {
-    public ItemInfiniteSummon(){
+    public ItemInfiniteSummon() {
         super(16);
         setCreativeTab(TalesTabs.Items);
     }
 
     @Override
     public boolean itemInteractionForEntity(ItemStack stack, EntityPlayer player, EntityLivingBase living, EnumHand hand) {
-        if (living instanceof ISummonedCreature){
+        if (living instanceof ISummonedCreature) {
             ((ISummonedCreature) living).setLifetime(-1);
             player.playSound(WizardrySounds.MISC_DISCOVER_SPELL, 0.7F, 1.0f);
             player.getCooldownTracker().setCooldown(this, 60);

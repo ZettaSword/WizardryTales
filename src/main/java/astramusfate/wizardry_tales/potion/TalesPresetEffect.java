@@ -7,7 +7,9 @@ import net.minecraft.util.ResourceLocation;
 
 import javax.annotation.Nonnull;
 
-/** Used for effects that are custom-ly handled in others EventBuses **/
+/**
+ * Used for effects that are custom-ly handled in others EventBuses
+ **/
 public class TalesPresetEffect extends PotionMagicEffect {
 
     public TalesPresetEffect(String name, String iconName, int color) {
@@ -19,7 +21,8 @@ public class TalesPresetEffect extends PotionMagicEffect {
         applyAttributeModifiers();
     }
 
-    public void applyAttributeModifiers(){}
+    public void applyAttributeModifiers() {
+    }
 
     @Override
     public boolean isReady(int duration, int amplifier) {
@@ -27,5 +30,6 @@ public class TalesPresetEffect extends PotionMagicEffect {
     }
 
     @Override
-    public void performEffect(@Nonnull EntityLivingBase entity, int amplifier) {}
+    public void performEffect(@Nonnull EntityLivingBase entity, int amplifier) {
+    }
 }

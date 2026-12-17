@@ -7,32 +7,32 @@
     {
       "type": "text",
       "title": "Spell Element",
-      "text": "You can say `element magic/fire/ice/earth/lightning/healing/necromancy/sorcery' or 'element arcane/blaze/frost/nature/storm/light/darkness/time` in your spell."
+      "text": "Chant cosmetics and element choices are listed in the Cosmetics tab of the Chanting Codex. Press K to see the current options."
     },
     {
       "type": "text",
       "title": "Spell Element",
-      "text": "This means shape sigil or shape area for example will have circle of said element. This is purely cosmetic."
+      "text": "The Codex contains the current descriptions and examples for cosmetic chant options."
     },
     {
       "type": "text",
       "title": "Spell Element",
-      "text": "Example usage:$(br)`Mana, element fire, shape entity, ignite!`"
+      "text": "Your chant starter word can be changed from the Codex."
     },
     {
       "type": "text",
       "title": "Effects & Sounds",
-      "text": "If you'll say 'remove/off effects/fx' in spell.$(br)Or add them back if you removed them earlier with 'add/on effects/fx'."
+      "text": "Open the Cosmetics tab in the Codex for the current particle and visual options."
     },
     {
       "type": "text",
       "title": "Effects & Sounds",
-      "text": "Removing effects will remove appearing circle on your feet or one appearing in front of you, with also particles, and sounds."
+      "text": "Chant visuals and particle behavior are described in the in-game Codex."
     },
     {
       "type": "text",
       "title": "Spell Element",
-      "text": "Example usage:$(br)`Mana, off effects, shape entity, ignite!`"
+      "text": "Press K to open the Chanting Codex."
     }
   ]
 }

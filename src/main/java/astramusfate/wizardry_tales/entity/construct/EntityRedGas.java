@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class EntityRedGas extends EntitySmartConstruct {
-    public EntityRedGas(World world){
+    public EntityRedGas(World world) {
         super(world);
         setSize(2.0f * 2, 2);
     }
@@ -27,7 +27,6 @@ public class EntityRedGas extends EntitySmartConstruct {
     }
 
 
-
     public void onUpdate() {
 
         super.onUpdate();
@@ -36,14 +35,14 @@ public class EntityRedGas extends EntitySmartConstruct {
             List<EntityLivingBase> targets = EntityUtils.getLivingWithinRadius(2.0D * modifiers.get(Sage.BLAST), this.posX, this.posY,
                     this.posZ, this.world);
 
-            for(EntityLivingBase target : targets){
+            for (EntityLivingBase target : targets) {
 
-                if(!(target instanceof EntityMushroom) && !(target instanceof EntityBigMushroom)){
+                if (!(target instanceof EntityMushroom) && !(target instanceof EntityBigMushroom)) {
 
                     Alchemy.applyPotion(target,
                             (int) (Solver.duration(5) * modifiers.get(Sage.DURATION)), 0, MobEffects.POISON);
 
-                    if(Solver.doEvery(this, 2)) {
+                    if (Solver.doEvery(this, 2)) {
                         EntityUtils.attackEntityWithoutKnockback(target,
                                 MagicDamage.causeIndirectMagicDamage(this, this, MagicDamage.DamageType.POISON),
                                 1 * modifiers.get(Sage.POTENCY));
@@ -53,10 +52,10 @@ public class EntityRedGas extends EntitySmartConstruct {
                 }
 
             }
-        }else{
-            for(int i=0; i<3; i++){
+        } else {
+            for (int i = 0; i < 3; i++) {
                 ParticleBuilder.create(ParticleBuilder.Type.CLOUD).pos(this.posX + Solver.range(2.0),
-                        this.posY + Solver.range(2.0D), this.posZ + Solver.range(2.0))
+                                this.posY + Solver.range(2.0D), this.posZ + Solver.range(2.0))
                         .clr(0x871105).shaded(true).spawn(world);
             }
         }

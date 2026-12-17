@@ -29,6 +29,6 @@ public class Librarian {
         // Contracts Scrolls
         //ContainerBookshelf.registerBookItem(ZItems.pact_summon);
         //ContainerBookshelf.registerBookItem(ZItems.pact_teleport);
-       // ContainerBookshelf.registerBookItem(ZItems.pact_projection);
+        // ContainerBookshelf.registerBookItem(ZItems.pact_projection);
     }
 }

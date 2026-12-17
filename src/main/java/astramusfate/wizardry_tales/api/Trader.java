@@ -18,6 +18,7 @@ public class Trader {
 
     /**
      * Helper method to handle addon spell books.
+     *
      * @param spell the spell to look up.
      * @return Checks all items of the spell's namespace (modid) if they are applicable for the spell and returns the first match, or falls back to WizardryItems.spell_book if no match was found.
      */
@@ -34,6 +35,7 @@ public class Trader {
 
     /**
      * Helper method to handle item trades.
+     *
      * @param predicate to follow, and find item matching it.
      */
     public static ItemStack getItemToSell(Predicate<Item> predicate) {
@@ -46,6 +48,7 @@ public class Trader {
 
     /**
      * Helper method to handle item withing registry.
+     *
      * @param predicate to follow, and find item matching it.
      */
     public static Item getItem(Predicate<Item> predicate) {

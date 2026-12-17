@@ -20,14 +20,12 @@ public class RenderLightningSpider extends RenderSpider<EntityLightningSpider> {
         super(renderManagerIn);
     }
 
-    protected void preRenderCallback(EntityLightningSpider entitylivingbaseIn, float partialTickTime)
-    {
+    protected void preRenderCallback(EntityLightningSpider entitylivingbaseIn, float partialTickTime) {
         GlStateManager.scale(1F, 1F, 1F);
     }
 
 
-    protected ResourceLocation getEntityTexture(EntityLightningSpider entity)
-    {
+    protected ResourceLocation getEntityTexture(EntityLightningSpider entity) {
         return SPIDER_TEXTURES;
     }
 }

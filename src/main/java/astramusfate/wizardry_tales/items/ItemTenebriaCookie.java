@@ -26,12 +26,12 @@ public class ItemTenebriaCookie extends ItemFood {
     @Override
     protected void onFoodEaten(ItemStack stack, World world, EntityPlayer player) {
         super.onFoodEaten(stack, world, player);
-        Alchemy.applyPotionHide(player, Solver.asTicks(10),0, MobEffects.POISON);
-        Alchemy.applyPotionHide(player, Solver.asTicks(10),0, MobEffects.REGENERATION);
-        Alchemy.applyPotionHide(player, Solver.asTicks(10),1, MobEffects.NAUSEA);
-        Alchemy.applyPotionHide(player, Solver.asTicks(15),0, MobEffects.BLINDNESS);
-        if (!world.isRemote){
-            Aterna.dialogue(player, TextFormatting.DARK_PURPLE,"Tenebria", TextFormatting.DARK_PURPLE + ":D");
+        Alchemy.applyPotionHide(player, Solver.asTicks(10), 0, MobEffects.POISON);
+        Alchemy.applyPotionHide(player, Solver.asTicks(10), 0, MobEffects.REGENERATION);
+        Alchemy.applyPotionHide(player, Solver.asTicks(10), 1, MobEffects.NAUSEA);
+        Alchemy.applyPotionHide(player, Solver.asTicks(15), 0, MobEffects.BLINDNESS);
+        if (!world.isRemote) {
+            Aterna.dialogue(player, TextFormatting.DARK_PURPLE, "Tenebria", TextFormatting.DARK_PURPLE + ":D");
             EntityTenebria tenebria = new EntityTenebria(world);
             // Try and find a nearby floor space
             BlockPos pos = player.getPosition();

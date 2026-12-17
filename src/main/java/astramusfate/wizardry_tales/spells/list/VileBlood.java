@@ -31,19 +31,19 @@ public class VileBlood extends SpellRay {
 
     @Override
     protected boolean onEntityHit(World world, Entity target, Vec3d hit, @Nullable EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
-        if(target instanceof EntityLivingBase && caster != null){
+        if (target instanceof EntityLivingBase && caster != null) {
             EntityLivingBase base = (EntityLivingBase) target;
-            Alchemy.applyPotion(base, (int)(getProperty(DURATION).intValue() * modifiers.get(Sage.POTENCY)),
+            Alchemy.applyPotion(base, (int) (getProperty(DURATION).intValue() * modifiers.get(Sage.POTENCY)),
                     getProperty(EFFECT_STRENGTH).intValue(), MobEffects.SLOWNESS);
-            if (TalesVampirism.isVampireSafe(caster) && caster instanceof  EntityPlayer){
-                if (base.attackEntityFrom(DamageSource.MAGIC, 2)){
+            if (TalesVampirism.isVampireSafe(caster) && caster instanceof EntityPlayer) {
+                if (base.attackEntityFrom(DamageSource.MAGIC, 2)) {
                     TalesVampirism.drinkBlood((EntityPlayer) caster, 2, 0.0F);
                 }
             }
-            if (caster instanceof EntityVampire){
+            if (caster instanceof EntityVampire) {
                 caster.heal(2);
             }
-            if(!world.isRemote) Wizard.conjureCircle(world, "u_vampires", base.getPositionVector());
+            if (!world.isRemote) Wizard.conjureCircle(world, "u_vampires", base.getPositionVector());
             return true;
         }
         return false;

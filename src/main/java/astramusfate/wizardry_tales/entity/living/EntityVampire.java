@@ -48,15 +48,15 @@ public class EntityVampire extends EntityMob implements ISpellCaster, IEntityAdd
     public EntityVampire(World world) {
         super(world);
         this.tasks.addTask(0, new EntityAIAttackSpellSmart<>(this, 0.5D,
-                5,14.0f, 30, 50));
+                5, 14.0f, 30, 50));
     }
 
     @Override
     public boolean attackEntityAsMob(@Nonnull Entity entity) {
-        float f = (float)this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
+        float f = (float) this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
         int i = 0;
         if (entity instanceof EntityLivingBase) {
-            f += EnchantmentHelper.getModifierForCreature(this.getHeldItemMainhand(), ((EntityLivingBase)entity).getCreatureAttribute());
+            f += EnchantmentHelper.getModifierForCreature(this.getHeldItemMainhand(), ((EntityLivingBase) entity).getCreatureAttribute());
             i += EnchantmentHelper.getKnockbackModifier(this);
         }
 
@@ -75,14 +75,14 @@ public class EntityVampire extends EntityMob implements ISpellCaster, IEntityAdd
             }
 
             if (entity instanceof EntityPlayer) {
-                EntityPlayer entityplayer = (EntityPlayer)entity;
+                EntityPlayer entityplayer = (EntityPlayer) entity;
                 ItemStack itemstack = this.getHeldItemMainhand();
                 ItemStack itemstack1 = entityplayer.isHandActive() ? entityplayer.getActiveItemStack() : ItemStack.EMPTY;
                 if (!itemstack.isEmpty() && !itemstack1.isEmpty() && itemstack1.getItem().isShield(itemstack1, entityplayer)) {
-                    float f1 = 0.25F + (float)EnchantmentHelper.getEfficiencyModifier(this) * 0.05F;
+                    float f1 = 0.25F + (float) EnchantmentHelper.getEfficiencyModifier(this) * 0.05F;
                     if (this.rand.nextFloat() < f1) {
                         entityplayer.getCooldownTracker().setCooldown(itemstack1.getItem(), 100);
-                        this.world.setEntityState(entityplayer, (byte)30);
+                        this.world.setEntityState(entityplayer, (byte) 30);
                     }
                 }
             }
@@ -109,18 +109,18 @@ public class EntityVampire extends EntityMob implements ISpellCaster, IEntityAdd
         this.targetSelector = entity -> {
 
             // If the target is valid and not invisible...
-            if(entity != null && !entity.isInvisible()
-                    && AllyDesignationSystem.isValidTarget(EntityVampire.this, entity)){
+            if (entity != null && !entity.isInvisible()
+                    && AllyDesignationSystem.isValidTarget(EntityVampire.this, entity)) {
 
                 // ... and is a player, a summoned creature, another (non-evil) wizard ...
-                if(entity instanceof EntityPlayer
+                if (entity instanceof EntityPlayer
                         || (entity instanceof ISummonedCreature || entity instanceof EntityWizard
                         // ... or in the whitelist ...
                         || Arrays.asList(Wizardry.settings.summonedCreatureTargetsWhitelist)
                         .contains(EntityList.getKey(entity.getClass())))
                         // ... and isn't in the blacklist ...
                         && !Arrays.asList(Wizardry.settings.summonedCreatureTargetsBlacklist)
-                        .contains(EntityList.getKey(entity.getClass()))){
+                        .contains(EntityList.getKey(entity.getClass()))) {
                     // ... it can be attacked.
                     return true;
                 }
@@ -135,7 +135,7 @@ public class EntityVampire extends EntityMob implements ISpellCaster, IEntityAdd
     }
 
     @Override
-    protected void applyEntityAttributes(){
+    protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.5D);
         this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(4.0D);
@@ -180,7 +180,7 @@ public class EntityVampire extends EntityMob implements ISpellCaster, IEntityAdd
     @Override
     public SpellModifiers getModifiers() {
         SpellModifiers mods = ISpellCaster.super.getModifiers();
-        if (getHealth() < getMaxHealth() * 0.5){
+        if (getHealth() < getMaxHealth() * 0.5) {
             mods.set(Sage.POTENCY, mods.get(Sage.POTENCY) * 1.5F, false);
             mods.set(Sage.BLAST, mods.get(Sage.BLAST) * 2F, false);
             mods.set(Sage.RANGE, mods.get(Sage.RANGE) * 2F, false);
@@ -209,8 +209,8 @@ public class EntityVampire extends EntityMob implements ISpellCaster, IEntityAdd
     }
 
     @Override
-    public boolean getCanSpawnHere(){
-        if (super.getCanSpawnHere()){
+    public boolean getCanSpawnHere() {
+        if (super.getCanSpawnHere()) {
             BlockPos blockpos = new BlockPos(MathHelper.floor(this.posX), 0, MathHelper.floor(this.posZ));
             Biome biome = this.world.getBiome(blockpos);
             return Arrays.stream(Tales.toResourceLocations(Tales.entities.vampireBiomeWhitelist))
@@ -232,12 +232,12 @@ public class EntityVampire extends EntityMob implements ISpellCaster, IEntityAdd
     }
 
     @Override
-    public void writeSpawnData(ByteBuf data){
+    public void writeSpawnData(ByteBuf data) {
         data.writeInt(textureIndex);
     }
 
     @Override
-    public void readSpawnData(ByteBuf data){
+    public void readSpawnData(ByteBuf data) {
         textureIndex = data.readInt();
     }
 
@@ -248,7 +248,7 @@ public class EntityVampire extends EntityMob implements ISpellCaster, IEntityAdd
 
         textureIndex = this.rand.nextInt(6);
         // Umbrellas
-        if (ForgeRegistries.ITEMS.containsKey(new ResourceLocation("vampiresneedumbrellas", "umbrellaIron"))){
+        if (ForgeRegistries.ITEMS.containsKey(new ResourceLocation("vampiresneedumbrellas", "umbrellaIron"))) {
             ItemStack stack = new ItemStack(Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(
                     new ResourceLocation("vampiresneedumbrellas", "umbrellaIron"))));
             this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, stack);
@@ -261,7 +261,7 @@ public class EntityVampire extends EntityMob implements ISpellCaster, IEntityAdd
     public void onLivingUpdate() {
         if (this.world.isDaytime() && !this.world.isRemote && this.shouldBurnInDay()) {
             float f = this.getBrightness();
-            if (f > 0.5F && this.rand.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && this.world.canSeeSky(new BlockPos(this.posX, this.posY + (double)this.getEyeHeight(), this.posZ))) {
+            if (f > 0.5F && this.rand.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && this.world.canSeeSky(new BlockPos(this.posX, this.posY + (double) this.getEyeHeight(), this.posZ))) {
                 boolean flag = true;
                 ItemStack itemstack = this.getItemStackFromSlot(EntityEquipmentSlot.HEAD);
                 if (!itemstack.isEmpty()) {

@@ -24,7 +24,8 @@ public class WorldGenPeacefulAnchor extends WorldGenSurfaceStructure {
     private static final List<BiomeDictionary.Type> BIOME_TYPES = ImmutableList.of(BiomeDictionary.Type.FOREST, BiomeDictionary.Type.JUNGLE, BiomeDictionary.Type.SWAMP,
             BiomeDictionary.Type.WASTELAND, BiomeDictionary.Type.HOT);
 
-    public WorldGenPeacefulAnchor() {}
+    public WorldGenPeacefulAnchor() {
+    }
 
     @Override
     public String getStructureName() {
@@ -43,7 +44,7 @@ public class WorldGenPeacefulAnchor extends WorldGenSurfaceStructure {
 
 
     @Override
-    public boolean canGenerate(Random random, World world, int chunkX, int chunkZ){
+    public boolean canGenerate(Random random, World world, int chunkX, int chunkZ) {
         return ArrayUtils.contains(Tales.struct.anchor_dims, world.provider.getDimension())
                 // +8 for the anti-cascading offset, and +8 for the middle of the generated area makes +16 in total
                 && BiomeDictionary.getTypes(world.getBiome(new BlockPos(chunkX * 16 + 16, 0, chunkZ * 16 + 16)))

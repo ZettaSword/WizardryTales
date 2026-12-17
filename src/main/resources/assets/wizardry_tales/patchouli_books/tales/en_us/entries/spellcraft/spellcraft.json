@@ -6,19 +6,51 @@
   "pages": [
     {
       "type": "text",
-      "text": "$(l)Incantations$() is an ancient magical art that allows a Wizard to cast magic spells simply by speaking (typing in chat). The word 'mana' needs to be anywhere in your spell in order for it to work- usually, Wizards put it as the first word of spell."
+      "text": "Chanting is documented in the in-game Chanting Codex. Press K to see the current powers, shapes, parameters, magical requirements, and examples. The chant starter word can also be changed from the Codex."
     },
     {
       "type": "text",
-      "text": "If you want to create own spells, you must remember that if the spell's mana usage is higher than what you have in your Mana Pool, the spell will not work as you want."
+      "text": "The Codex is an encyclopedia: entries remain readable even when your specialization cannot yet use them. Each entry is marked Available, Specialization required, or Disabled by server configuration. Its difficulty label describes technique complexity, not the maximum size or power of a cast."
     },
     {
       "type": "text",
-      "text": "Incantations is really great tool that allows you creating your own Spells, and creating your own Artefacts and Enchantments."
+      "text": "The five technique tiers are I Novice, II Apprentice, III Adept, IV Expert, and V Master. Higher tiers point to later Chanting specialization nodes. A locked entry shows the exact missing node and can open the skill tree at that node."
     },
     {
       "type": "text",
-      "text": "You can add ',', '!', '?' or '.' in your spell, and it will not interrupt the casting. Example is:$(br)'Mana, shape entity ignite!'$(br)As you see here ',' and '!' are both used, and it still works!"
+      "text": "Each entry documents its discipline, uses, supported shapes, parameters, and an example chant. Magical Strain builds after successful Chanting and recovers over time. Entry descriptions explain the relevant strain factors; the actual cost depends on targets and world changes found when you cast. Wand casting does not generate Magical Strain."
+    },
+    {
+      "type": "text",
+      "text": "Open Magical Specialization from the Codex to see your shared points, purchased nodes, prerequisites, and current capability. Wand Casting and Chanting share one point pool, so you can focus on either discipline or build a hybrid. The Codex records knowledge; the skill tree determines capability."
+    },
+    {
+      "type": "text",
+      "text": "You can save frequently used chants in the Chant Wheel. Hold its keybind and release over a saved chant to send it."
+    },
+    {
+      "type": "text",
+      "text": "Skill points are awarded as you reach new experience-level milestones. The interval is configurable, and spending levels later does not remove points you have already earned. You can spend the shared pool in Wand Casting, Chanting, or both. Use /chanting status to check your allocation."
+    },
+    {
+      "type": "text",
+      "text": "When an older world first loads this version, its Affinity progression is converted once into skill points. Existing purchased skill nodes, Codex knowledge, saved chants, and voice shortcuts are kept."
+    },
+    {
+      "type": "text",
+      "text": "The Silence is anti-Chanting magic. A Silence effect prevents its target from starting chants. Silentstone armor reduces some incoming harm, a raised Nullification Shield can absorb supported magic at a durability cost, and the Pendant of Silence trades the wearer's own casting for protection."
+    },
+    {
+      "type": "text",
+      "text": "A Silence Obelisk suppresses chanting around its configured field. A Spatial Anchor focuses on magical transportation, so ordinary chants still work nearby. Redstone can control both field blocks when that option is enabled. Optional Anchor hooks can block Forge teleport events or dimension travel from inside the field; those hooks are off by default and do not cover Chorus Fruit or mods that bypass them. Fields suppress compatible constructs while active; they do not erase them."
+    },
+    {
+      "type": "text",
+      "text": "Voice casting is optional and client-only. Install only the Wizardry Tales mod JAR. On first in-world use, the client downloads Vosk and JNA from Maven Central and the English speech model (about 40 MB) from Vosk, then caches them. The initial download is about 67 MB; later launches reuse the files. Each client has its own UTF-8 config/wizardry_tales_voice_triggers.txt file, where an English phrase can map to a chant, for example Speed = mana, apply speed. Hold B, speak, and release. Audio stays on the client, and the server applies normal chant validation. Without an internet connection, text casting and the Chanting Wheel continue to work."
+    },
+    {
+      "type": "text",
+      "text": "Say the starter word followed by feature names and arguments; punctuation is added for you. For example, 'Mana shape entity heal' becomes 'mana, shape entity, heal'. Saved wheel entries may be invoked as 'Mana cast Rebuild' when the slot is named Rebuild. Hold the cancel key while speaking to discard a recording. The transcript is processed after you release Push-to-Chant."
     }
   ]
 }

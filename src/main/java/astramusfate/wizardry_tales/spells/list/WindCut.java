@@ -32,8 +32,8 @@ public class WindCut extends SpellRay {
 
     @Override
     protected boolean onEntityHit(World world, Entity target, Vec3d hit, @Nullable EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
-        if(caster != null && target instanceof EntityLivingBase){
-            if(target instanceof IShearable && !world.isRemote) {
+        if (caster != null && target instanceof EntityLivingBase) {
+            if (target instanceof IShearable && !world.isRemote) {
                 IShearable sheep = (IShearable) target;
                 if (sheep.isShearable(caster.getActiveItemStack(), world, target.getPosition())) {
                     List<ItemStack> drops = sheep.onSheared(caster.getActiveItemStack(), world, target.getPosition(), 1);
@@ -58,11 +58,11 @@ public class WindCut extends SpellRay {
     @Override
     protected boolean onBlockHit(World world, BlockPos pos, EnumFacing side, Vec3d hit, @Nullable EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
         IBlockState state = world.getBlockState(pos);
-        if(state.getBlockHardness(world, pos) == 0.0f || state.getBlock() == Blocks.WEB
-                || state.getBlock() == Blocks.LEAVES || state.getBlock() == Blocks.LEAVES2){
+        if (state.getBlockHardness(world, pos) == 0.0f || state.getBlock() == Blocks.WEB
+                || state.getBlock() == Blocks.LEAVES || state.getBlock() == Blocks.LEAVES2) {
             world.destroyBlock(pos, true);
         }
-        if(world.getBlockState(pos).getBlock() == Blocks.FIRE){
+        if (world.getBlockState(pos).getBlock() == Blocks.FIRE) {
             world.setBlockToAir(pos);
         }
         return true;

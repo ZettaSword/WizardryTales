@@ -15,6 +15,15 @@
 		},
 		"ritual_of_mountain_living": {
 			"locations": ["wizardry_tales:ritual_of_mountain_living"]
+		},
+		"ritual_of_lust": {
+			"locations": ["wizardry_tales:ritual_of_lust"]
+		},
+		"ritual_of_succubus": {
+			"locations": ["wizardry_tales:ritual_of_succubus"]
+		},
+		"ritual_of_humanity": {
+			"locations": ["wizardry_tales:ritual_of_humanity"]
 		}
 	},
 	"sections": {
@@ -104,7 +113,9 @@
 			"title": "Race: Human",
 			"include_in_contents": "races",
 			"text": [
-				"Humans usually is race having most freedom of all, but their body is less affected by Elemental energy."
+				"Humans usually is race having most freedom of all, but their body is less affected by Elemental energy.",
+				"For those who were born as other race, or want to become other race, they have to craft Ritual of Echoes of Fate",
+				"#recipe ritual_of_humanity"
 			]
 		},
 		"race_elf": {
@@ -141,6 +152,35 @@
 				"And they're smaller than other races.",
 				"For Human to become Dwarf, they need to find nearby forest, craft Mana Dust, smelt and get one Iron Ingot, and one Coal Block. Craft and use Ritual of Mountain Living.",
 				"#recipe ritual_of_mountain_living"
+			]
+		},
+		"race_succubus": {
+			"title": "Race: Succubus",
+			"include_in_contents": "races",
+			"text": [
+				"Succubus are creatures made from souls of those who felt lust, but died of it. There are different people who become Succubus because they wanted to feel what it is like, but it's one way road.",
+				"Succubus can charm a nearby eligible creature within 16 meters by right-clicking with an empty main hand and off-hand. They also passively charm nearby eligible creatures within 8 meters.",
+				"Succubus have lower health than other races, but if they charm anyone, they eat, and regenerate. So, if there entities nearby, succubus can be powerful.",
+				"Entities that are Bosses or Ancient - can't be charmed. Same applies to any Undead creatures.",
+				"Succubus take 10% more damage from all damage sources, due to their body being more weak than others.",
+				"That also is a reason why they deal 20% less damage with melee.",
+				"Though they can ... seduce targets by harming them in melee, which gives buffs and debuffs to targets, and buffs for Succubus.",
+				"They do not burn and are not affected by Lava and Fire. Other damage sources hurt them 10% more.",
+				"Succubus are naturally work with Necromancy, but usage of other elements becomes very difficult because of that affinity.",
+				"To become a Succubus, a Human crafts the Ritual of Lust using Mana Dust, a Blank Scroll, Obsidian, Soul Sand and Wool, then activates it in the Nether with the configured offering.",
+				"#recipe ritual_of_succubus"
+			]
+		},
+		"race_dryad": {
+			"title": "Race: Dryad",
+			"include_in_contents": "races",
+			"text": [
+				"Dryads are known as guardians of the Forests, they live in Forest biome and can expand it by conquering other biomes.",
+				"In forests they have 40 or more 'health points', indicators of health we all feel. While in forests they get 20% faster attack speed.",
+				"They are not able to see outside Forests, but while in Forests they do not need any food source.",
+				"But, they can conquer the land of other biome by clicking it with both empty hands. This conquers 10x10 area and uses half of their mana pool to do this.",
+				"They can't use any element but Earth magic due to their body affinity to Earth. Their Earth magic is a lot more potent.",
+				"Dryads take 30% more damage from Fire, so it's usually recommended to not touch it if you're one! Unless you like to feel a bit crispy."
 			]
 		},
 		"chanting": {

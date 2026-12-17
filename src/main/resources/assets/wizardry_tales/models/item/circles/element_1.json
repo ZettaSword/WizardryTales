@@ -1,0 +1,6 @@
+{
+    "parent": "wizardry_tales:item/base/circle_base",
+    "textures": {
+        "layer0": "wizardry_tales:particles/fire"
+    }
+}

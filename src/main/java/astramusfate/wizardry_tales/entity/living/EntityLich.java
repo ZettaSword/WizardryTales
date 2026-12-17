@@ -21,6 +21,7 @@ import java.util.UUID;
 
 public class EntityLich extends EntityLiving implements IEntityOwnable {
     private UUID casterUUID;
+
     public EntityLich(World p_i1741_1_) {
         super(p_i1741_1_);
     }
@@ -37,39 +38,43 @@ public class EntityLich extends EntityLiving implements IEntityOwnable {
 
     @Nullable
     @Override
-    public UUID getOwnerId(){ return casterUUID; }
+    public UUID getOwnerId() {
+        return casterUUID;
+    }
 
     @Nullable
     @Override
     public Entity getOwner() {
-        if(this instanceof Entity){ // Bit of a cheat but it saves having yet another method just to get the world
+        if (this instanceof Entity) { // Bit of a cheat but it saves having yet another method just to get the world
 
             Entity entity = EntityUtils.getEntityByUUID(this.world, getOwnerId());
 
-            if(entity != null && !(entity instanceof EntityLivingBase)){ // Should never happen
+            if (entity != null && !(entity instanceof EntityLivingBase)) { // Should never happen
                 Wizardry.logger.warn("{} has a non-living owner!", this);
                 return null;
             }
 
             return entity;
 
-        }else{
+        } else {
             return null;
         }
     }
 
-    public void setOwnerId(UUID uuid){ this.casterUUID = uuid; }
+    public void setOwnerId(UUID uuid) {
+        this.casterUUID = uuid;
+    }
 
     @Override
-    public void readEntityFromNBT(@Nonnull NBTTagCompound nbt){
+    public void readEntityFromNBT(@Nonnull NBTTagCompound nbt) {
         super.readEntityFromNBT(nbt);
         this.setOwnerId(nbt.getUniqueId("ownerUUID"));
     }
 
     @Override
-    public void writeEntityToNBT(@Nonnull NBTTagCompound nbt){
+    public void writeEntityToNBT(@Nonnull NBTTagCompound nbt) {
         super.writeEntityToNBT(nbt);
-        if(this.getOwner() != null){
+        if (this.getOwner() != null) {
             nbt.setUniqueId("ownerUUID", this.getOwner().getUniqueID());
         }
     }

@@ -32,9 +32,9 @@ public class Meow extends Spell {
 
     @Override
     public boolean cast(World world, EntityPlayer caster, EnumHand hand, int ticksInUse, SpellModifiers modifiers) {
-        if(caster != null) {
+        if (caster != null) {
             List<EntityCreeper> creepers = Selena.getAround(world, getProperty(RANGE).intValue() * modifiers.get(SpellModifiers.POTENCY), caster.getPosition(), EntityCreeper.class);
-            if(creepers.isEmpty()) return false;
+            if (creepers.isEmpty()) return false;
             for (EntityCreeper creep : creepers) {
                 int bonusAmplifier = SpellBuff.getStandardBonusAmplifier(modifiers.get(SpellModifiers.POTENCY));
 

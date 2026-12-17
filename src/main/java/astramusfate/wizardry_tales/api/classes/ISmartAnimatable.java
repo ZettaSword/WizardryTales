@@ -7,33 +7,35 @@ import java.util.UUID;
 
 public interface ISmartAnimatable extends IAnimatable {
 
-    default AnimationController getDeathAnimationController(UUID uuid){
-        if(this.getFactory().getOrCreateAnimationData(uuid.hashCode())
-                .getAnimationControllers().containsKey("controller_death")){
+    default AnimationController getDeathAnimationController(UUID uuid) {
+        if (this.getFactory().getOrCreateAnimationData(uuid.hashCode())
+                .getAnimationControllers().containsKey("controller_death")) {
             return this.getFactory().getOrCreateAnimationData(uuid.hashCode())
                     .getAnimationControllers().get("controller_death");
         }
         return null;
     }
 
-    default AnimationController getAnimationController(UUID uuid, String name){
-        if(this.getFactory().getOrCreateAnimationData(uuid.hashCode())
-                .getAnimationControllers().containsKey(name)){
+    default AnimationController getAnimationController(UUID uuid, String name) {
+        if (this.getFactory().getOrCreateAnimationData(uuid.hashCode())
+                .getAnimationControllers().containsKey(name)) {
             return this.getFactory().getOrCreateAnimationData(uuid.hashCode())
                     .getAnimationControllers().get(name);
         }
         return null;
     }
 
-    default boolean isIdle(AnimationController controller){
+    default boolean isIdle(AnimationController controller) {
         return controller.getCurrentAnimation() == null;
     }
 
-    default boolean isIdle(AnimationController controller, boolean bool){
+    default boolean isIdle(AnimationController controller, boolean bool) {
         return controller.getCurrentAnimation() == null && bool;
     }
 
-    /** Return value entity needs to die, usually is 40 **/
+    /**
+     * Return value entity needs to die, usually is 40
+     **/
     int getTimeToDie();
 
     /// DEATH STUFF EXAMPLE

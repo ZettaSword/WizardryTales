@@ -20,11 +20,11 @@ public class ChantPosition extends SpellPart {
         int x;
         int y;
         int z;
-        if(!findIn(words.get(NEXT), ignore)) {
+        if (!findIn(words.get(NEXT), ignore)) {
             x = getInteger(words.get(NEXT), 0);
             y = getInteger(words.get(NEXT2), 0);
             z = getInteger(words.get(NEXT3), 0);
-        }else{
+        } else {
             x = getInteger(words.get(NEXT2), 0);
             y = getInteger(words.get(NEXT3), 0);
             z = getInteger(words.get(NEXT4), 0);
@@ -32,29 +32,29 @@ public class ChantPosition extends SpellPart {
 
         boolean hasChanges = Math.abs(x) + Math.abs(y) + Math.abs(z) > 0;
 
-        if (findIn(words.get(PREVIOUS), "add") && hasChanges){
+        if (findIn(words.get(PREVIOUS), "add") && hasChanges) {
             mods.change = mods.change == null ? new Vec3d(x, y, z) : mods.change.addVector(x, y, z);
         }
 
-        if (findIn(words.get(PREVIOUS), "set")){
+        if (findIn(words.get(PREVIOUS), "set")) {
             boolean custom = false;
-            if (findIn(words.get(NEXT), "caster") && caster != null){
+            if (findIn(words.get(NEXT), "caster") && caster != null) {
                 mods.pos = caster.getPositionVector();
                 custom = true;
             }
 
-            if (findIn(words.get(NEXT), "target") && mods.target != null){
+            if (findIn(words.get(NEXT), "target") && mods.target != null) {
                 mods.pos = mods.target.getPositionVector();
                 custom = true;
             }
 
-            if (findIn(words.get(NEXT), "focal") && mods.focal != null){
+            if (findIn(words.get(NEXT), "focal") && mods.focal != null) {
                 mods.pos = mods.focal.getPositionVector();
                 custom = true;
             }
 
             if (!custom && hasChanges)
-                mods.pos = new Vec3d(x,y,z);
+                mods.pos = new Vec3d(x, y, z);
         }
     }
 }

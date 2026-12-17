@@ -24,7 +24,7 @@ import javax.annotation.Nonnull;
 import java.util.List;
 
 public class RitualMidnightTrading extends ItemRitual {
-    public RitualMidnightTrading(String name){
+    public RitualMidnightTrading(String name) {
         super(name, Element.NECROMANCY);
     }
 
@@ -59,7 +59,7 @@ public class RitualMidnightTrading extends ItemRitual {
                     SoundCategory.PLAYERS, 0.7f, 1.0f, true);
 
             return true;
-        }else return false;
+        } else return false;
     }
 
     @Override

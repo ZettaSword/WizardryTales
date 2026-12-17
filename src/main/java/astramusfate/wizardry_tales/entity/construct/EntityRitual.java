@@ -9,21 +9,22 @@ import javax.annotation.Nonnull;
 
 public abstract class EntityRitual extends EntityMagicScaled {
     public boolean isEnded;
+
     public EntityRitual(World world) {
         super(world);
-        setSize(3.0f*2, 0.2f);
+        setSize(3.0f * 2, 0.2f);
         setLifetime(120);
         this.setNoGravity(true);
-        this.noClip=true;
+        this.noClip = true;
         this.isEnded = true;
     }
 
     public EntityRitual(World world, int lifetime) {
         super(world);
-        setSize(3.0f*2, 0.2f);
+        setSize(3.0f * 2, 0.2f);
         setLifetime(lifetime);
         this.setNoGravity(true);
-        this.noClip=true;
+        this.noClip = true;
         this.isEnded = true;
     }
 
@@ -32,16 +33,19 @@ public abstract class EntityRitual extends EntityMagicScaled {
         setSize(size, 0.2f);
         setLifetime(lifetime);
         this.setNoGravity(true);
-        this.noClip=true;
+        this.noClip = true;
     }
 
     protected abstract Element getElement();
+
     public abstract String getLocation();
 
-    public int getLife(){return this.ticksExisted;}
+    public int getLife() {
+        return this.ticksExisted;
+    }
 
     @Override
-    public boolean canRenderOnFire(){
+    public boolean canRenderOnFire() {
         return false;
     }
 
@@ -51,11 +55,16 @@ public abstract class EntityRitual extends EntityMagicScaled {
     }
 
     protected abstract void tick();
-    /** When ritual ends, it's being cast. **/
+
+    /**
+     * When ritual ends, it's being cast.
+     **/
     protected abstract void ritualEnd();
 
-    /** If true, everything is fine. **/
-    public boolean isEnded(){
+    /**
+     * If true, everything is fine.
+     **/
+    public boolean isEnded() {
         return this.isEnded;
     }
 
@@ -71,38 +80,42 @@ public abstract class EntityRitual extends EntityMagicScaled {
         super.despawn();
     }
 
-    public void setEnded(boolean set){this.isEnded=set;}
+    public void setEnded(boolean set) {
+        this.isEnded = set;
+    }
 
-    /** Interrupts ritual. **/
-    public void cancelRitual(){
-        this.isEnded=true;
+    /**
+     * Interrupts ritual.
+     **/
+    public void cancelRitual() {
+        this.isEnded = true;
         despawn();
     }
 
     // Data Sync
 
     @Override
-    protected void writeEntityToNBT(@Nonnull NBTTagCompound nbt){
+    protected void writeEntityToNBT(@Nonnull NBTTagCompound nbt) {
         super.writeEntityToNBT(nbt);
         nbt.setBoolean("isEnded", this.isEnded);
     }
 
     @Override
-    protected void readEntityFromNBT(NBTTagCompound nbt){
+    protected void readEntityFromNBT(NBTTagCompound nbt) {
         super.readEntityFromNBT(nbt);
-        this.isEnded=nbt.getBoolean("isEnded");
+        this.isEnded = nbt.getBoolean("isEnded");
     }
 
     @Override
-    public void writeSpawnData(ByteBuf data){
+    public void writeSpawnData(ByteBuf data) {
         super.writeSpawnData(data);
         data.writeBoolean(this.isEnded);
     }
 
     @Override
-    public void readSpawnData(ByteBuf data){
+    public void readSpawnData(ByteBuf data) {
         super.readSpawnData(data);
-        this.isEnded=data.readBoolean();
+        this.isEnded = data.readBoolean();
     }
 
 }

@@ -10,22 +10,23 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 import java.util.List;
 
-public class PacketDataToAll implements IMessage
-{
-    public PacketDataToAll(){}
-
-    @Override public void toBytes(ByteBuf buf) {
+public class PacketDataToAll implements IMessage {
+    public PacketDataToAll() {
     }
 
-    @Override public void fromBytes(ByteBuf buf) {
+    @Override
+    public void toBytes(ByteBuf buf) {
     }
 
-    public static class PacketHandler implements IMessageHandler<PacketDataToAll, IMessage>
-    {
+    @Override
+    public void fromBytes(ByteBuf buf) {
+    }
 
-        @Override public IMessage onMessage(PacketDataToAll message, MessageContext ctx)
-        {
-            if(ctx.side.isClient()) {
+    public static class PacketHandler implements IMessageHandler<PacketDataToAll, IMessage> {
+
+        @Override
+        public IMessage onMessage(PacketDataToAll message, MessageContext ctx) {
+            if (ctx.side.isClient()) {
                 Minecraft.getMinecraft().addScheduledTask(() -> WizardryTales.proxy.handleDataToAll(message));
             }
 

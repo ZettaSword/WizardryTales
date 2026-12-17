@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/shield",
+  "textures": {
+    "particle": "wizardry_tales:items/nullification_shield"
+  },
+  "overrides": [
+    {
+      "predicate": { "blocking": 1.0 },
+      "model": "wizardry_tales:item/nullification_shield_blocking"
+    }
+  ]
+}

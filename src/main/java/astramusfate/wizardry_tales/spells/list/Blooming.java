@@ -21,48 +21,48 @@ import net.minecraft.world.World;
 
 public class Blooming extends Spell {
 
-	public Blooming(){
-		super(WizardryTales.MODID,"blooming", SpellActions.POINT, false);
-		addProperties(RANGE, DURATION, EFFECT_DURATION, EFFECT_STRENGTH);
-	}
+    public Blooming() {
+        super(WizardryTales.MODID, "blooming", SpellActions.POINT, false);
+        addProperties(RANGE, DURATION, EFFECT_DURATION, EFFECT_STRENGTH);
+    }
 
-	@Override
-	public boolean cast(World world, EntityPlayer caster, EnumHand hand, int ticksInUse, SpellModifiers modifiers){
+    @Override
+    public boolean cast(World world, EntityPlayer caster, EnumHand hand, int ticksInUse, SpellModifiers modifiers) {
 
-		double range = getProperty(RANGE).floatValue() * modifiers.get(WizardryItems.range_upgrade);
+        double range = getProperty(RANGE).floatValue() * modifiers.get(WizardryItems.range_upgrade);
 
-		RayTraceResult rayTrace = RayTracer.standardBlockRayTrace(world, caster, range, false);
+        RayTraceResult rayTrace = RayTracer.standardBlockRayTrace(world, caster, range, false);
 
-		if(rayTrace != null && rayTrace.typeOfHit == RayTraceResult.Type.BLOCK){
+        if (rayTrace != null && rayTrace.typeOfHit == RayTraceResult.Type.BLOCK) {
 
-			BlockPos pos = rayTrace.getBlockPos();
+            BlockPos pos = rayTrace.getBlockPos();
 
-			if(rayTrace.sideHit == EnumFacing.UP && world.isSideSolid(pos, EnumFacing.UP) && BlockUtils.canBlockBeReplaced(world, pos.up())){
-				if(!world.isRemote){
-					world.setBlockState(pos.up(), TalesBlocks.blooming_flower.getDefaultState());
-					TileEntity tileEntity = world.getTileEntity(pos.up());
-					if(tileEntity instanceof TileEntityBlooming){
-						TileEntityBlooming tile = (TileEntityBlooming)tileEntity;
-						//int lifetime = (int)(getProperty(DURATION).floatValue() * modifiers.get(WizardryItems.duration_upgrade));
+            if (rayTrace.sideHit == EnumFacing.UP && world.isSideSolid(pos, EnumFacing.UP) && BlockUtils.canBlockBeReplaced(world, pos.up())) {
+                if (!world.isRemote) {
+                    world.setBlockState(pos.up(), TalesBlocks.blooming_flower.getDefaultState());
+                    TileEntity tileEntity = world.getTileEntity(pos.up());
+                    if (tileEntity instanceof TileEntityBlooming) {
+                        TileEntityBlooming tile = (TileEntityBlooming) tileEntity;
+                        //int lifetime = (int)(getProperty(DURATION).floatValue() * modifiers.get(WizardryItems.duration_upgrade));
 
-						//tile.setLifetime(lifetime);
-						tile.setCaster(caster);
-						tile.setDurationMod(modifiers.get(WizardryItems.duration_upgrade));
-						tile.setPotencyMod(modifiers.get(SpellModifiers.POTENCY));
-						world.markAndNotifyBlock(pos.up(),
-								null, world.getBlockState(pos.up()), world.getBlockState(pos.up()), 3);
-					}
-				}
+                        //tile.setLifetime(lifetime);
+                        tile.setCaster(caster);
+                        tile.setDurationMod(modifiers.get(WizardryItems.duration_upgrade));
+                        tile.setPotencyMod(modifiers.get(SpellModifiers.POTENCY));
+                        world.markAndNotifyBlock(pos.up(),
+                                null, world.getBlockState(pos.up()), world.getBlockState(pos.up()), 3);
+                    }
+                }
 
-				this.playSound(world, caster, ticksInUse, -1, modifiers);
-				return true;
-			}
-		}
-		return false;
-	}
+                this.playSound(world, caster, ticksInUse, -1, modifiers);
+                return true;
+            }
+        }
+        return false;
+    }
 
-	@Override
-	public boolean applicableForItem(Item item) {
-		return item == TalesItems.tales_book || item == TalesItems.tales_scroll;
-	}
+    @Override
+    public boolean applicableForItem(Item item) {
+        return item == TalesItems.tales_book || item == TalesItems.tales_scroll;
+    }
 }

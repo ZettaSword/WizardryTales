@@ -10,19 +10,19 @@ import javax.annotation.Nonnull;
 
 public class RenderTenebria extends GeoEntityRenderer<EntityTenebria> {
 
-	public RenderTenebria(RenderManager renderManager) {
-		super(renderManager, new TenebriaModel());
-	}
+    public RenderTenebria(RenderManager renderManager) {
+        super(renderManager, new TenebriaModel());
+    }
 
-	@Override
-	public void doRender(@Nonnull EntityTenebria entity, double x, double y, double z, float entityYaw, float partialTicks) {
-		this.renderName(entity, x, y, z);
-		super.doRender(entity, x, y, z, entityYaw, partialTicks);
-	}
+    @Override
+    public void doRender(@Nonnull EntityTenebria entity, double x, double y, double z, float entityYaw, float partialTicks) {
+        this.renderName(entity, x, y, z);
+        super.doRender(entity, x, y, z, entityYaw, partialTicks);
+    }
 
-	@Override
-	public void renderEarly(EntityTenebria animatable, float ticks, float red, float green, float blue, float partialTicks) {
-		//Arcanist.scale(1.0f);
-		//Arcanist.rotate(180, 0, 1, 0);
-	}
+    @Override
+    public void renderEarly(EntityTenebria animatable, float ticks, float red, float green, float blue, float partialTicks) {
+        //Arcanist.scale(1.0f);
+        //Arcanist.rotate(180, 0, 1, 0);
+    }
 }

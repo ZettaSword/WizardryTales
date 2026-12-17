@@ -29,10 +29,9 @@ public class EntitySpellWitch extends EntityWitch implements ISpellCaster {
     }
 
     @Override
-    protected void initEntityAI()
-    {
+    protected void initEntityAI() {
         super.initEntityAI();
-        this.tasks.addTask(4, new EntityAIAvoidEntity<>(this, EntityPlayer.class, 8f,1.0,1.5));
+        this.tasks.addTask(4, new EntityAIAvoidEntity<>(this, EntityPlayer.class, 8f, 1.0, 1.5));
         this.tasks.addTask(1, new EntityAIAttackSpell<>(this, 1.0, 14.0f,
                 30, 70));
     }
@@ -41,10 +40,10 @@ public class EntitySpellWitch extends EntityWitch implements ISpellCaster {
     @Override
     public List<Spell> getSpells() {
         List<Spell> spells = Lists.newArrayList();
-        if(this.getHealth() > this.getMaxHealth() * 0.7f) {
+        if (this.getHealth() > this.getMaxHealth() * 0.7f) {
             spells.add(Spells.summon_skeleton);
             spells.add(Spells.summon_zombie);
-        }else {
+        } else {
             spells.add(Spells.summon_blaze);
             spells.add(Spells.fireball);
             spells.add(Spells.decay);
@@ -56,10 +55,10 @@ public class EntitySpellWitch extends EntityWitch implements ISpellCaster {
     }
 
     @SubscribeEvent
-    public static void onCheckSpawnEvent(LivingSpawnEvent.CheckSpawn event){
+    public static void onCheckSpawnEvent(LivingSpawnEvent.CheckSpawn event) {
         // We have no way of checking if it's a spawner in getCanSpawnHere() so this has to be done here instead
-        if(event.getEntityLiving() instanceof EntitySpellWitch && !event.isSpawner()){
-            if(!ArrayUtils.contains(Tales.entities.mobSpawnDimensions, event.getWorld().provider.getDimension()))
+        if (event.getEntityLiving() instanceof EntitySpellWitch && !event.isSpawner()) {
+            if (!ArrayUtils.contains(Tales.entities.mobSpawnDimensions, event.getWorld().provider.getDimension()))
                 event.setResult(Event.Result.DENY);
         }
     }

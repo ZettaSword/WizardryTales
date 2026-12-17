@@ -11,7 +11,9 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
-/** Special class to shorthand Attributes access and Entity manipulations **/
+/**
+ * Special class to shorthand Attributes access and Entity manipulations
+ **/
 public class Tenebria {
 
     public static final IAttribute MAX_HEALTH = SharedMonsterAttributes.MAX_HEALTH;
@@ -25,38 +27,43 @@ public class Tenebria {
     public static final IAttribute ARMOR_TOUGHNESS = SharedMonsterAttributes.ARMOR_TOUGHNESS;
     public static final IAttribute LUCK = SharedMonsterAttributes.LUCK;
 
-    public static void create(World world, Entity entity){
-        if(!world.isRemote) world.spawnEntity(entity);
+    public static void create(World world, Entity entity) {
+        if (!world.isRemote) world.spawnEntity(entity);
     }
 
-    public static void moveTowards(Entity target, Vec3d position, int divided){
+    public static void moveTowards(Entity target, Vec3d position, int divided) {
         target.motionX = (position.x - target.posX) / divided;
         if (position.y != 0) target.motionY = (position.y - target.posX) / divided;
         target.motionZ = (position.z - target.posZ) / divided;
-        target.velocityChanged=true;
+        target.velocityChanged = true;
     }
-    public static void moveTowards(Entity target, Vec3d position){
+
+    public static void moveTowards(Entity target, Vec3d position) {
         moveTowards(target, position, 6);
     }
 
-    public static void moveTowards(Entity target, double x, double z){
-        moveTowards(target, new Vec3d(x,0,z));
+    public static void moveTowards(Entity target, double x, double z) {
+        moveTowards(target, new Vec3d(x, 0, z));
     }
 
-    /** This method gets entity id from some creature. Applicable for some cases, like my Befriend spell. **/
+    /**
+     * This method gets entity id from some creature. Applicable for some cases, like my Befriend spell.
+     **/
     @Nullable
-    public static EntityLivingBase getUniqueIdOwner(EntityLivingBase creature){
+    public static EntityLivingBase getUniqueIdOwner(EntityLivingBase creature) {
         EntityLivingBase entitylivingbase = null;
-        if (creature.getEntityData().hasKey("friend")){
+        if (creature.getEntityData().hasKey("friend")) {
             entitylivingbase = (EntityLivingBase) EntityUtils.getEntityByUUID(creature.world,
                     creature.getEntityData().getUniqueId("friend"));
         }
         return entitylivingbase;
     }
 
-    /** This method gets entity id from some creature. Applicable for some cases, like my Befriend spell. **/
+    /**
+     * This method gets entity id from some creature. Applicable for some cases, like my Befriend spell.
+     **/
     @Nullable
-    public static EntityLivingBase getUniqueIdOwner(EntityLivingBase creature, String name){
+    public static EntityLivingBase getUniqueIdOwner(EntityLivingBase creature, String name) {
         EntityLivingBase entitylivingbase = null;
         if (creature.getEntityData().hasUniqueId(name)) {
             entitylivingbase = (EntityLivingBase) EntityUtils.getEntityByUUID(creature.world,

@@ -35,7 +35,7 @@ public abstract class MagicWeapon extends ItemTool implements ISpellCastingItem 
         this.setCreativeTab(TalesTabs.Items);
         this.setRegistryName(WizardryTales.MODID, name);
         this.setUnlocalizedName(WizardryTales.MODID + ":" + name);
-        this.maxStackSize=1;
+        this.maxStackSize = 1;
     }
 
     @Nonnull
@@ -50,7 +50,7 @@ public abstract class MagicWeapon extends ItemTool implements ISpellCastingItem 
     }
 
     @Override
-    public boolean canCast(ItemStack stack, Spell spell, EntityPlayer caster, EnumHand hand, int castingTick, SpellModifiers modifiers){
+    public boolean canCast(ItemStack stack, Spell spell, EntityPlayer caster, EnumHand hand, int castingTick, SpellModifiers modifiers) {
         return false;
     }
 
@@ -62,23 +62,23 @@ public abstract class MagicWeapon extends ItemTool implements ISpellCastingItem 
     public abstract void magicAttack(World world, ItemStack stack, EntityLivingBase attacker, EntityLivingBase target);
 
     @SubscribeEvent
-    public static void MagicSwordsAttack(LivingDamageEvent event){
-        if(event.getSource().getTrueSource() instanceof EntityPlayer){
+    public static void MagicSwordsAttack(LivingDamageEvent event) {
+        if (event.getSource().getTrueSource() instanceof EntityPlayer) {
             EntityPlayer attacker = (EntityPlayer) event.getSource().getTrueSource();
             EnumHand hand = getMagicSword(attacker);
-            if(hand != null){
+            if (hand != null) {
                 ItemStack stack = attacker.getHeldItem(hand);
-                MagicWeapon sword = (MagicWeapon)stack.getItem();
+                MagicWeapon sword = (MagicWeapon) stack.getItem();
                 sword.magicAttack(attacker.world, stack, attacker, event.getEntityLiving());
             }
         }
     }
 
-    private static EnumHand getMagicSword(EntityLivingBase player){
+    private static EnumHand getMagicSword(EntityLivingBase player) {
         ItemStack left = player.getHeldItemOffhand();
         ItemStack right = player.getHeldItemMainhand();
-        if(right.getItem() instanceof MagicWeapon) return EnumHand.MAIN_HAND;
-        if(left.getItem() instanceof MagicWeapon) return EnumHand.OFF_HAND;
+        if (right.getItem() instanceof MagicWeapon) return EnumHand.MAIN_HAND;
+        if (left.getItem() instanceof MagicWeapon) return EnumHand.OFF_HAND;
         return null;
     }
 

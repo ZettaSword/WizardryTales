@@ -21,17 +21,28 @@ public class TileEntityBlooming extends TileEntityTimer {
     private double potencyMod = 1.0f;
     private double durationMod = 1.0f;
 
-    public TileEntityBlooming(){
+    public TileEntityBlooming() {
     }
 
-    public TileEntityBlooming(World world){
+    public TileEntityBlooming(World world) {
         this.world = world;
     }
 
-    public void setPotencyMod(double mod){ potencyMod =mod; }
-    public void setDurationMod(double mod){ durationMod =mod; }
-    public double getDurationMod(){return durationMod; }
-    public double getPotencyMod(){return potencyMod;}
+    public void setPotencyMod(double mod) {
+        potencyMod = mod;
+    }
+
+    public void setDurationMod(double mod) {
+        durationMod = mod;
+    }
+
+    public double getDurationMod() {
+        return durationMod;
+    }
+
+    public double getPotencyMod() {
+        return potencyMod;
+    }
 
     @Override
     public void update() {
@@ -39,9 +50,9 @@ public class TileEntityBlooming extends TileEntityTimer {
     }
 
 
-    public void spawnParticleEffect(){
-        if(this.world.isRemote){
-            for(int i = 0; i < 15; i++){
+    public void spawnParticleEffect() {
+        if (this.world.isRemote) {
+            for (int i = 0; i < 15; i++) {
                 this.world.spawnParticle(EnumParticleTypes.SMOKE_LARGE, this.pos.getX() + Solver.range(0.5f),
                         this.pos.getY() + Solver.range(0.5f), this.pos.getZ() + Solver.range(0.5f), 0, 0, 0);
             }
@@ -49,8 +60,8 @@ public class TileEntityBlooming extends TileEntityTimer {
     }
 
     @Nullable
-    public EntityPlayer getCaster(){
-     return world.getPlayerEntityByUUID(this.casterUUID) == null ? null : world.getPlayerEntityByUUID(this.casterUUID);
+    public EntityPlayer getCaster() {
+        return world.getPlayerEntityByUUID(this.casterUUID) == null ? null : world.getPlayerEntityByUUID(this.casterUUID);
     }
 
 
@@ -66,8 +77,12 @@ public class TileEntityBlooming extends TileEntityTimer {
             casterUUID = NBTUtil.getUUIDFromTag((NBTTagCompound) compound.getTag("caster_uuid"));
         }
 
-        if(compound.hasKey("potencyMod")){ potencyMod = compound.getDouble("potencyMod");}
-        if(compound.hasKey("durationMod")){ potencyMod = compound.getDouble("durationMod");}
+        if (compound.hasKey("potencyMod")) {
+            potencyMod = compound.getDouble("potencyMod");
+        }
+        if (compound.hasKey("durationMod")) {
+            potencyMod = compound.getDouble("durationMod");
+        }
     }
 
     @Nonnull
@@ -75,7 +90,7 @@ public class TileEntityBlooming extends TileEntityTimer {
     public NBTTagCompound writeToNBT(@Nonnull NBTTagCompound compound) {
         super.writeToNBT(compound);
         compound.setInteger("caster_id", casterId);
-        if(casterUUID != null) compound.setTag("caster_uuid", NBTUtil.createUUIDTag(casterUUID));
+        if (casterUUID != null) compound.setTag("caster_uuid", NBTUtil.createUUIDTag(casterUUID));
         compound.setDouble("potencyMod", potencyMod);
         compound.setDouble("durationMod", durationMod);
         return compound;

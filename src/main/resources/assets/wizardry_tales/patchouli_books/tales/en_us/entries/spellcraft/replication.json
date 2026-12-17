@@ -6,19 +6,19 @@
   "pages": [
     {
       "type": "text",
-      "text": "You can replicate any spell you know and discovered with Incantation."
+      "text": "Replication options and examples may change between mod versions. Press K to see the current entry in the Chanting Codex."
     },
     {
       "type": "text",
-      "text": "To do so, say: 'Mana, replicate magic_missile'"
+      "text": "The Codex lists current powers, parameters, magical requirements, and usage examples."
     },
     {
       "type": "text",
-      "text": "If it's not from EBWiz, you need mod id before spell id: 'Mana, replicate wizardry_tales:locating'"
+      "text": "Your chant starter word is configurable from the Codex."
     },
     {
       "type": "text",
-      "text": "You can also combine spells, replicating not one but multiple spells: `Mana, replicate magic_missile, replicate ignite`"
+      "text": "Choose Powers in the Codex and select Replicate to see its current syntax."
     }
   ]
 }

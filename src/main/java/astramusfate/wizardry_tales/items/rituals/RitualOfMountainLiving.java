@@ -4,7 +4,7 @@ import astramusfate.wizardry_tales.api.Thief;
 import astramusfate.wizardry_tales.api.Wizard;
 import astramusfate.wizardry_tales.api.wizardry.ArcaneColor;
 import astramusfate.wizardry_tales.api.wizardry.Race;
-import astramusfate.wizardry_tales.events.RaceListener;
+import astramusfate.wizardry_tales.events.RaceStatsListener;
 import astramusfate.wizardry_tales.registry.TalesItems;
 import com.google.common.collect.Lists;
 import electroblob.wizardry.constants.Element;
@@ -27,7 +27,7 @@ import javax.annotation.Nonnull;
 import java.util.List;
 
 public class RitualOfMountainLiving extends ItemRitual {
-    public RitualOfMountainLiving(String name){
+    public RitualOfMountainLiving(String name) {
         super(name, Element.EARTH);
     }
 
@@ -42,7 +42,7 @@ public class RitualOfMountainLiving extends ItemRitual {
         if (world.getBiome(spellBlock) instanceof BiomeForest && Race.is(player, Race.human)) {
             Race.set(player, Race.dwarf);
             if (player instanceof EntityPlayerMP) {
-                RaceListener.tick(player);
+                RaceStatsListener.tick(player);
             }
             if (world.isRemote) {
                 ParticleBuilder.create(ParticleBuilder.Type.BEAM)

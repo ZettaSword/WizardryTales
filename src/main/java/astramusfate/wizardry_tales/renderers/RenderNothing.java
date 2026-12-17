@@ -10,7 +10,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-/** Class for Rendering NOTHING! **/
+/**
+ * Class for Rendering NOTHING!
+ **/
 //@SideOnly(Side.CLIENT)
 public class RenderNothing extends Render<Entity> {
 

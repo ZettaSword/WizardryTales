@@ -24,7 +24,8 @@ public class TalesLoot {
     private static LootTable EPIC_ARTEFACTS;
     public static ResourceLocation ENVENOMED_BLADE;
 
-    private TalesLoot(){}
+    private TalesLoot() {
+    }
 
     public static void preInit() {
         // subsets
@@ -112,7 +113,7 @@ public class TalesLoot {
     }
 
     private static LootPool getAdditive(String entryName, String poolName) {
-        return new LootPool(new LootEntry[] {getAdditiveEntry(entryName, 1)}, new LootCondition[0],
+        return new LootPool(new LootEntry[]{getAdditiveEntry(entryName, 1)}, new LootCondition[0],
                 new RandomValueRange(1), new RandomValueRange(0, 1), WizardryTales.MODID + "_" + poolName);
     }
 

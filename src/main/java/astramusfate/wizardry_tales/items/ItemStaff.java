@@ -39,11 +39,9 @@ public class ItemStaff extends SimpleCastingDevice {
     public ItemStaff(Tier tier, Element element, String name) {
         super(tier, element, name);
         this.setMaxStackSize(1);
-        this.addPropertyOverride(new ResourceLocation("element"), new IItemPropertyGetter()
-        {
+        this.addPropertyOverride(new ResourceLocation("element"), new IItemPropertyGetter() {
             @SideOnly(Side.CLIENT)
-            public float apply(@Nonnull ItemStack stack, @Nullable World world, @Nullable EntityLivingBase entity)
-            {
+            public float apply(@Nonnull ItemStack stack, @Nullable World world, @Nullable EntityLivingBase entity) {
                 Spell spell = WandHelper.getCurrentSpell(stack);
                 return spell.getElement().ordinal();
             }
@@ -52,28 +50,28 @@ public class ItemStaff extends SimpleCastingDevice {
     }
 
 
-    public void setSpellIn(ItemStack stack, Spell spell){
+    public void setSpellIn(ItemStack stack, Spell spell) {
         WandHelper.setSpells(stack, new Spell[]{spell});
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public net.minecraft.client.gui.FontRenderer getFontRenderer(ItemStack stack){
+    public net.minecraft.client.gui.FontRenderer getFontRenderer(ItemStack stack) {
         return Wizardry.proxy.getFontRenderer(stack);
     }
 
     @Override
-    public boolean isEnchantable(ItemStack stack){
+    public boolean isEnchantable(ItemStack stack) {
         return false;
     }
 
     @Override
-    public boolean isBookEnchantable(ItemStack stack, ItemStack book){
+    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
         return false;
     }
 
     @Override
-    public void onCreated(ItemStack stack, World worldIn, EntityPlayer playerIn){
+    public void onCreated(ItemStack stack, World worldIn, EntityPlayer playerIn) {
         setMana(stack, this.getMaxDamage(stack)); // Wands are empty when first crafted
     }
 
@@ -91,20 +89,21 @@ public class ItemStaff extends SimpleCastingDevice {
     }
 
     @Override
-    public boolean cast(ItemStack stack, Spell spell, EntityPlayer caster, EnumHand hand, int castingTick, SpellModifiers modifiers){
+    public boolean cast(ItemStack stack, Spell spell, EntityPlayer caster, EnumHand hand, int castingTick, SpellModifiers modifiers) {
 
         World world = caster.world;
 
-        if(world.isRemote && !spell.isContinuous && spell.requiresPacket()) return false;
+        if (world.isRemote && !spell.isContinuous && spell.requiresPacket()) return false;
 
-        if(spell.cast(world, caster, hand, castingTick, modifiers)){
+        if (spell.cast(world, caster, hand, castingTick, modifiers)) {
 
-            if(castingTick == 0) MinecraftForge.EVENT_BUS.post(new SpellCastEvent.Post(SpellCastEvent.Source.WAND, spell, caster, modifiers));
+            if (castingTick == 0)
+                MinecraftForge.EVENT_BUS.post(new SpellCastEvent.Post(SpellCastEvent.Source.WAND, spell, caster, modifiers));
 
-            if(!world.isRemote){
+            if (!world.isRemote) {
 
                 // Continuous spells never require packets so don't rely on the requiresPacket method to specify it
-                if(!spell.isContinuous && spell.requiresPacket()){
+                if (!spell.isContinuous && spell.requiresPacket()) {
                     // Sends a packet to all players in dimension to tell them to spawn particles.
                     IMessage msg = new PacketCastSpell.Message(caster.getEntityId(), hand, spell, modifiers);
                     WizardryPacketHandler.net.sendToDimension(msg, world.provider.getDimension());
@@ -115,26 +114,26 @@ public class ItemStaff extends SimpleCastingDevice {
             caster.setActiveHand(hand);
 
             // Cooldown
-            if(!spell.isContinuous && !caster.isCreative()){ // Spells only have a cooldown in survival
-                WandHelper.setCurrentCooldown(stack, (int)(spell.getCooldown() * modifiers.get(WizardryItems.cooldown_upgrade)));
+            if (!spell.isContinuous && !caster.isCreative()) { // Spells only have a cooldown in survival
+                WandHelper.setCurrentCooldown(stack, (int) (spell.getCooldown() * modifiers.get(WizardryItems.cooldown_upgrade)));
             }
 
             // Progression
-            if(this.tier.level < Tier.MASTER.level && castingTick % CONTINUOUS_TRACKING_INTERVAL == 0){
+            if (this.tier.level < Tier.MASTER.level && castingTick % CONTINUOUS_TRACKING_INTERVAL == 0) {
 
                 // We don't care about cost modifiers here, otherwise players would be penalised for wearing robes!
-                int progression = (int)(spell.getCost() * modifiers.get(SpellModifiers.PROGRESSION));
+                int progression = (int) (spell.getCost() * modifiers.get(SpellModifiers.PROGRESSION));
                 WandHelper.addProgression(stack, progression);
 
-                if(!Wizardry.settings.legacyWandLevelling){ // Don't display the message if legacy wand levelling is enabled
+                if (!Wizardry.settings.legacyWandLevelling) { // Don't display the message if legacy wand levelling is enabled
                     // If the wand just gained enough progression to be upgraded...
                     Tier nextTier = tier.next();
                     int excess = WandHelper.getProgression(stack) - nextTier.getProgression();
-                    if(excess >= 0 && excess < progression){
+                    if (excess >= 0 && excess < progression) {
                         // ...display a message above the player's hotbar
                         caster.playSound(WizardrySounds.ITEM_WAND_LEVELUP, 1.25f, 1);
                         WizardryAdvancementTriggers.wand_levelup.triggerFor(caster);
-                        if(!world.isRemote)
+                        if (!world.isRemote)
                             caster.sendMessage(new TextComponentTranslation("item." + Wizardry.MODID + ":wand.levelup",
                                     this.getItemStackDisplayName(stack), nextTier.getNameForTranslationFormatted()));
                     }
@@ -157,56 +156,55 @@ public class ItemStaff extends SimpleCastingDevice {
     }
 
 
-
     @Override
-    public ItemStack applyUpgrade(@Nullable EntityPlayer player, ItemStack wand, ItemStack upgrade){
+    public ItemStack applyUpgrade(@Nullable EntityPlayer player, ItemStack wand, ItemStack upgrade) {
 
         // Upgrades wand if necessary. Damage is copied, preserving remaining durability,
         // and also the entire NBT tag compound.
-        if(upgrade.getItem() == WizardryItems.arcane_tome){
+        if (upgrade.getItem() == WizardryItems.arcane_tome) {
 
             Tier tier = Tier.values()[upgrade.getItemDamage()];
 
             // Checks the wand upgrade is for the tier above the wand's tier, and that either the wand has enough
             // progression or the player is in creative mode.
-            if((player == null || player.isCreative() || Wizardry.settings.legacyWandLevelling
+            if ((player == null || player.isCreative() || Wizardry.settings.legacyWandLevelling
                     || WandHelper.getProgression(wand) >= tier.getProgression())
-                    && tier == this.tier.next() && this.tier != Tier.MASTER){
+                    && tier == this.tier.next() && this.tier != Tier.MASTER) {
 
-                if(Wizardry.settings.legacyWandLevelling){
+                if (Wizardry.settings.legacyWandLevelling) {
                     // Progression has little meaning with legacy upgrade mechanics so just reset it
                     // In theory, you can get 'free' progression when upgrading since progression can't be negative,
                     // so the flipside of that is you lose any excess
                     WandHelper.setProgression(wand, 0);
-                }else{
+                } else {
                     // Carry excess progression over to the new stack
                     WandHelper.setProgression(wand, WandHelper.getProgression(wand) - tier.getProgression());
                 }
 
-                if(player != null) WizardData.get(player).setTierReached(tier);
+                if (player != null) WizardData.get(player).setTierReached(tier);
 
                 ItemStack newWand = new ItemStack(TalesMaps.getStaff(tier, this.element));
                 newWand.setTagCompound(wand.getTagCompound());
                 // This needs to be done after copying the tag compound so the mana capacity for the new wand
                 // takes storage upgrades into account
                 // Note the usage of the new wand item and not 'this' to ensure the correct capacity is used
-                ((IManaStoringItem)newWand.getItem()).setMana(newWand, this.getMana(wand));
+                ((IManaStoringItem) newWand.getItem()).setMana(newWand, this.getMana(wand));
 
                 upgrade.shrink(1);
 
                 return newWand;
             }
 
-        }else if(WandHelper.isWandUpgrade(upgrade.getItem())){
+        } else if (WandHelper.isWandUpgrade(upgrade.getItem())) {
 
             // Special upgrades
             Item specialUpgrade = upgrade.getItem();
 
             int maxUpgrades = this.tier.upgradeLimit;
-            if(this.element == Element.MAGIC) maxUpgrades += Constants.NON_ELEMENTAL_UPGRADE_BONUS;
+            if (this.element == Element.MAGIC) maxUpgrades += Constants.NON_ELEMENTAL_UPGRADE_BONUS;
 
-            if(WandHelper.getTotalUpgrades(wand) < maxUpgrades
-                    && WandHelper.getUpgradeLevel(wand, specialUpgrade) < Constants.UPGRADE_STACK_LIMIT){
+            if (WandHelper.getTotalUpgrades(wand) < maxUpgrades
+                    && WandHelper.getUpgradeLevel(wand, specialUpgrade) < Constants.UPGRADE_STACK_LIMIT) {
 
                 // Used to preserve existing mana when upgrading storage rather than creating free mana.
                 int prevMana = this.getMana(wand);
@@ -214,11 +212,11 @@ public class ItemStaff extends SimpleCastingDevice {
                 WandHelper.applyUpgrade(wand, specialUpgrade);
 
                 // Special behaviours for specific upgrades
-                if(specialUpgrade == WizardryItems.storage_upgrade){
+                if (specialUpgrade == WizardryItems.storage_upgrade) {
 
                     this.setMana(wand, prevMana);
 
-                }else if(specialUpgrade == WizardryItems.attunement_upgrade){
+                } else if (specialUpgrade == WizardryItems.attunement_upgrade) {
 
                     int newSlotCount = BASE_SPELL_SLOTS + WandHelper.getUpgradeLevel(wand,
                             WizardryItems.attunement_upgrade);
@@ -226,7 +224,7 @@ public class ItemStaff extends SimpleCastingDevice {
                     Spell[] spells = WandHelper.getSpells(wand);
                     Spell[] newSpells = new Spell[newSlotCount];
 
-                    for(int i = 0; i < newSpells.length; i++){
+                    for (int i = 0; i < newSpells.length; i++) {
                         newSpells[i] = i < spells.length && spells[i] != null ? spells[i] : Spells.none;
                     }
 
@@ -235,7 +233,7 @@ public class ItemStaff extends SimpleCastingDevice {
                     int[] cooldowns = WandHelper.getCooldowns(wand);
                     int[] newCooldowns = new int[newSlotCount];
 
-                    if(cooldowns.length > 0){
+                    if (cooldowns.length > 0) {
                         System.arraycopy(cooldowns, 0, newCooldowns, 0, cooldowns.length);
                     }
 
@@ -244,11 +242,11 @@ public class ItemStaff extends SimpleCastingDevice {
 
                 upgrade.shrink(1);
 
-                if(player != null){
+                if (player != null) {
 
                     WizardryAdvancementTriggers.special_upgrade.triggerFor(player);
 
-                    if(WandHelper.getTotalUpgrades(wand) == Tier.MASTER.upgradeLimit){
+                    if (WandHelper.getTotalUpgrades(wand) == Tier.MASTER.upgradeLimit) {
                         WizardryAdvancementTriggers.max_out_wand.triggerFor(player);
                     }
                 }

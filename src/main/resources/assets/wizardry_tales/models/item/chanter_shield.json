@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/shield",
+  "textures": {"particle": "wizardry_tales:items/chanter_shield"},
+  "overrides": [
+    {"predicate": {"blocking": 1.0}, "model": "wizardry_tales:item/chanter_shield_blocking"}
+  ]
+}

@@ -31,13 +31,11 @@ public class EntityAIAvoidIfAttacked<T extends Entity> extends EntityAIBase {
     private final Class<T> classToAvoid;
     private final Predicate<? super T> avoidTargetSelector;
 
-    public EntityAIAvoidIfAttacked(EntityCreature entityIn, Class<T> classToAvoidIn, float avoidDistanceIn, double farSpeedIn, double nearSpeedIn)
-    {
+    public EntityAIAvoidIfAttacked(EntityCreature entityIn, Class<T> classToAvoidIn, float avoidDistanceIn, double farSpeedIn, double nearSpeedIn) {
         this(entityIn, classToAvoidIn, Predicates.alwaysTrue(), avoidDistanceIn, farSpeedIn, nearSpeedIn);
     }
 
-    public EntityAIAvoidIfAttacked(EntityCreature entityIn, Class<T> classToAvoidIn, Predicate <? super T > avoidTargetSelectorIn, float avoidDistanceIn, double farSpeedIn, double nearSpeedIn)
-    {
+    public EntityAIAvoidIfAttacked(EntityCreature entityIn, Class<T> classToAvoidIn, Predicate<? super T> avoidTargetSelectorIn, float avoidDistanceIn, double farSpeedIn, double nearSpeedIn) {
         this.canBeSeenSelector = p_apply_1_ -> p_apply_1_.isEntityAlive() && EntityAIAvoidIfAttacked.this.entity.getEntitySenses().canSee(p_apply_1_) && !EntityAIAvoidIfAttacked.this.entity.isOnSameTeam(p_apply_1_);
         this.entity = entityIn;
         this.classToAvoid = classToAvoidIn;
@@ -49,38 +47,29 @@ public class EntityAIAvoidIfAttacked<T extends Entity> extends EntityAIBase {
         this.setMutexBits(1);
     }
 
-    public boolean shouldExecute()
-    {
-        List<T> list = this.entity.world.getEntitiesWithinAABB(this.classToAvoid, this.entity.getEntityBoundingBox().grow((double)this.avoidDistance, 3.0D, (double)this.avoidDistance), Predicates.and(EntitySelectors.CAN_AI_TARGET, this.canBeSeenSelector));
+    public boolean shouldExecute() {
+        List<T> list = this.entity.world.getEntitiesWithinAABB(this.classToAvoid, this.entity.getEntityBoundingBox().grow((double) this.avoidDistance, 3.0D, (double) this.avoidDistance), Predicates.and(EntitySelectors.CAN_AI_TARGET, this.canBeSeenSelector));
 
         list = list.stream().filter(Predicates.and(this.avoidTargetSelector, e -> e instanceof EntityLivingBase
-                && ((EntityLivingBase)e).getLastAttackedEntity() == this.entity)).collect(Collectors.toList());
+                && ((EntityLivingBase) e).getLastAttackedEntity() == this.entity)).collect(Collectors.toList());
         list.sort(Comparator.comparing(e -> e instanceof EntityLivingBase
-                && ((EntityLivingBase)e).getLastAttackedEntity() == this.entity));
+                && ((EntityLivingBase) e).getLastAttackedEntity() == this.entity));
         list.sort(Comparator.comparing(e -> e.getDistance(this.entity)));
 
 
-        if (list.isEmpty())
-        {
+        if (list.isEmpty()) {
             return false;
-        }
-        else
-        {
+        } else {
             this.closestLivingEntity = list.get(0);
             Vec3d vec3d = RandomPositionGenerator.findRandomTargetBlockAwayFrom(this.entity, 16, 7, new Vec3d(this.closestLivingEntity.posX, this.closestLivingEntity.posY, this.closestLivingEntity.posZ));
 
-            if (vec3d == null)
-            {
+            if (vec3d == null) {
                 return false;
-            }
-            else if (this.closestLivingEntity.getDistanceSq(vec3d.x, vec3d.y, vec3d.z) < this.closestLivingEntity.getDistanceSq(this.entity))
-            {
+            } else if (this.closestLivingEntity.getDistanceSq(vec3d.x, vec3d.y, vec3d.z) < this.closestLivingEntity.getDistanceSq(this.entity)) {
                 return false;
-            }
-            else
-            {
-                if(this.closestLivingEntity instanceof EntityLivingBase){
-                    if(((EntityLivingBase)this.closestLivingEntity).getLastAttackedEntity() != this.entity)
+            } else {
+                if (this.closestLivingEntity instanceof EntityLivingBase) {
+                    if (((EntityLivingBase) this.closestLivingEntity).getLastAttackedEntity() != this.entity)
                         return false;
                 }
                 this.path = this.navigation.getPathToXYZ(vec3d.x, vec3d.y, vec3d.z);
@@ -89,29 +78,22 @@ public class EntityAIAvoidIfAttacked<T extends Entity> extends EntityAIBase {
         }
     }
 
-    public boolean shouldContinueExecuting()
-    {
+    public boolean shouldContinueExecuting() {
         return !this.navigation.noPath();
     }
 
-    public void startExecuting()
-    {
+    public void startExecuting() {
         this.navigation.setPath(this.path, this.farSpeed);
     }
 
-    public void resetTask()
-    {
+    public void resetTask() {
         this.closestLivingEntity = null;
     }
 
-    public void updateTask()
-    {
-        if (this.entity.getDistanceSq(this.closestLivingEntity) < 49.0D)
-        {
+    public void updateTask() {
+        if (this.entity.getDistanceSq(this.closestLivingEntity) < 49.0D) {
             this.entity.getNavigator().setSpeed(this.nearSpeed);
-        }
-        else
-        {
+        } else {
             this.entity.getNavigator().setSpeed(this.farSpeed);
         }
     }

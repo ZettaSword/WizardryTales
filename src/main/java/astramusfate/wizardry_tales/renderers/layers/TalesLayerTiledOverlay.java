@@ -27,21 +27,26 @@ public abstract class TalesLayerTiledOverlay<T extends EntityLivingBase> impleme
     private final int textureWidth;
     private final int textureHeight;
 
-    /** Creates a new {@code LayerTiledOverlay} with the given renderer parameters. */
-    public TalesLayerTiledOverlay(RenderLivingBase<?> renderer, int textureWidth, int textureHeight){
+    /**
+     * Creates a new {@code LayerTiledOverlay} with the given renderer parameters.
+     */
+    public TalesLayerTiledOverlay(RenderLivingBase<?> renderer, int textureWidth, int textureHeight) {
         this.textureWidth = textureWidth;
         this.textureHeight = textureHeight;
         this.renderer = renderer;
     }
 
-    /** Creates a new {@code LayerTiledOverlay} with the given renderer. Texture width and height default to 16. */
-    public TalesLayerTiledOverlay(RenderLivingBase<?> renderer){
+    /**
+     * Creates a new {@code LayerTiledOverlay} with the given renderer. Texture width and height default to 16.
+     */
+    public TalesLayerTiledOverlay(RenderLivingBase<?> renderer) {
         this(renderer, 16, 16);
     }
 
     /**
      * Returns true if this layer should be rendered for the given entity, false if not.
-     * @param entity The entity being rendered
+     *
+     * @param entity       The entity being rendered
      * @param partialTicks The current partial tick time
      * @return True if this layer should be rendered, false if not.
      */
@@ -49,7 +54,8 @@ public abstract class TalesLayerTiledOverlay<T extends EntityLivingBase> impleme
 
     /**
      * Returns the texture to use for the overlay.
-     * @param entity The entity being rendered
+     *
+     * @param entity       The entity being rendered
      * @param partialTicks The current partial tick time
      * @return A {@link ResourceLocation} specifying the texture to use.
      */
@@ -57,22 +63,24 @@ public abstract class TalesLayerTiledOverlay<T extends EntityLivingBase> impleme
 
     /**
      * Returns the model to use for the overlay. Defaults to the renderer's main model.
-     * @param entity The entity being rendered
+     *
+     * @param entity       The entity being rendered
      * @param partialTicks The current partial tick time
      * @return The model to use. Swapping different models in dynamically is fine, but don't create new ones each time.
      */
-    public ModelBase getModel(T entity, float partialTicks){
+    public ModelBase getModel(T entity, float partialTicks) {
         return renderer.getMainModel();
     }
 
     /**
      * Returns whether to render the second layer of mob/player skins (which is not an <i>actual</i> render layer, but
      * part of the model) as part of this layer. Defaults to false.
-     * @param entity The entity being rendered
+     *
+     * @param entity       The entity being rendered
      * @param partialTicks The current partial tick time
      * @return True to render any non-hidden second layer boxes, false to always hide them from this layer.
      */
-    public boolean renderSecondLayer(T entity, float partialTicks){
+    public boolean renderSecondLayer(T entity, float partialTicks) {
         return false; // Normally it looks kind of weird because second layers typically have holes in them
     }
 
@@ -81,41 +89,43 @@ public abstract class TalesLayerTiledOverlay<T extends EntityLivingBase> impleme
      * can be used for a creeper-charge-like effect. To do this, simply override this method and call the appropriate
      * transformation method(s) (translate, rotate, scale) in {@link GlStateManager}. This method does nothing by
      * default.
-     * @param entity The entity being rendered
+     *
+     * @param entity       The entity being rendered
      * @param partialTicks The current partial tick time
      */
-    protected void applyTextureSpaceTransformations(T entity, float partialTicks){}
+    protected void applyTextureSpaceTransformations(T entity, float partialTicks) {
+    }
 
     @Override
     public void doRenderLayer(T entity, float limbSwing, float limbSwingAmount, float partialTicks,
-                              float ageInTicks, float netHeadYaw, float headPitch, float scale){
+                              float ageInTicks, float netHeadYaw, float headPitch, float scale) {
 
-        if(shouldRender(entity, partialTicks)){
+        if (shouldRender(entity, partialTicks)) {
             this.renderer.bindTexture(getTexture(entity, partialTicks));
             this.renderEntityModel(entity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
         }
     }
 
     @Override
-    public boolean shouldCombineTextures(){
+    public boolean shouldCombineTextures() {
         return false;
     }
 
-    protected static int getBlockBrightnessForEntity(Entity entity){
+    protected static int getBlockBrightnessForEntity(Entity entity) {
 
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(MathHelper.floor(entity.posX), 0,
                 MathHelper.floor(entity.posZ));
 
-        if(entity.world.isBlockLoaded(pos)){
-            pos.setY(MathHelper.floor(entity.posY + (double)entity.getEyeHeight()));
+        if (entity.world.isBlockLoaded(pos)) {
+            pos.setY(MathHelper.floor(entity.posY + (double) entity.getEyeHeight()));
             return entity.world.getCombinedLight(pos, 0);
-        }else{
+        } else {
             return 0;
         }
     }
 
     private void renderEntityModel(T entity, float limbSwing, float limbSwingAmount, float partialTicks,
-                                   float ageInTicks, float netHeadYaw, float headPitch, float scale){
+                                   float ageInTicks, float netHeadYaw, float headPitch, float scale) {
 
         GlStateManager.pushMatrix();
         // Enables texture tiling (Also used for guardian beam, beacon beam and ender crystal beam, amongst others)
@@ -137,12 +147,12 @@ public abstract class TalesLayerTiledOverlay<T extends EntityLivingBase> impleme
         double scaleX = 1, scaleY = 1;
         // It's more logical to use the model's texture size, but some classes don't bother setting it properly
         // (e.g. ModelVillager), so to get the correct dimensions I'm getting them from the first box instead.
-        if(model.boxList != null && model.boxList.size() >= 1 && model.boxList.get(0) != null){
-            scaleX = (double)model.boxList.get(0).textureWidth / textureWidth;
-            scaleY = (double)model.boxList.get(0).textureHeight / textureHeight;
-        }else{ // Fallback to model fields; should never be needed
-            scaleX = (double)model.textureWidth / textureWidth;
-            scaleY = (double)model.textureHeight / textureHeight;
+        if (model.boxList != null && model.boxList.size() >= 1 && model.boxList.get(0) != null) {
+            scaleX = (double) model.boxList.get(0).textureWidth / textureWidth;
+            scaleY = (double) model.boxList.get(0).textureHeight / textureHeight;
+        } else { // Fallback to model fields; should never be needed
+            scaleX = (double) model.textureWidth / textureWidth;
+            scaleY = (double) model.textureHeight / textureHeight;
         }
 
         GlStateManager.scale(scaleX, scaleY, 1);
@@ -158,24 +168,24 @@ public abstract class TalesLayerTiledOverlay<T extends EntityLivingBase> impleme
         boolean leftLegWearHidden = false;
         boolean rightLegWearHidden = false;
 
-        if(!renderSecondLayer(entity, partialTicks)){
+        if (!renderSecondLayer(entity, partialTicks)) {
             // Hide the hat layer for bipeds, and all the other body part overlays for players
-            if(model instanceof ModelBiped){
-                headWearHidden = ((ModelBiped)model).bipedHeadwear.isHidden;
-                ((ModelBiped)model).bipedHeadwear.isHidden = true;
+            if (model instanceof ModelBiped) {
+                headWearHidden = ((ModelBiped) model).bipedHeadwear.isHidden;
+                ((ModelBiped) model).bipedHeadwear.isHidden = true;
             }
 
-            if(model instanceof ModelPlayer){
-                bodyWearHidden = ((ModelPlayer)model).bipedBodyWear.isHidden;
-                leftArmWearHidden = ((ModelPlayer)model).bipedLeftArmwear.isHidden;
-                rightArmWearHidden = ((ModelPlayer)model).bipedRightArmwear.isHidden;
-                leftLegWearHidden = ((ModelPlayer)model).bipedLeftLegwear.isHidden;
-                rightLegWearHidden = ((ModelPlayer)model).bipedRightLegwear.isHidden;
-                ((ModelPlayer)model).bipedBodyWear.isHidden = true;
-                ((ModelPlayer)model).bipedLeftArmwear.isHidden = true;
-                ((ModelPlayer)model).bipedRightArmwear.isHidden = true;
-                ((ModelPlayer)model).bipedLeftLegwear.isHidden = true;
-                ((ModelPlayer)model).bipedRightLegwear.isHidden = true;
+            if (model instanceof ModelPlayer) {
+                bodyWearHidden = ((ModelPlayer) model).bipedBodyWear.isHidden;
+                leftArmWearHidden = ((ModelPlayer) model).bipedLeftArmwear.isHidden;
+                rightArmWearHidden = ((ModelPlayer) model).bipedRightArmwear.isHidden;
+                leftLegWearHidden = ((ModelPlayer) model).bipedLeftLegwear.isHidden;
+                rightLegWearHidden = ((ModelPlayer) model).bipedRightLegwear.isHidden;
+                ((ModelPlayer) model).bipedBodyWear.isHidden = true;
+                ((ModelPlayer) model).bipedLeftArmwear.isHidden = true;
+                ((ModelPlayer) model).bipedRightArmwear.isHidden = true;
+                ((ModelPlayer) model).bipedLeftLegwear.isHidden = true;
+                ((ModelPlayer) model).bipedRightLegwear.isHidden = true;
             }
         }
 
@@ -183,18 +193,18 @@ public abstract class TalesLayerTiledOverlay<T extends EntityLivingBase> impleme
         model.setLivingAnimations(entity, limbSwing, limbSwingAmount, partialTicks);
         model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
 
-        if(!renderSecondLayer(entity, partialTicks)){
+        if (!renderSecondLayer(entity, partialTicks)) {
             // Reset the hidden status of everything to how it was before
-            if(model instanceof ModelBiped){
-                ((ModelBiped)model).bipedHeadwear.isHidden = headWearHidden;
+            if (model instanceof ModelBiped) {
+                ((ModelBiped) model).bipedHeadwear.isHidden = headWearHidden;
             }
 
-            if(model instanceof ModelPlayer){
-                ((ModelPlayer)model).bipedBodyWear.isHidden = bodyWearHidden;
-                ((ModelPlayer)model).bipedLeftArmwear.isHidden = leftArmWearHidden;
-                ((ModelPlayer)model).bipedRightArmwear.isHidden = rightArmWearHidden;
-                ((ModelPlayer)model).bipedLeftLegwear.isHidden = leftLegWearHidden;
-                ((ModelPlayer)model).bipedRightLegwear.isHidden = rightLegWearHidden;
+            if (model instanceof ModelPlayer) {
+                ((ModelPlayer) model).bipedBodyWear.isHidden = bodyWearHidden;
+                ((ModelPlayer) model).bipedLeftArmwear.isHidden = leftArmWearHidden;
+                ((ModelPlayer) model).bipedRightArmwear.isHidden = rightArmWearHidden;
+                ((ModelPlayer) model).bipedLeftLegwear.isHidden = leftLegWearHidden;
+                ((ModelPlayer) model).bipedRightLegwear.isHidden = rightLegWearHidden;
             }
         }
 
@@ -209,28 +219,29 @@ public abstract class TalesLayerTiledOverlay<T extends EntityLivingBase> impleme
     /**
      * Helper method to initialise a layer renderer for all applicable renderers. This method will work for any layer
      * renderer, not just instances of {@code LayerTiledOverlay} (it is stored here purely for convenience).
-     * @param entityType The class of entity to initialise this layer renderer for (including subclasses)
+     *
+     * @param entityType   The class of entity to initialise this layer renderer for (including subclasses)
      * @param layerFactory A function that creates a layer for a given renderer, usually a constructor reference
-     * @param <T> The type of entity this layer renderer is applicable for
+     * @param <T>          The type of entity this layer renderer is applicable for
      */
     @SuppressWarnings("unchecked")
-    public static <T extends EntityLivingBase> void initialiseLayers(Class<T> entityType, Function<RenderLivingBase<T>, LayerRenderer<? extends T>> layerFactory){
+    public static <T extends EntityLivingBase> void initialiseLayers(Class<T> entityType, Function<RenderLivingBase<T>, LayerRenderer<? extends T>> layerFactory) {
 
-        for(Class<? extends Entity> c : Minecraft.getMinecraft().getRenderManager().entityRenderMap.keySet()){
-            if(entityType.isAssignableFrom(c)){
+        for (Class<? extends Entity> c : Minecraft.getMinecraft().getRenderManager().entityRenderMap.keySet()) {
+            if (entityType.isAssignableFrom(c)) {
                 Render<T> renderer = Minecraft.getMinecraft().getRenderManager().getEntityClassRenderObject(c);
-                if(renderer instanceof RenderLivingBase<?>){ // Should always be true
+                if (renderer instanceof RenderLivingBase<?>) { // Should always be true
                     // For some reason IntelliJ is quite happy with this cast, even without suppress warnings
                     // Instinct suggests Java shouldn't be happy casting to RenderLivingBase<T> but somehow it works
-                    ((RenderLivingBase<T>)renderer).addLayer(layerFactory.apply((RenderLivingBase<T>)renderer));
+                    ((RenderLivingBase<T>) renderer).addLayer(layerFactory.apply((RenderLivingBase<T>) renderer));
                 }
             }
         }
 
         // Players have a separate renderer map
-        if(entityType.isAssignableFrom(EntityPlayer.class)){
-            for(RenderPlayer renderer : Minecraft.getMinecraft().getRenderManager().getSkinMap().values()){
-                renderer.addLayer(layerFactory.apply((RenderLivingBase<T>)renderer)); // This does need suppress warnings
+        if (entityType.isAssignableFrom(EntityPlayer.class)) {
+            for (RenderPlayer renderer : Minecraft.getMinecraft().getRenderManager().getSkinMap().values()) {
+                renderer.addLayer(layerFactory.apply((RenderLivingBase<T>) renderer)); // This does need suppress warnings
             }
         }
     }
@@ -238,9 +249,10 @@ public abstract class TalesLayerTiledOverlay<T extends EntityLivingBase> impleme
     /**
      * Helper method to initialise a layer renderer for all living entity renderers. This is a shorthand version of
      * {@link LayerTiledOverlay#initialiseLayers(Class, Function)}.
+     *
      * @param layerFactory A function that creates a layer for a given renderer, usually a constructor reference
      */
-    public static void initialiseLayers(Function<RenderLivingBase<EntityLivingBase>, LayerRenderer<? extends EntityLivingBase>> layerFactory){
+    public static void initialiseLayers(Function<RenderLivingBase<EntityLivingBase>, LayerRenderer<? extends EntityLivingBase>> layerFactory) {
         initialiseLayers(EntityLivingBase.class, layerFactory);
     }
 

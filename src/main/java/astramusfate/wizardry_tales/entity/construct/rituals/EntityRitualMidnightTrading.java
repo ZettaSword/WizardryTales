@@ -28,7 +28,7 @@ public class EntityRitualMidnightTrading extends EntityRitual {
 
     @Override
     protected void tick() {
-        
+
     }
 
     @Override
@@ -36,12 +36,12 @@ public class EntityRitualMidnightTrading extends EntityRitual {
         this.playSound(SoundEvents.ENTITY_VILLAGER_TRADING, 1, 1);
         if (!world.isRemote) {
             EntityMidnightTrader trader = new EntityMidnightTrader(world);
-            trader.setLifetime(Solver.asTicks(60*5));
+            trader.setLifetime(Solver.asTicks(60 * 5));
             trader.setPositionAndUpdate(this.posX, this.posY, this.posZ);
             world.spawnEntity(trader);
         }
 
-        if(world.isRemote){
+        if (world.isRemote) {
             Vec3d target = new Vec3d(this.posX, 255, this.posZ);
 
             ParticleBuilder.create(ParticleBuilder.Type.BEAM).clr(ArcaneColor.colorByElement(Element.NECROMANCY).getRGB())

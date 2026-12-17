@@ -30,58 +30,58 @@ import javax.annotation.Nullable;
 
 public class MeltingPoint extends SpellAreaEffect {
 
-	public MeltingPoint(){
-		super(WizardryTales.MODID,"melting_point", SpellActions.POINT_DOWN, false);
-		this.soundValues(2f, 1.0f, 0);
-		this.alwaysSucceed(true);
-		addProperties(BURN_DURATION, EFFECT_DURATION, EFFECT_STRENGTH);
-	}
+    public MeltingPoint() {
+        super(WizardryTales.MODID, "melting_point", SpellActions.POINT_DOWN, false);
+        this.soundValues(2f, 1.0f, 0);
+        this.alwaysSucceed(true);
+        addProperties(BURN_DURATION, EFFECT_DURATION, EFFECT_STRENGTH);
+    }
 
-	@Override
-	public boolean cast(World world, EntityPlayer caster, EnumHand hand, int ticksInUse, SpellModifiers modifiers){
-		freezeNearbyBlocks(world, caster.getPositionVector(), caster, modifiers);
-		return super.cast(world, caster, hand, ticksInUse, modifiers);
-	}
+    @Override
+    public boolean cast(World world, EntityPlayer caster, EnumHand hand, int ticksInUse, SpellModifiers modifiers) {
+        freezeNearbyBlocks(world, caster.getPositionVector(), caster, modifiers);
+        return super.cast(world, caster, hand, ticksInUse, modifiers);
+    }
 
-	@Override
-	public boolean cast(World world, EntityLiving caster, EnumHand hand, int ticksInUse, EntityLivingBase target, SpellModifiers modifiers){
-		freezeNearbyBlocks(world, caster.getPositionVector(), caster, modifiers);
-		return super.cast(world, caster, hand, ticksInUse, target, modifiers);
-	}
+    @Override
+    public boolean cast(World world, EntityLiving caster, EnumHand hand, int ticksInUse, EntityLivingBase target, SpellModifiers modifiers) {
+        freezeNearbyBlocks(world, caster.getPositionVector(), caster, modifiers);
+        return super.cast(world, caster, hand, ticksInUse, target, modifiers);
+    }
 
-	@Override
-	public boolean cast(World world, double x, double y, double z, EnumFacing direction, int ticksInUse, int duration, SpellModifiers modifiers){
-		freezeNearbyBlocks(world, new Vec3d(x, y, z), null, modifiers);
-		return super.cast(world, x, y, z, direction, ticksInUse, duration, modifiers);
-	}
+    @Override
+    public boolean cast(World world, double x, double y, double z, EnumFacing direction, int ticksInUse, int duration, SpellModifiers modifiers) {
+        freezeNearbyBlocks(world, new Vec3d(x, y, z), null, modifiers);
+        return super.cast(world, x, y, z, direction, ticksInUse, duration, modifiers);
+    }
 
-	@Override
-	protected boolean affectEntity(World world, Vec3d origin, @Nullable EntityLivingBase caster, EntityLivingBase target, int targetCount, int ticksInUse, SpellModifiers modifiers){
+    @Override
+    protected boolean affectEntity(World world, Vec3d origin, @Nullable EntityLivingBase caster, EntityLivingBase target, int targetCount, int ticksInUse, SpellModifiers modifiers) {
 
-		if(target != null) {
-			target.addPotionEffect(new PotionEffect(TalesEffects.burning_disease,
-					(int) (getProperty(EFFECT_DURATION).floatValue() * modifiers.get(WizardryItems.duration_upgrade)),
-					getProperty(EFFECT_STRENGTH).intValue()));
-			target.setFire((int) (getProperty(BURN_DURATION).floatValue() * modifiers.get(WizardryItems.duration_upgrade)));
-		}
+        if (target != null) {
+            target.addPotionEffect(new PotionEffect(TalesEffects.burning_disease,
+                    (int) (getProperty(EFFECT_DURATION).floatValue() * modifiers.get(WizardryItems.duration_upgrade)),
+                    getProperty(EFFECT_STRENGTH).intValue()));
+            target.setFire((int) (getProperty(BURN_DURATION).floatValue() * modifiers.get(WizardryItems.duration_upgrade)));
+        }
 
-		return true;
-	}
+        return true;
+    }
 
-	@Override
-	protected void spawnParticleEffect(World world, Vec3d origin, double radius, @Nullable EntityLivingBase caster, SpellModifiers modifiers){
+    @Override
+    protected void spawnParticleEffect(World world, Vec3d origin, double radius, @Nullable EntityLivingBase caster, SpellModifiers modifiers) {
 
-		for(int i=0; i<120; i++){
-			float r = world.rand.nextFloat();
-			double speed = 0.02/r * (1 + world.rand.nextDouble());//(world.rand.nextBoolean() ? 1 : -1) * (0.05 + 0.02 * world.rand.nextDouble());
-			ParticleBuilder.create(Type.MAGIC_FIRE)
-					.pos(origin.x, origin.y + world.rand.nextDouble() * 3, origin.z)
-					.vel(0, 0, 0)
-					.scale(2)
-					.time(40 + world.rand.nextInt(10))
-					.spin(world.rand.nextDouble() * (radius - 0.5) + 0.5, speed)
-					.spawn(world);
-		}
+        for (int i = 0; i < 120; i++) {
+            float r = world.rand.nextFloat();
+            double speed = 0.02 / r * (1 + world.rand.nextDouble());//(world.rand.nextBoolean() ? 1 : -1) * (0.05 + 0.02 * world.rand.nextDouble());
+            ParticleBuilder.create(Type.MAGIC_FIRE)
+                    .pos(origin.x, origin.y + world.rand.nextDouble() * 3, origin.z)
+                    .vel(0, 0, 0)
+                    .scale(2)
+                    .time(40 + world.rand.nextInt(10))
+                    .spin(world.rand.nextDouble() * (radius - 0.5) + 0.5, speed)
+                    .spawn(world);
+        }
 
 		/*
 		for(int i=0; i<60; i++){
@@ -94,40 +94,40 @@ public class MeltingPoint extends SpellAreaEffect {
 					.spawn(world);
 		}
 		*/
-	}
+    }
 
-	private void freezeNearbyBlocks(World world, Vec3d origin, @Nullable EntityLivingBase caster, SpellModifiers modifiers){
+    private void freezeNearbyBlocks(World world, Vec3d origin, @Nullable EntityLivingBase caster, SpellModifiers modifiers) {
 
-		if(!world.isRemote && EntityUtils.canDamageBlocks(caster, world)){
+        if (!world.isRemote && EntityUtils.canDamageBlocks(caster, world)) {
 
-			double radius = getProperty(EFFECT_RADIUS).floatValue() * modifiers.get(WizardryItems.blast_upgrade);
+            double radius = getProperty(EFFECT_RADIUS).floatValue() * modifiers.get(WizardryItems.blast_upgrade);
 
-			for(int i = -(int)radius; i <= (int)radius; i++){
-				for(int j = -(int)radius; j <= (int)radius; j++){
+            for (int i = -(int) radius; i <= (int) radius; i++) {
+                for (int j = -(int) radius; j <= (int) radius; j++) {
 
-					BlockPos pos = new BlockPos(origin).add(i, 0, j);
+                    BlockPos pos = new BlockPos(origin).add(i, 0, j);
 
-					Integer y = BlockUtils.getNearestSurface(world, new BlockPos(pos), EnumFacing.UP, (int)radius, true, BlockUtils.SurfaceCriteria.SOLID_LIQUID_TO_AIR);
+                    Integer y = BlockUtils.getNearestSurface(world, new BlockPos(pos), EnumFacing.UP, (int) radius, true, BlockUtils.SurfaceCriteria.SOLID_LIQUID_TO_AIR);
 
-					if(y != null){
+                    if (y != null) {
 
-						pos = new BlockPos(pos.getX(), y, pos.getZ());
+                        pos = new BlockPos(pos.getX(), y, pos.getZ());
 
-						double dist = origin.distanceTo(new Vec3d(origin.x + i, y, origin.z + j));
+                        double dist = origin.distanceTo(new Vec3d(origin.x + i, y, origin.z + j));
 
-						// Randomised with weighting so that the nearer the block the more likely it is to melt.
-						if(y != -1 && world.rand.nextInt((int)(dist * 2) + 1) < radius && dist < radius
-								&& BlockUtils.canPlaceBlock(caster, world, pos)){
-							Melt.melt(world, pos.down(), true);
-						}
-					}
-				}
-			}
-		}
-	}
+                        // Randomised with weighting so that the nearer the block the more likely it is to melt.
+                        if (y != -1 && world.rand.nextInt((int) (dist * 2) + 1) < radius && dist < radius
+                                && BlockUtils.canPlaceBlock(caster, world, pos)) {
+                            Melt.melt(world, pos.down(), true);
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-	@Override
-	public boolean applicableForItem(Item item) {
-		return item == TalesItems.tales_book || item == TalesItems.tales_scroll;
-	}
+    @Override
+    public boolean applicableForItem(Item item) {
+        return item == TalesItems.tales_book || item == TalesItems.tales_scroll;
+    }
 }

@@ -32,7 +32,7 @@ public class LeafDisguiseEffect extends PotionMagicEffect {
 
     @Override
     public void performEffect(EntityLivingBase entity, int amplifier) {
-        if(entity.isSneaking()) Alchemy.applyPotionHide(entity, Solver.asTicks(5), 0, MobEffects.INVISIBILITY);
+        if (entity.isSneaking()) Alchemy.applyPotionHide(entity, Solver.asTicks(5), 0, MobEffects.INVISIBILITY);
     }
 
 }

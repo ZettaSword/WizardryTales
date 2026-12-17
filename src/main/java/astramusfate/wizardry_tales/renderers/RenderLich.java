@@ -64,13 +64,13 @@ public class RenderLich extends RenderLivingBase<EntityLich> {
         if (Minecraft.getMinecraft().playerController.isSpectator()) {
             modelplayer.setVisible(false);
             modelplayer.bipedHead.showModel = WizardryTales.isShowingHead();
-        }else {
+        } else {
             Entity owner = p_177137_1_.getOwner();
             ItemStack itemstack, itemstack1;
             if (!(owner instanceof EntityLivingBase)) {
                 itemstack = p_177137_1_.getHeldItemMainhand();
                 itemstack1 = p_177137_1_.getHeldItemOffhand();
-            }else{
+            } else {
                 itemstack = ((EntityLivingBase) owner).getHeldItemMainhand();
                 itemstack1 = ((EntityLivingBase) owner).getHeldItemOffhand();
             }
@@ -104,7 +104,7 @@ public class RenderLich extends RenderLivingBase<EntityLich> {
                 }
             }
 
-            if (owner instanceof EntityPlayer){
+            if (owner instanceof EntityPlayer) {
                 if (((EntityPlayer) owner).getPrimaryHand() == EnumHandSide.RIGHT) {
                     modelplayer.rightArmPose = modelbiped$armpose;
                     modelplayer.leftArmPose = modelbiped$armpose1;
@@ -112,7 +112,7 @@ public class RenderLich extends RenderLivingBase<EntityLich> {
                     modelplayer.rightArmPose = modelbiped$armpose1;
                     modelplayer.leftArmPose = modelbiped$armpose;
                 }
-            }else{
+            } else {
                 if (p_177137_1_.getPrimaryHand() == EnumHandSide.RIGHT) {
                     modelplayer.rightArmPose = modelbiped$armpose;
                     modelplayer.leftArmPose = modelbiped$armpose1;
@@ -132,7 +132,7 @@ public class RenderLich extends RenderLivingBase<EntityLich> {
             GlStateManager.rotate(270.0F, 0.0F, 1.0F, 0.0F);
         } else if (p_77043_1_.isElytraFlying()) {
             super.applyRotations(p_77043_1_, p_77043_2_, p_77043_3_, p_77043_4_);
-            float f = (float)p_77043_1_.getTicksElytraFlying() + p_77043_4_;
+            float f = (float) p_77043_1_.getTicksElytraFlying() + p_77043_4_;
             float f1 = MathHelper.clamp(f * f / 100.0F, 0.0F, 1.0F);
             GlStateManager.rotate(f1 * (-90.0F - p_77043_1_.rotationPitch), 1.0F, 0.0F, 0.0F);
             Vec3d vec3d = p_77043_1_.getLook(p_77043_4_);
@@ -141,7 +141,7 @@ public class RenderLich extends RenderLivingBase<EntityLich> {
             if (d0 > 0.0 && d1 > 0.0) {
                 double d2 = (p_77043_1_.motionX * vec3d.x + p_77043_1_.motionZ * vec3d.z) / (Math.sqrt(d0) * Math.sqrt(d1));
                 double d3 = p_77043_1_.motionX * vec3d.z - p_77043_1_.motionZ * vec3d.x;
-                GlStateManager.rotate((float)(Math.signum(d3) * Math.acos(d2)) * 180.0F / 3.1415927F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotate((float) (Math.signum(d3) * Math.acos(d2)) * 180.0F / 3.1415927F, 0.0F, 1.0F, 0.0F);
             }
         } else {
             super.applyRotations(p_77043_1_, p_77043_2_, p_77043_3_, p_77043_4_);

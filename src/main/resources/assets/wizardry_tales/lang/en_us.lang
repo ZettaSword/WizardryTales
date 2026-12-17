@@ -1,12 +1,13 @@
 ## Other
 key.categories.wizardry_tales=Wizardry Tales
 key.wizardry_tales.cast_spell=Casting Ring Spellcast
-key.wizardry_tales.ability_1=Enable/Disable First Ability
 key.wizardry_tales.manual_chant=Manual Chant Activation
 key.wizardry_tales.status=Status
+wizardry_tales:ability.cooldown=Your ability is on cooldown! Time remaining: %s
 
 ## Tales Items
 itemGroup.tales_items=Tales
+itemGroup.tales_incantations=Tales Chants
 
 item.wizardry_tales:chant_upgrade_range.name=Chant Range Upgrade
 item.wizardry_tales:chant_upgrade_range.desc=Increases chant range.
@@ -20,10 +21,25 @@ item.wizardry_tales:chant_upgrade_duration.desc=Increases duration of chant effe
 item.wizardry_tales:chant_upgrade_delay.name=Chant Delay Upgrade
 item.wizardry_tales:chant_upgrade_delay.desc=Increases delay of chants for constructs.
 
+item.wizardry_tales:chant_upgrade_count.name=Chant Count Upgrade
+item.wizardry_tales:chant_upgrade_count.desc=Increases the number of targets or repetitions for chants that support count.
+
 item.wizardry_tales:tales_book.name=Spell Book
+item.wizardry_tales:tales_book.new=New Spell
+item.wizardry_tales:ritual_remnant_fire.name=Fire Ritual Remnant
+item.wizardry_tales:ritual_remnant_fire.desc=A remnant used to perform the Fire Ritual.
 item.wizardry_tales:tales_blank_scroll.name=Blank Scroll
 item.wizardry_tales:chanting_scroll.name=Chanting Scroll
 
+item.wizardry_tales:artifice_sphere.name=Artifice Sphere
+item.wizardry_tales:artifice_sphere.desc=Reveals the magical name of the spell currently bound to it.
+item.wizardry_tales:blood_chains.name=Blood Chains
+item.wizardry_tales:blood_chains.desc=An ancient amulet that binds enemies with chains of blood.
+item.wizardry_tales:angel_art.name=Angel's Amulet
+item.wizardry_tales:angel_art.desc=Blesses its wearer with protection from harm.
+item.wizardry_tales:casting_amulet.name=Crystal Amulet
+item.wizardry_tales:infusable_ring.name=Infusable Ring
+item.wizardry_tales:casting_cloak.name=Magical Cloak
 item.wizardry_tales:ice_halberd.name=Ice Halberd
 item.wizardry_tales:ice_halberd.desc=Used since ancient times to freeze and cleave enemies.
 
@@ -191,6 +207,8 @@ potion.wizardry_tales:phasing.desc=Allows to phase through blocks.
 
 potion.wizardry_tales:charm=Charm
 potion.wizardry_tales:charm.desc=Charmed target from Charm spell follows the caster.
+potion.wizardry_tales:chain_binding=Chain Shackles
+potion.wizardry_tales:chain_binding.desc=Magical chains bind the target and prevent movement.
 
 # Spells
 
@@ -215,9 +233,6 @@ spell.wizardry_tales:necro_attack.desc=Deals small withering damage to the targe
 spell.wizardry_tales:meow=Meow
 spell.wizardry_tales:meow.desc=Creates a signal of magical energy that stimulates Creepers to flee from you.
 
-spell.wizardry_tales:locating=Locating
-spell.wizardry_tales:locating.comment=The world answers you...
-spell.wizardry_tales:locating.desc=Tries to get location in the world through mana pulsations.
 
 spell.wizardry_tales:water_arrow=Water Arrow
 spell.wizardry_tales:water_arrow.desc=Creates Magical Water and condenses it to create a Water Arrow.
@@ -228,8 +243,6 @@ spell.wizardry_tales:advanced_water_arrow.desc=Water Arrows will inflict more da
 spell.wizardry_tales:earth_bending=Earth Bending
 spell.wizardry_tales:earth_bending.desc=Harness the elemental power of earth from Grass or Dirt to conjure a new block.
 
-spell.wizardry_tales:focused_teleportation=Focused Teleportation
-spell.wizardry_tales:focused_teleportation.desc=Take a teleportation scroll in offhand and cast this spell with the main hand to teleport to your bound location!
 
 spell.wizardry_tales:entangle=Entangle
 spell.wizardry_tales:entangle.desc=Entangles the target, increasing fire damage while active and slowing down their movements.
@@ -247,10 +260,8 @@ spell.wizardry_tales:blooming=Blooming
 spell.wizardry_tales:blooming.desc=Conjures a flower on the ground that poisons those who step on it.
 
 spell.wizardry_tales:binding=Arcane Binding
-spell.wizardry_tales:binding.desc=Binds the item to the caster, allowing only them to use it.
+spell.wizardry_tales:binding.desc=Binds the held item to you. Only you can use the bound item.
 
-spell.wizardry_tales:chanting=Chanting
-spell.wizardry_tales:chanting.desc=Inscribe a spell in this slot and add a condition to it. This will allow you to cast the said hand-made spell.
 
 spell.wizardry_tales:conjure_ice_halberd=Conjure Ice Halberd
 spell.wizardry_tales:conjure_ice_halberd.desc=Conjures an Ice Halberd. Attacks with this halberd can stack the duration of Frostbite.
@@ -390,12 +401,17 @@ item.wizardry_tales:grimoire_master_sorcery.name=Flavius Archmage Utils Grimoire
 
 # Rituals
 itemGroup.tales_rituals=Tales Rituals
+wizardry_tales.failed_ritual=Ritual failed!... I should re-read ritual description.
 
 item.wizardry_tales:ritual_ring_of_fire.name=Ring of Fire Ritual
 item.wizardry_tales:ritual_ring_of_fire.desc=To activate ritual, you need one Mana Dust, one Coal, one Iron Ingot.
 
 item.wizardry_tales:ritual_midnight_trading.name=Ritual of Midnight Trading
 item.wizardry_tales:ritual_midnight_trading.desc=To activate ritual, you need one Magic Crystal and one Emerald. Perform this ritual in nighttime.
+
+item.wizardry_tales:chant_starting_trader.name=Ritual of Wizard Trader
+item.wizardry_tales:chant_starting_trader.desc=Use while standing on the ground, then toss one Magic Crystal and one Log into the circle. You can also chant “Mana, summon wizard trader”.
+spellcasting.wearing_required=You need to wear a complete Wizardry armour set to cast this spell.
 
 item.wizardry_tales:ritual_summon_remnant_fire.name=Summon Fire Remnant
 item.wizardry_tales:ritual_summon_remnant_fire.desc=To activate ritual, you need one Magic Dust, one Gunpowder, one Iron Ingot. Summons one aggressive remnant.
@@ -405,3 +421,175 @@ item.wizardry_tales:ritual_of_forest_life.desc=To activate ritual, you need one 
 
 item.wizardry_tales:ritual_of_mountain_living.name=Ritual of Mountain Living
 item.wizardry_tales:ritual_of_mountain_living.desc=To activate ritual, you need one Mana Dust, one Iron Pickaxe, one Cobblestone. Perform in Forest biomes. Can turn Humans into Dwarfs.
+
+item.wizardry_tales:ritual_of_lust.name=Vampire Transformation Ritual
+item.wizardry_tales:ritual_of_lust.desc=Transform into a Vampire. The configurable ritual requires a glass bottle, red dye, ghast tear and ender pearl by default.
+item.wizardry_tales:ritual_of_succubus.name=Ritual of Lust
+item.wizardry_tales:ritual_of_succubus.desc=Become a Succubus. Craft with Mana Dust, a Blank Scroll, Obsidian, Soul Sand and Wool. Activate in the Nether with the configured offering.
+
+item.wizardry_tales:ritual_of_humanity.name=Ritual of Echoes of Fate
+item.wizardry_tales:ritual_of_humanity.desc=To activate ritual, you need one Mana Dust, one Golden Apple, one Nether Star. Perform when is not Human. Can turn any race to Human.
+
+item.wizardry_tales:ritual_of_dryad.name=Ritual of Dryad Life
+item.wizardry_tales:ritual_of_dryad.desc=Once you activate ritual (Only in Forests!), circle will appear, toss ingredients one by one in circle. One Verdant Crystal, one Golden Apple, one Golden Carrot, one Oak Leaves block. Turns Humans into Dryad.
+item.wizardry_tales:ritual_of_dragonborn.name=Dragonborn Transformation Ritual
+item.wizardry_tales:ritual_of_dragonborn.desc=Transform into a Dragonborn. Default ingredients: bones, raw beef, chainmail chestplate and fire charges. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_werewolf.name=Werewolf Transformation Ritual
+item.wizardry_tales:ritual_of_werewolf.desc=Transform into a Werewolf. Default ingredients: bone, rotten flesh, rabbit hide, lead, clock and compass. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_lich.name=Lich Transformation Ritual
+item.wizardry_tales:ritual_of_lich.desc=Transform into a Lich. This difficult ritual requires a nether star, ghast tear and rotten flesh by default. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_forest_fairy.name=Forest Fairy Transformation Ritual
+item.wizardry_tales:ritual_of_forest_fairy.desc=Transform into a Forest Fairy. Default ingredients: feather, sugar, seeds and a flower. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_shadow.name=Shadow Transformation Ritual
+item.wizardry_tales:ritual_of_shadow.desc=Transform into a Shadow. Default ingredients: ender pearl, eye of ender and obsidian. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_slime.name=Slime Transformation Ritual
+item.wizardry_tales:ritual_of_slime.desc=Transform into a Slime. Default ingredients: slimeballs, slime block, magma cream and water bucket. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_infernal.name=Infernal Transformation Ritual
+item.wizardry_tales:ritual_of_infernal.desc=Transform into an Infernal. Default ingredients: blaze powder, magma cream, fire charge and obsidian. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_tideborn.name=Tideborn Transformation Ritual
+item.wizardry_tales:ritual_of_tideborn.desc=Transform into a Tideborn. Default ingredients: prismarine crystals, water bucket, sponge and fish. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_stoneborn.name=Stoneborn Transformation Ritual
+item.wizardry_tales:ritual_of_stoneborn.desc=Transform into a Stoneborn. Default ingredients: iron block, stone, diamond and redstone. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_aetherborn.name=Aetherborn Transformation Ritual
+item.wizardry_tales:ritual_of_aetherborn.desc=Transform into an Aetherborn. Default ingredients: nether star, glowstone dust, ender pearl and enchanted book. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_sylvan.name=Sylvan Transformation Ritual
+item.wizardry_tales:ritual_of_sylvan.desc=Transform into a Sylvan. Default ingredients: sapling, vines, emerald and golden apple. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_voidborn.name=Voidborn Transformation Ritual
+item.wizardry_tales:ritual_of_voidborn.desc=Transform into a Voidborn. Default ingredients: chorus fruit, ender pearl, end stone and dragon's breath. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_crystallian.name=Crystallian Transformation Ritual
+item.wizardry_tales:ritual_of_crystallian.desc=Transform into a Crystallian. Default ingredients: quartz, diamond, emerald and glowstone dust. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_zephyr.name=Zephyr Transformation Ritual
+item.wizardry_tales:ritual_of_zephyr.desc=Transform into a Zephyr. Default ingredients: feather, ghast tear, string and quartz. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_changeling.name=Changeling Transformation Ritual
+item.wizardry_tales:ritual_of_changeling.desc=Transform into a Changeling. Default ingredients: slimeball, fermented spider eye and name tag. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual_of_frostborn.name=Frostborn Transformation Ritual
+item.wizardry_tales:ritual_of_frostborn.desc=Transform into a Frostborn. Default ingredients: packed ice, snow block, quartz and snowball. Ingredients can be changed in the server config.
+item.wizardry_tales:ritual.ingredients=Ritual ingredients:
+
+item.wizardry_tales:candle.name=Candle
+item.wizardry_tales:candle.desc=A magical candle that provides light and can be used in various rituals.
+item.wizardry_tales:candle.limit_reached=Cannot place more than %s candles in this area!
+item.wizardry_tales:candle.placed=Candle placed (%s/%s in area)
+tile.wizardry_tales:candle.name=Candle
+item.wizardry_tales:ring_of_condensing.name=Ring of Condensing
+item.wizardry_tales:ring_of_condensing.desc=A magical ring that condenses ambient mana from the environment to slowly restore the wearer's mana over time.
+item.wizardry_tales:ring_of_extraction.name=Ring of Extraction
+item.wizardry_tales:ring_of_extraction.desc=This ring allows the wearer to extract more mana and magical essence from defeated enemies.
+item.wizardry_tales:ring_of_perfectionist.name=Ring of the Perfectionist
+item.wizardry_tales:ring_of_perfectionist.desc=A ring that enhances spell accuracy and reduces the chance of spell failure for meticulous spellcasters.
+item.wizardry_tales:demonic_seal.name=Demonic Seal
+item.wizardry_tales:demonic_seal.desc=A dark artifact that grants power at a terrible cost. Enhances dark magic but slowly corrupts the wielder.
+item.wizardry_tales:summon_empowerment.name=Summon Empowerment
+item.wizardry_tales:summon_empowerment.desc=An enchanted item that strengthens summoned creatures, making them more powerful and durable in combat.
+item.wizardry_tales:flying_carpet.name=Flying Carpet
+item.wizardry_tales:wooden_witch_broom.name=Wooden Witch Broom
+item.wizardry_tales:golden_witch_broom.name=Golden Witch Broom
+item.wizardry_tales:iron_witch_broom.name=Iron Witch Broom
+item.wizardry_tales:diamond_witch_broom.name=Diamond Witch Broom
+spell.wizardry_tales:deaths_pact=Death's Pact
+spell.wizardry_tales:deaths_pact.desc=Sacrifices 5 hearts. For 30 seconds, damage you take is stored; when the pact ends, half that damage is restored as healing.
+spell.deaths_pact.insufficient_health=Death's Pact needs at least six hearts and cannot be active twice.
+spell.deaths_pact.activated=You sacrifice 5 hearts. Damage you take for the next 30 seconds will be stored.
+spell.deaths_pact.expired_heal=Death's Pact restores %s hearts.
+spell.wizardry_tales:void_walk=Void Walk
+spell.wizardry_tales:void_walk.desc=Step into the void itself, allowing you to walk through the emptiness between dimensions. Grants temporary access to traverse impossible distances by moving through the space between worlds.
+spell.wizardry_tales:chain_shackles=Chain Shackles
+spell.wizardry_tales:chain_shackles.desc=Wraps the target in magical chains that hold it in place.
+spell.wizardry_tales:combustion_ray=Combustion Ray
+spell.wizardry_tales:combustion_ray.desc=Fires a long, narrow beam of fire that damages and ignites targets in its path.
+spell.wizardry_tales:cryo_lash=Cryo Lash
+spell.wizardry_tales:cryo_lash.desc=Whips through an arc, damaging and slowing enemies and freezing water it strikes.
+spell.wizardry_tales:danger_sense=Danger Sense
+spell.wizardry_tales:danger_sense.desc=Highlights nearby TNT, TNT minecarts, cobwebs and tripwires.
+spell.wizardry_tales:frigid_halo=Frigid Halo
+spell.wizardry_tales:frigid_halo.desc=Surrounds you with floating ice shards that pelt nearby mobs with cold damage and slow them.
+spell.wizardry_tales:frozen_echo=Frozen Echo
+spell.wizardry_tales:frozen_echo.desc=Summons an icy decoy that draws nearby hostile mobs for 6 seconds.
+spell.wizardry_tales:ghastly_visage=Ghastly Visage
+spell.wizardry_tales:ghastly_visage.desc=Summons a screaming ghostly face that makes nearby mobs flee for a short time.
+spell.wizardry_tales:grasping_roots=Grasping Roots
+spell.wizardry_tales:grasping_roots.desc=Roots rise across a square patch of ground and entangle the mobs caught in it.
+spell.wizardry_tales:lava_lure=Lava Lure
+spell.wizardry_tales:lava_lure.desc=Places a glowing ground rune. When a mob steps on it, it erupts into lava after 2 seconds.
+spell.wizardry_tales:magnetize=Magnetize
+spell.wizardry_tales:magnetize.desc=Pulls dropped items within 10 blocks directly to you.
+spell.wizardry_tales:mana_loop=Mana Loop
+spell.wizardry_tales:mana_loop.desc=Stores 30%% of the mana spent on spells for 20 seconds, then refunds it.
+spell.wizardry_tales:mimic=Mimic
+spell.wizardry_tales:mimic.desc=Controls a targeted mob so it mirrors your movement. Cast again on it to release it.
+spell.wizardry_tales:mind_jab=Mind Jab
+spell.wizardry_tales:mind_jab.desc=Strikes the target's mind, dealing damage and briefly causing slowness and nausea.
+spell.wizardry_tales:natures_bane=Nature's Bane
+spell.wizardry_tales:natures_bane.desc=Corrupts the natural world around you, withering plants and turning nature's power against your enemies.
+spell.wizardry_tales:natures_gift=Nature's Gift
+spell.wizardry_tales:natures_gift.desc=Channels the benevolent power of nature to heal yourself and nearby allies while purifying the area.
+spell.wizardry_tales:portable_arcane=Portable Arcane
+spell.wizardry_tales:portable_arcane.desc=Creates a mobile magical workstation that follows you and provides access to arcane tools and enchantments.
+spell.wizardry_tales:ravine=Ravine
+spell.wizardry_tales:ravine.desc=Breaks the ground in a straight line to open a deep chasm.
+spell.wizardry_tales:soul_burn=Soul Burn
+spell.wizardry_tales:soul_burn.desc=Ignites the target's very soul with dark fire that burns from within, bypassing physical defenses.
+spell.wizardry_tales:soul_harvest=Soul Harvest
+spell.wizardry_tales:soul_harvest.desc=Drains the life essence from defeated enemies to restore your own health and mana.
+spell.wizardry_tales:spirit_bond=Spirit Bond
+spell.wizardry_tales:spirit_bond.desc=Creates a spiritual connection with an ally that allows you to share damage and healing effects.
+spell.wizardry_tales:thorn_armor=Thorn Armor
+spell.wizardry_tales:thorn_armor.desc=Covers your body with magical thorns that damage attackers when they strike you in melee combat.
+spell.wizardry_tales:umbra_sphere=Umbra Sphere
+spell.wizardry_tales:umbra_sphere.desc=Creates a dome of darkness that lowers the light and blinds living beings inside it.
+spell.wizardry_tales:voidbolt=Voidbolt
+spell.wizardry_tales:voidbolt.desc=Fires a purple bolt of void energy that damages its target.
+spell.wizardry_tales:voltaic_step=Voltaic Step
+spell.wizardry_tales:voltaic_step.desc=Teleports you forward in your movement direction and leaves shocking sparks along the way.
+spell.wizardry_tales:wildfire_surge=Wildfire Surge
+spell.wizardry_tales:wildfire_surge.desc=Unleashes a cone of unpredictable fireballs that damage and ignite targets.
+key.wizardry_tales.chanting_codex=Open Chanting Codex
+key.wizardry_tales.chant_wheel=Chant Wheel (Hold)
+key.wizardry_tales.voice_chant=Push to Chant (Hold)
+key.wizardry_tales.voice_confirm=Confirm Voice Chant
+key.wizardry_tales.voice_cancel=Cancel Voice Chant
+key.wizardry_tales.racial_ability=Use Racial Ability
+key.wizardry_tales.racial_guide=Open Racial Guide
+item.wizardry_tales:raw_silentstone.name=Raw Silentstone
+item.wizardry_tales:silentstone_ingot.name=Refined Silentstone
+item.wizardry_tales:silentstone_helmet.name=Silentstone Helmet
+item.wizardry_tales:silentstone_chestplate.name=Silentstone Chestplate
+item.wizardry_tales:silentstone_leggings.name=Silentstone Leggings
+item.wizardry_tales:silentstone_boots.name=Silentstone Boots
+item.wizardry_tales:silentstone_pickaxe.name=Silentstone Pickaxe
+item.wizardry_tales:silentstone_shovel.name=Silentstone Shovel
+item.wizardry_tales:silentstone_axe.name=Silentstone Axe
+item.wizardry_tales:silentstone_hoe.name=Silentstone Hoe
+item.wizardry_tales:silentstone_sword.name=Silentstone Sword
+item.wizardry_tales:silentstone_bow.name=Silentstone Bow
+item.wizardry_tales:nullification_shield.name=Nullification Shield
+item.wizardry_tales:chanter_helmet.name=Chanter's Hood
+item.wizardry_tales:chanter_chestplate.name=Chanter's Robes
+item.wizardry_tales:chanter_leggings.name=Chanter's Leggings
+item.wizardry_tales:chanter_boots.name=Chanter's Boots
+item.wizardry_tales:chanter_pickaxe.name=Chanter's Pickaxe
+item.wizardry_tales:chanter_shovel.name=Chanter's Shovel
+item.wizardry_tales:chanter_axe.name=Chanter's Axe
+item.wizardry_tales:chanter_hoe.name=Chanter's Hoe
+item.wizardry_tales:chanter_sword.name=Chanter's Sword
+item.wizardry_tales:chanter_bow.name=Chanter's Bow
+item.wizardry_tales:chanter_shield.name=Chanter's Ward
+item.wizardry_tales:chanter_set_bonus=%s%% lower Chanting mana cost per armor piece
+item.wizardry_tales:chanter_shield_bonus=%s%% lower Chanting mana cost while held in offhand
+item.wizardry_tales:silence_pendant.name=Pendant of Silence
+item.wizardry_tales:silence_pendant.desc=Strongly resists hostile magic, but prevents its wearer from casting chants.
+tile.wizardry_tales:silentstone_ore.name=Silentstone Ore
+tile.wizardry_tales:silentstone_block.name=Refined Silentstone Block
+tile.wizardry_tales:silence_obelisk.name=Silence Obelisk
+tile.wizardry_tales:silence_obelisk.desc=Suppresses nearby Chanting and pauses arrays and sigils within its configurable radius.
+tile.wizardry_tales:spatial_anchor.name=Spatial Anchor
+tile.wizardry_tales:spatial_anchor.desc=Prevents magical transportation through its area.
+potion.wizardry_tales:silence=Silence
+potion.wizardry_tales:silence.desc=Prevents the affected creature from starting Chanting.
+potion.effect.silence=Potion of Silence
+splash_potion.effect.silence=Splash Potion of Silence
+lingering_potion.effect.silence=Lingering Potion of Silence
+tipped_arrow.effect.silence=Arrow of Silence
+key.wizardry_tales.telekinesis_release=Release Telekinesis
+key.wizardry_tales.telekinesis_place=Place Telekinetic Block
+key.wizardry_tales.cancel_active_chant=Cancel Active Chant

@@ -11,7 +11,7 @@ import javax.annotation.Nonnull;
 
 public class TalesScroll extends ItemScroll {
 
-    public TalesScroll(){
+    public TalesScroll() {
         super();
         this.setRegistryName(new ResourceLocation(WizardryTales.MODID, "tales_scroll"));
         this.setUnlocalizedName(new ResourceLocation(WizardryTales.MODID, "tales_scroll").toString());

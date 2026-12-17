@@ -18,10 +18,10 @@ public class MantisAgilityEffect extends PotionMagicEffect {
     public MantisAgilityEffect() {
         super(false,
                 0x006400, new ResourceLocation(WizardryTales.MODID, "textures/potions/mantis_agility.png"));
-            this.setPotionName("potion." + WizardryTales.MODID + ":mantis_agility");
+        this.setPotionName("potion." + WizardryTales.MODID + ":mantis_agility");
 
-            // vanilla attributes
-        this.registerPotionAttributeModifier(SharedMonsterAttributes.ATTACK_SPEED, id.toString(), 0.25D, Constants.AttributeModifierOperation.MULTIPLY);
+        // vanilla attributes
+        this.registerPotionAttributeModifier(SharedMonsterAttributes.ATTACK_SPEED, id.toString(), 0.5D, Constants.AttributeModifierOperation.MULTIPLY);
         this.registerPotionAttributeModifier(SharedMonsterAttributes.MOVEMENT_SPEED, id.toString(), 0.1D, Constants.AttributeModifierOperation.MULTIPLY);
     }
 

@@ -1,0 +1,11 @@
+Vosk English speech model
+------------------------
+Model: vosk-model-small-en-us-0.15
+Copyright 2020 Alpha Cephei Inc.
+License: Apache License 2.0
+Source: https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+
+The model archive is included with Wizardry Tales and extracted into each
+Minecraft instance's config folder on first client world join. Its upstream
+README is included in the model archive. The Apache License 2.0 text is in
+APACHE-2.0.txt in this directory.

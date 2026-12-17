@@ -1,0 +1,22 @@
+{
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": false,
+    "dispensers": false,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "apprentice",
+  "element": "necromancy",
+  "type": "buff",
+  "cost": 30,
+  "chargeup": 20,
+  "cooldown": 120,
+  "base_properties": {
+    "effect_duration": 300
+  }
+}

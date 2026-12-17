@@ -39,7 +39,7 @@ public class EarthBending extends SpellRay {
 
     @Override
     protected boolean onBlockHit(World world, BlockPos pos, EnumFacing side, Vec3d hit, @Nullable EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
-        if(Solver.doEvery(ticksInUse, 0.23)) {
+        if (Solver.doEvery(ticksInUse, 0.23)) {
             boolean artefact = false;
             boolean stone = false;
             Block got = world.getBlockState(pos).getBlock();
@@ -52,11 +52,10 @@ public class EarthBending extends SpellRay {
                 BlockPos offset = pos.offset(side);
                 Block block = world.getBlockState(offset).getBlock();
                 AxisAlignedBB axisalignedbb = world.getBlockState(offset).getCollisionBoundingBox(world, pos);
-                if(axisalignedbb != null) {
+                if (axisalignedbb != null) {
                     List<Entity> list = world.getEntitiesWithinAABBExcludingEntity((Entity) null, axisalignedbb.expand(0, 1, 0));
                     for (Entity entity : list) {
-                        if (entity instanceof EntityLivingBase)
-                        {
+                        if (entity instanceof EntityLivingBase) {
                             return false;
                         }
                     }
@@ -65,7 +64,7 @@ public class EarthBending extends SpellRay {
                 if (world.mayPlace(block, offset, false, side, caster)) {
                     world.setBlockState(offset, !artefact ? Blocks.DIRT.getDefaultState() : Blocks.STONE.getDefaultState());
                     Wizard.castParticles(world, Element.EARTH, new Vec3d(offset.offset(EnumFacing.UP)), 2);
-                    if(world.isRemote)
+                    if (world.isRemote)
                         world.playSound(offset.getX(), offset.getY(), offset.getZ(),
                                 !stone ? SoundEvents.BLOCK_GRASS_PLACE : SoundEvents.BLOCK_STONE_PLACE, SoundCategory.BLOCKS,
                                 1.0f, 1.0f, true);

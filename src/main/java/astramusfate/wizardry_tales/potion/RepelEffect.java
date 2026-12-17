@@ -20,7 +20,7 @@ public class RepelEffect extends PotionMagicEffect {
     public RepelEffect() {
         super(true,
                 Color.RED.getRGB(), new ResourceLocation(WizardryTales.MODID, "textures/potions/repel.png"));
-            this.setPotionName("potion." + WizardryTales.MODID + ":repel");
+        this.setPotionName("potion." + WizardryTales.MODID + ":repel");
     }
 
     @Override

@@ -7,6 +7,7 @@ import electroblob.wizardry.item.ItemArtefact;
 import net.minecraft.item.Item;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
+
 import static astramusfate.wizardry_tales.registry.TalesItems.*;
 
 import java.util.EnumMap;
@@ -21,7 +22,7 @@ public class TalesMaps {
     private static final Map<Pair<Tier, Element>, Item> GRIMOIRE_MAP = new HashMap<>();
 
 
-    public static void preInit(){
+    public static void preInit() {
         ARTEFACT_TYPE_MAP.put(ItemArtefact.Type.RING, BaubleType.RING);
         ARTEFACT_TYPE_MAP.put(ItemArtefact.Type.AMULET, BaubleType.AMULET);
         ARTEFACT_TYPE_MAP.put(ItemArtefact.Type.CHARM, BaubleType.CHARM);
@@ -32,25 +33,25 @@ public class TalesMaps {
     }
 
 
-    public static Item getMWand(Tier tier, Element element){
-        if(tier == null) throw new NullPointerException("The given tier cannot be null.");
-        if(element == null) element = Element.MAGIC;
+    public static Item getMWand(Tier tier, Element element) {
+        if (tier == null) throw new NullPointerException("The given tier cannot be null.");
+        if (element == null) element = Element.MAGIC;
         return MWAND_MAP.get(ImmutablePair.of(tier, element));
     }
 
-    public static Item getStaff(Tier tier, Element element){
-        if(tier == null) throw new NullPointerException("The given tier cannot be null.");
-        if(element == null) element = Element.MAGIC;
+    public static Item getStaff(Tier tier, Element element) {
+        if (tier == null) throw new NullPointerException("The given tier cannot be null.");
+        if (element == null) element = Element.MAGIC;
         return STAFF_MAP.get(ImmutablePair.of(tier, element));
     }
 
-    public static Item getGrimoire(Tier tier, Element element){
-        if(tier == null) throw new NullPointerException("The given tier cannot be null.");
-        if(element == null) element = Element.MAGIC;
+    public static Item getGrimoire(Tier tier, Element element) {
+        if (tier == null) throw new NullPointerException("The given tier cannot be null.");
+        if (element == null) element = Element.MAGIC;
         return GRIMOIRE_MAP.get(ImmutablePair.of(tier, element));
     }
 
-    public static void populateGrimoiresMap(){
+    public static void populateGrimoiresMap() {
         GRIMOIRE_MAP.put(ImmutablePair.of(Tier.NOVICE, Element.MAGIC), grimoire_novice);
         GRIMOIRE_MAP.put(ImmutablePair.of(Tier.APPRENTICE, Element.MAGIC), grimoire_apprentice);
         GRIMOIRE_MAP.put(ImmutablePair.of(Tier.ADVANCED, Element.MAGIC), grimoire_advanced);
@@ -92,7 +93,7 @@ public class TalesMaps {
         GRIMOIRE_MAP.put(ImmutablePair.of(Tier.MASTER, Element.SORCERY), grimoire_master_sorcery);
     }
 
-    public static void populateMagicWandsMap(){
+    public static void populateMagicWandsMap() {
         MWAND_MAP.put(ImmutablePair.of(Tier.NOVICE, Element.MAGIC), wand_novice);
         MWAND_MAP.put(ImmutablePair.of(Tier.APPRENTICE, Element.MAGIC), wand_apprentice);
         MWAND_MAP.put(ImmutablePair.of(Tier.ADVANCED, Element.MAGIC), wand_advanced);
@@ -134,7 +135,7 @@ public class TalesMaps {
         MWAND_MAP.put(ImmutablePair.of(Tier.MASTER, Element.SORCERY), wand_master_sorcery);
     }
 
-    public static void populateStaffsMap(){
+    public static void populateStaffsMap() {
 
         STAFF_MAP.put(ImmutablePair.of(Tier.NOVICE, Element.MAGIC), staff_novice_magic);
         STAFF_MAP.put(ImmutablePair.of(Tier.APPRENTICE, Element.MAGIC), staff_apprentice_magic);

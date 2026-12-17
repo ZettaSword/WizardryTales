@@ -7,7 +7,6 @@ import electroblob.wizardry.Wizardry;
 import electroblob.wizardry.block.BlockPedestal;
 import electroblob.wizardry.constants.Element;
 import electroblob.wizardry.registry.WizardryBlocks;
-import electroblob.wizardry.spell.ArcaneLock;
 import electroblob.wizardry.tileentity.TileEntityShrineCore;
 import electroblob.wizardry.tileentity.TileEntityTimer;
 import electroblob.wizardry.worldgen.WorldGenSurfaceStructure;
@@ -24,7 +23,6 @@ import org.apache.commons.lang3.ArrayUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.UUID;
 
 public class WorldGenAnchor extends WorldGenSurfaceStructure {
 
@@ -33,7 +31,8 @@ public class WorldGenAnchor extends WorldGenSurfaceStructure {
     private static final List<BiomeDictionary.Type> BIOME_TYPES = ImmutableList.of(BiomeDictionary.Type.FOREST, BiomeDictionary.Type.JUNGLE, BiomeDictionary.Type.SWAMP,
             BiomeDictionary.Type.WASTELAND, BiomeDictionary.Type.HOT);
 
-    public WorldGenAnchor() {}
+    public WorldGenAnchor() {
+    }
 
     @Override
     public String getStructureName() {
@@ -52,7 +51,7 @@ public class WorldGenAnchor extends WorldGenSurfaceStructure {
 
 
     @Override
-    public boolean canGenerate(Random random, World world, int chunkX, int chunkZ){
+    public boolean canGenerate(Random random, World world, int chunkX, int chunkZ) {
         return ArrayUtils.contains(Tales.struct.anchor_angry_dims, world.provider.getDimension())
                 // +8 for the anti-cascading offset, and +8 for the middle of the generated area makes +16 in total
                 && BiomeDictionary.getTypes(world.getBiome(new BlockPos(chunkX * 16 + 16, 0, chunkZ * 16 + 16)))
@@ -75,31 +74,29 @@ public class WorldGenAnchor extends WorldGenSurfaceStructure {
         // Shrine core
         Map<BlockPos, String> dataBlocks = template.getDataBlocks(origin, settings);
 
-        for(Map.Entry<BlockPos, String> entry : dataBlocks.entrySet()){
+        for (Map.Entry<BlockPos, String> entry : dataBlocks.entrySet()) {
 
-            if(entry.getValue().equals(CORE_DATA_BLOCK_TAG)){
-                // This bit could have been done with a template processor, but we also need to link the chest and lock it
+            if (entry.getValue().equals(CORE_DATA_BLOCK_TAG)) {
+                // This bit could have been done with a template processor, but we also need to link the chest.
                 world.setBlockState(entry.getKey(), WizardryBlocks.runestone_pedestal.getDefaultState()
                         .withProperty(BlockPedestal.ELEMENT, Element.SORCERY).withProperty(BlockPedestal.NATURAL, true));
 
                 TileEntity core = world.getTileEntity(entry.getKey());
                 TileEntity container = world.getTileEntity(entry.getKey().up());
 
-                if(container != null){
+                if (container != null) {
 
-                    container.getTileData().setUniqueId(ArcaneLock.NBT_KEY, new UUID(0, 0)); // Nil UUID
-
-                    if(core instanceof TileEntityShrineCore){
-                        ((TileEntityShrineCore)core).linkContainer(container);
-                    }else{
+                    if (core instanceof TileEntityShrineCore) {
+                        ((TileEntityShrineCore) core).linkContainer(container);
+                    } else {
                         Wizardry.logger.info("What?!");
                     }
 
-                }else{
+                } else {
                     Wizardry.logger.info("Expected chest or other container at {} in structure {}, found no tile entity", entry.getKey(), structureFile);
                 }
 
-            }else{
+            } else {
                 // This probably shouldn't happen...
                 Wizardry.logger.info("Unrecognised data block value {} in structure {}", entry.getValue(), structureFile);
             }

@@ -34,7 +34,7 @@ public class EntityThunderWolf extends EntityWolf implements ISpellCaster {
     public EntityThunderWolf(World worldIn) {
         super(worldIn);
         this.tasks.addTask(3, new EntityAIAttackSpellSmart<>(this,
-                1.0, 5,14.0f,
+                1.0, 5, 14.0f,
                 20, 50));
         this.setScale(1.25f);
     }
@@ -44,8 +44,7 @@ public class EntityThunderWolf extends EntityWolf implements ISpellCaster {
     public EntityWolf createChild(@Nonnull EntityAgeable ageable) {
         EntityThunderWolf entitywolf = new EntityThunderWolf(this.world);
         UUID uuid = this.getOwnerId();
-        if (uuid != null)
-        {
+        if (uuid != null) {
             entitywolf.setOwnerId(uuid);
             entitywolf.setTamed(true);
         }
@@ -55,11 +54,11 @@ public class EntityThunderWolf extends EntityWolf implements ISpellCaster {
 
     @Override
     public boolean attackEntityAsMob(@Nonnull Entity entityIn) {
-        if(entityIn instanceof EntityLivingBase && !Alchemy.hasPotion((EntityLivingBase) entityIn,
-                WizardryPotions.paralysis)){
+        if (entityIn instanceof EntityLivingBase && !Alchemy.hasPotion((EntityLivingBase) entityIn,
+                WizardryPotions.paralysis)) {
             if (!world.isRemote && Solver.chance(25))
-            Alchemy.applyPotion((EntityLivingBase) entityIn,
-                    Solver.asTicks(2), 0, WizardryPotions.paralysis);
+                Alchemy.applyPotion((EntityLivingBase) entityIn,
+                        Solver.asTicks(2), 0, WizardryPotions.paralysis);
         }
         return super.attackEntityAsMob(entityIn);
     }
@@ -69,24 +68,24 @@ public class EntityThunderWolf extends EntityWolf implements ISpellCaster {
     public List<Spell> getSpells() {
         List<Spell> spells = Lists.newArrayList();
         spells.add(Spells.lightning_sigil);
-        if(this.getHealth() <= this.getMaxHealth() * 0.7f) spells.add(Spells.lightning_arrow);
+        if (this.getHealth() <= this.getMaxHealth() * 0.7f) spells.add(Spells.lightning_arrow);
         return spells;
     }
 
     @SubscribeEvent
-    public static void onCheckSpawnEvent(LivingSpawnEvent.CheckSpawn event){
+    public static void onCheckSpawnEvent(LivingSpawnEvent.CheckSpawn event) {
         // We have no way of checking if it's a spawner in getCanSpawnHere() so this has to be done here instead
-        if(event.getEntityLiving() instanceof EntityThunderWolf && !event.isSpawner()){
-            if(!ArrayUtils.contains(Tales.entities.mobSpawnDimensions, event.getWorld().provider.getDimension()))
+        if (event.getEntityLiving() instanceof EntityThunderWolf && !event.isSpawner()) {
+            if (!ArrayUtils.contains(Tales.entities.mobSpawnDimensions, event.getWorld().provider.getDimension()))
                 event.setResult(Event.Result.DENY);
         }
     }
 
     @Override
-    public boolean processInteract(EntityPlayer player , EnumHand hand) {
+    public boolean processInteract(EntityPlayer player, EnumHand hand) {
         ItemStack itemstack = player.getHeldItem(hand);
-        if (!itemstack.isEmpty()){
-            if (itemstack.getItem() == TalesItems.infinite_summon){
+        if (!itemstack.isEmpty()) {
+            if (itemstack.getItem() == TalesItems.infinite_summon) {
                 return true;
             }
         }

@@ -6,29 +6,23 @@ import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAITarget;
 
-public class EntityAIFriendHurtByTarget extends EntityAITarget
-{
+public class EntityAIFriendHurtByTarget extends EntityAITarget {
     EntityCreature creature;
     EntityLivingBase attacker;
     private int timestamp;
 
-    public EntityAIFriendHurtByTarget(EntityCreature theDefendingSummon)
-    {
+    public EntityAIFriendHurtByTarget(EntityCreature theDefendingSummon) {
         super(theDefendingSummon, false);
         this.creature = theDefendingSummon;
         this.setMutexBits(1);
     }
 
-    public boolean shouldExecute()
-    {
+    public boolean shouldExecute() {
         EntityLivingBase entitylivingbase = Tenebria.getUniqueIdOwner(this.creature);
 
-        if (entitylivingbase == null)
-        {
+        if (entitylivingbase == null) {
             return false;
-        }
-        else
-        {
+        } else {
             this.attacker = entitylivingbase.getRevengeTarget();
             int i = entitylivingbase.getRevengeTimer();
             return i != this.timestamp && this.isSuitableTarget(this.attacker, false)
@@ -37,13 +31,11 @@ public class EntityAIFriendHurtByTarget extends EntityAITarget
         }
     }
 
-    public void startExecuting()
-    {
+    public void startExecuting() {
         this.taskOwner.setAttackTarget(this.attacker);
         EntityLivingBase entitylivingbase = Tenebria.getUniqueIdOwner(this.creature);
 
-        if (entitylivingbase != null)
-        {
+        if (entitylivingbase != null) {
             this.timestamp = entitylivingbase.getRevengeTimer();
         }
 

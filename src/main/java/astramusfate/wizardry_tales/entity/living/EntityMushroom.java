@@ -48,7 +48,7 @@ public class EntityMushroom extends EntityMob implements IAnimatable, IAnimation
 
     @Override
     public boolean isPotionApplicable(PotionEffect potioneffectIn) {
-        if(potioneffectIn.getPotion() == MobEffects.POISON) return false;
+        if (potioneffectIn.getPotion() == MobEffects.POISON) return false;
         return super.isPotionApplicable(potioneffectIn);
     }
 
@@ -58,8 +58,7 @@ public class EntityMushroom extends EntityMob implements IAnimatable, IAnimation
     }
 
     @Override
-    protected void initEntityAI()
-    {
+    protected void initEntityAI() {
         this.tasks.addTask(0, new EntityAISwimming(this));
         this.tasks.addTask(2, new EntityAIAttackMelee(this, 1.75D, false));
         this.tasks.addTask(4, new EntityAIWander(this, 1.75D));
@@ -68,15 +67,13 @@ public class EntityMushroom extends EntityMob implements IAnimatable, IAnimation
         this.applyEntityAI();
     }
 
-    protected void applyEntityAI()
-    {
+    protected void applyEntityAI() {
         this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, true));
         this.targetTasks.addTask(2, new EntityAINearestAttackableTarget<>(this, EntityPlayer.class, true));
     }
 
     @Override
-    protected void applyEntityAttributes()
-    {
+    protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(12);
         this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(35.0D);
@@ -98,9 +95,7 @@ public class EntityMushroom extends EntityMob implements IAnimatable, IAnimation
             event.getController().setAnimationSpeed(this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED)
                     .getAttributeValue() * 10.0);
             return PlayState.CONTINUE;
-        }
-
-        else return PlayState.STOP;
+        } else return PlayState.STOP;
     }
 
     @Override
@@ -127,7 +122,7 @@ public class EntityMushroom extends EntityMob implements IAnimatable, IAnimation
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
-        if(this.hurtTime > 0) this.hurtTime--;
+        if (this.hurtTime > 0) this.hurtTime--;
 
         if (getHealth() <= 0.0F) {
             if (!spawnOnDeath) {
@@ -152,7 +147,7 @@ public class EntityMushroom extends EntityMob implements IAnimatable, IAnimation
 
     @Override
     public boolean attackEntityAsMob(@Nonnull Entity entityIn) {
-        if(EntityUtils.isLiving(entityIn)) {
+        if (EntityUtils.isLiving(entityIn)) {
             boolean isLowHealth = ((EntityLivingBase) entityIn).getHealth()
                     <= ((EntityLivingBase) entityIn).getMaxHealth() * 0.7f;
             if (Solver.chance(50 + (isLowHealth ? 30 : 0))) {
@@ -163,8 +158,8 @@ public class EntityMushroom extends EntityMob implements IAnimatable, IAnimation
     }
 
     @Override
-    public boolean getCanSpawnHere(){
-        if (super.getCanSpawnHere()){
+    public boolean getCanSpawnHere() {
+        if (super.getCanSpawnHere()) {
             BlockPos blockpos = new BlockPos(MathHelper.floor(this.posX), 0, MathHelper.floor(this.posZ));
             Biome biome = this.world.getBiome(blockpos);
             return Arrays.stream(Tales.toResourceLocations(Tales.entities.mushroomBiomeWhitelist))

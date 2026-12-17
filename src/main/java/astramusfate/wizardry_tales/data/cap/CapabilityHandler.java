@@ -5,7 +5,6 @@ import astramusfate.wizardry_tales.api.Aterna;
 import astramusfate.wizardry_tales.api.Solver;
 import astramusfate.wizardry_tales.api.wizardry.Race;
 import astramusfate.wizardry_tales.data.Tales;
-import astramusfate.wizardry_tales.spells.TalesSpells;
 import electroblob.wizardry.data.WizardData;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -23,28 +22,33 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.Objects;
 
 @Mod.EventBusSubscriber(modid = WizardryTales.MODID)
-public class CapabilityHandler
-{
-   public static final ResourceLocation SOUL = new ResourceLocation(WizardryTales.MODID, "soul");
+public class CapabilityHandler {
+    public static final ResourceLocation SOUL = new ResourceLocation(WizardryTales.MODID, "soul");
 
     @SubscribeEvent
     public static void attachCapability(AttachCapabilitiesEvent<Entity> event) {
-        if(!(event.getObject() instanceof EntityPlayer)) return;
+        if (!(event.getObject() instanceof EntityPlayer)) return;
         event.addCapability(SOUL, new SoulProvider());
     }
 
     // This event is crucial to sync stuff with old body of player in another dimension or died one.
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPlayerClone(PlayerEvent.Clone event) {
-        if(event.getEntityPlayer().world.isRemote) return; // No client allowed! We change this by packets
+        if (event.getEntityPlayer().world.isRemote) return; // No client allowed! We change this by packets
 
         EntityPlayer current = event.getEntityPlayer();
         ISoul soul = current.getCapability(SoulProvider.SOUL_CAP, null);
-        if (soul == null){WizardryTales.log.warn("[Wizardry Tales]: Can't find new Soul!"); return;}
+        if (soul == null) {
+            WizardryTales.log.warn("[Wizardry Tales]: Can't find new Soul!");
+            return;
+        }
 
         EntityPlayer old = event.getOriginal();
         ISoul oldSoul = old.getCapability(SoulProvider.SOUL_CAP, null);
-        if (oldSoul == null){WizardryTales.log.warn("[Wizardry Tales]: Can't find old Soul!"); return;}
+        if (oldSoul == null) {
+            WizardryTales.log.warn("[Wizardry Tales]: Can't find old Soul!");
+            return;
+        }
 
         int MP = (int) Math.ceil(oldSoul.getMP());
         double maxMP = oldSoul.getMaxMP();
@@ -79,42 +83,31 @@ public class CapabilityHandler
         tags.setInteger("god", soul.getStat(StatIds.god));
         tags.setInteger("god", soul.getStat(StatIds.god));
 
-        WizardData data = WizardData.get(current);
-        if (data != null) data.discoverSpell(TalesSpells.chanting);
     }
 
     // This event is crucial to sync mana, races and stuff on player entering the world.
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPlayerLogInSoul(EntityJoinWorldEvent event) {
-        if (event.getEntity() instanceof EntityPlayer){
+        if (event.getEntity() instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) event.getEntity();
             ISoul soul = player.getCapability(SoulProvider.SOUL_CAP, null);
-            if (soul == null) { WizardryTales.log.warn("[Wizardry Tales]: Can't find Soul!");return;}
+            if (soul == null) {
+                WizardryTales.log.warn("[Wizardry Tales]: Can't find Soul!");
+                return;
+            }
             if (player instanceof EntityPlayerMP) {
-                NBTTagCompound tags = player.getEntityData();
-                if (tags.hasNoTags()) return;
-                soul.setMaxMP(player, tags.getDouble("maxMP") == 0D ? soul.getMaxMP() : tags.getDouble("maxMP"));
-                soul.setMP(player, tags.getDouble("MP"));
-                soul.setCooldown(player, tags.getInteger("cooldown"));
-                soul.setMode(player, tags.getInteger("mode"));
-                if (tags.getString("race").isEmpty())soul.setRace(player, Race.human);
-                else soul.setRace(player, tags.getString("race"));
-                soul.setLearnedSpells(player, soul.getLearnedSpells());
-
-                soul.setStat(player, StatIds.str_id, tags.getInteger("str"));
-                soul.setStat(player, StatIds.con_id, tags.getInteger("con"));
-                soul.setStat(player, StatIds.agi_id, tags.getInteger("agi"));
-                soul.setStat(player, StatIds.int_id, tags.getInteger("int"));
-                soul.setStat(player, StatIds.first_enter, tags.getInteger("first_enter"));
-                soul.setStat(player, StatIds.god, tags.getInteger("god"));
+                soul.sync(player);
+                soul.syncRace(player, soul.getRace());
+                soul.syncCooldown(player, soul.getCooldown());
+                soul.syncMode(player, soul.getMode());
+                soul.setStat(player, StatIds.str_id, soul.getStat(StatIds.str_id));
+                soul.setStat(player, StatIds.con_id, soul.getStat(StatIds.con_id));
+                soul.setStat(player, StatIds.agi_id, soul.getStat(StatIds.agi_id));
+                soul.setStat(player, StatIds.int_id, soul.getStat(StatIds.int_id));
+                soul.setStat(player, StatIds.first_enter, soul.getStat(StatIds.first_enter));
+                soul.setStat(player, StatIds.god, soul.getStat(StatIds.god));
             }
 
-            if (Tales.addon.debug && player.world != null && !player.world.isRemote) {
-                Aterna.dialogue(player, TextFormatting.GOLD + "Aterna", TextFormatting.GOLD + "Welcome back, it's Aterna!");
-
-                if (!Objects.equals(soul.getRace(), ""))
-                    Aterna.message(player, "Your race is: " + Aterna.capitalize(soul.getRace()));
-            }
         }
     }
 
@@ -122,8 +115,11 @@ public class CapabilityHandler
     public static void onPlayerLogOutSoul(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent event) {
         EntityPlayer player = event.player;
         ISoul soul = player.getCapability(SoulProvider.SOUL_CAP, null);
-        if (soul == null) { WizardryTales.log.warn("[Wizardry Tales]: Can't find Soul!");return;}
-        if (player instanceof EntityPlayerMP){
+        if (soul == null) {
+            WizardryTales.log.warn("[Wizardry Tales]: Can't find Soul!");
+            return;
+        }
+        if (player instanceof EntityPlayerMP) {
             NBTTagCompound tags = player.getEntityData();
             tags.setDouble("maxMP", soul.getMaxMP());
             tags.setDouble("MP", soul.getMP());
@@ -139,4 +135,21 @@ public class CapabilityHandler
             tags.setInteger("god", soul.getStat(StatIds.god));
         }
     }
+
+    /**
+     * Restores the legacy player-data copy as well as the normal capability save.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPlayerLoggedInRestoreMana(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent event) {
+        EntityPlayer player = event.player;
+        if (player.world.isRemote || !(player instanceof EntityPlayerMP)) return;
+
+        ISoul soul = player.getCapability(SoulProvider.SOUL_CAP, null);
+        if (soul == null) return;
+        NBTTagCompound tags = player.getEntityData();
+        if (tags.hasKey("maxMP")) soul.setMaxMP(player, tags.getDouble("maxMP"));
+        if (tags.hasKey("MP")) soul.setMP(player, tags.getDouble("MP"));
+    }
+
+
 }

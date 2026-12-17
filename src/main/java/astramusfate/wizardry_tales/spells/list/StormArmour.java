@@ -17,8 +17,8 @@ public class StormArmour extends SpellBuff {
     }
 
     @Override
-    protected boolean applyEffects(EntityLivingBase caster, SpellModifiers spellModifiers){
-        caster.addPotionEffect(new PotionEffect(TalesEffects.storm_armour, (int)(getProperty(DURATION).intValue()  * spellModifiers.get(WizardryItems.duration_upgrade)), 0));
+    protected boolean applyEffects(EntityLivingBase caster, SpellModifiers spellModifiers) {
+        caster.addPotionEffect(new PotionEffect(TalesEffects.storm_armour, (int) (getProperty(DURATION).intValue() * spellModifiers.get(WizardryItems.duration_upgrade)), 0));
         return true;
     }
 

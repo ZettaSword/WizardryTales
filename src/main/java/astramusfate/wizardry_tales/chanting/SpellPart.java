@@ -19,21 +19,23 @@ public abstract class SpellPart extends SpellCreationHelper implements Lexicon {
     public static final String NEXT4 = "next4";
     public static final String PREVIOUS = "previous";
 
-    protected SpellPart(boolean isAction){if (!isAction) Chanting.params.add(this);}
+    protected SpellPart(boolean isAction) {
+        if (!isAction) Chanting.params.add(this);
+    }
 
-    public void useParam(@Nullable EntityLivingBase caster, SpellParams mods){
+    public void useParam(@Nullable EntityLivingBase caster, SpellParams mods) {
         if (mods.world == null || mods.target == null) return;
         // Spell parameter!
         action(mods.world, caster, mods.target, mods);
     }
 
-    public void useAction(@Nullable EntityLivingBase caster, SpellParams mods){
+    public void useAction(@Nullable EntityLivingBase caster, SpellParams mods) {
         if (mods.world == null || mods.target == null) return;
         // Spell action!
         action(caster, mods);
     }
 
-    protected void action(@Nullable EntityLivingBase caster, SpellParams mods){
+    protected void action(@Nullable EntityLivingBase caster, SpellParams mods) {
         // Do nothing
     }
 
@@ -41,9 +43,11 @@ public abstract class SpellPart extends SpellCreationHelper implements Lexicon {
         // Do nothing
     }
 
-    public boolean isAlive(Entity target){
+    public boolean isAlive(Entity target) {
         return target instanceof EntityLivingBase;
     }
 
-    public boolean inv(boolean bool){return Solver.invert(bool);}
+    public boolean inv(boolean bool) {
+        return Solver.invert(bool);
+    }
 }

@@ -4,7 +4,7 @@ import astramusfate.wizardry_tales.api.Thief;
 import astramusfate.wizardry_tales.api.Wizard;
 import astramusfate.wizardry_tales.api.wizardry.ArcaneColor;
 import astramusfate.wizardry_tales.api.wizardry.Race;
-import astramusfate.wizardry_tales.events.RaceListener;
+import astramusfate.wizardry_tales.events.RaceStatsListener;
 import astramusfate.wizardry_tales.registry.TalesItems;
 import com.google.common.collect.Lists;
 import electroblob.wizardry.constants.Element;
@@ -19,7 +19,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeForest;
 import net.minecraftforge.common.IRarity;
@@ -28,7 +27,7 @@ import javax.annotation.Nonnull;
 import java.util.List;
 
 public class RitualOfForestLife extends ItemRitual {
-    public RitualOfForestLife(String name){
+    public RitualOfForestLife(String name) {
         super(name, Element.EARTH);
     }
 
@@ -43,7 +42,7 @@ public class RitualOfForestLife extends ItemRitual {
         if (world.getBiome(spellBlock) instanceof BiomeForest && Race.is(player, Race.human)) {
             Race.set(player, Race.elf);
             if (player instanceof EntityPlayerMP) {
-                RaceListener.tick(player);
+                RaceStatsListener.tick(player);
             }
             if (world.isRemote) {
                 ParticleBuilder.create(ParticleBuilder.Type.BEAM)

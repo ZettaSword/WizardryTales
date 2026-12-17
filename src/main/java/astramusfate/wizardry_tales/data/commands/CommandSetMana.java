@@ -20,19 +20,18 @@ public class CommandSetMana extends CommandBase {
     }
 
     @Override
-    public int getRequiredPermissionLevel(){
-        // I *think* it's something like 0 = everyone, 1 = moderator, 2 = op/admin, 3 = op/console...
-        return 3;
+    public int getRequiredPermissionLevel() {
+        return 2;
     }
 
     @Override
-    public boolean checkPermission(@Nonnull MinecraftServer server, @Nonnull ICommandSender p_71519_1_){
-        return true;
+    public boolean checkPermission(@Nonnull MinecraftServer server, @Nonnull ICommandSender p_71519_1_) {
+        return p_71519_1_.canUseCommand(getRequiredPermissionLevel(), getName());
     }
 
     @Nonnull
     @Override
-    public String getUsage(@Nonnull ICommandSender p_71518_1_){
+    public String getUsage(@Nonnull ICommandSender p_71518_1_) {
         // Not ideal, but the way this is implemented means I have no choice. Only used in the help command, so in there
         // the custom command name will not display.
         return "commands." + WizardryTales.MODID + ":setMana.usage";
@@ -42,7 +41,7 @@ public class CommandSetMana extends CommandBase {
     @Nonnull
     @Override
     public List<String> getTabCompletions(@Nonnull MinecraftServer server, @Nonnull ICommandSender sender, String[] arguments,
-                                          BlockPos pos){
+                                          BlockPos pos) {
         if (arguments.length == 1) {
             return getListOfStringsMatchingLastWord(arguments, server.getOnlinePlayerNames());
         }
@@ -51,19 +50,20 @@ public class CommandSetMana extends CommandBase {
 
     @Override
     public void execute(@Nonnull MinecraftServer server, @Nonnull ICommandSender sender, @Nonnull String[] args) throws CommandException {
-        if(args.length != 2) {
+        if (args.length != 2) {
             throw new WrongUsageException("commands." + WizardryTales.MODID + ":setMana.usage", "setMana");
         }
 
         EntityPlayerMP manaOf = getPlayer(server, sender, args[0]);
 
         ISoul soul = Mana.getSoul(manaOf);
-        if(soul != null){
+        if (soul != null) {
             int mana = (int) soul.getMP();
 
             try {
                 mana = Integer.parseInt(args[1]);
-            } catch (Exception ignore){}
+            } catch (Exception ignore) {
+            }
 
             soul.setMP(manaOf, mana);
         }

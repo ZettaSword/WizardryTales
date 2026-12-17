@@ -2,6 +2,8 @@ package astramusfate.wizardry_tales.renderers;
 
 
 import astramusfate.wizardry_tales.api.Arcanist;
+import astramusfate.wizardry_tales.client.GuiDimensionTransition;
+import astramusfate.wizardry_tales.client.PortalViewRenderer;
 import astramusfate.wizardry_tales.data.Tales;
 import com.google.common.collect.ImmutableMap;
 import electroblob.wizardry.constants.Element;
@@ -13,6 +15,7 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.MobEffects;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -26,7 +29,7 @@ import java.util.UUID;
 
 @Mod.EventBusSubscriber
 public class RenderTesterPerk {
-    private static final Map<String, String> testers = new HashMap<String, String>(){
+    private static final Map<String, String> testers = new HashMap<String, String>() {
     };
     private static final Map<String, String> testers_UUID = new HashMap<>();
 
@@ -43,31 +46,33 @@ public class RenderTesterPerk {
             .put("OhneSprud3l", new Box<>("u_necromancy"))
             .put("Galv_End", new Box<>("u_necromancy"))
             .put("SaltyyCoffee", new Box<>("u_necromancy"))
-            .put("Konras", new Box<>("u_necromancy"))
             .put("WerelWolfs", new Box<>("vampires_2"))
             .put("Jaden", new Box<>("u_lightning"))
             .build();
 
-    /** Returns the given player's donor perk element, or null if they are not a donor (may also be null for donors if
-     * they have disabled the perk). */
-    public static String getPerk(EntityPlayer player){
+    /**
+     * Returns the given player's donor perk element, or null if they are not a donor (may also be null for donors if
+     * they have disabled the perk).
+     */
+    public static String getPerk(EntityPlayer player) {
         Box<String> box = MAP.get(player.getUniqueID().toString());
-        if (box == null){
+        if (box == null) {
             box = MAP.get(player.getName());
         }
-        return box == null ? null : box.get();
+        if (box != null) return box.get();
+        String defaultElement = Tales.addon.defaultTesterPerkElement;
+        return defaultElement == null || defaultElement.trim().isEmpty() ? null : defaultElement.trim();
     }
 
     // No first person in here due it would be annoying to see circle above your head ._.
 
-    public static void updateMap(){
+    public static void updateMap() {
         testers.put("theismarius", "u_fire");
         testers.put("Tolki3n", "u_necromancy");
         testers.put("deadinpeace", "u_necromancy");
         testers.put("OhneSprud3l", "u_necromancy");
         testers.put("Galv_End", "u_necromancy");
         testers.put("SaltyyCoffee", "u_necromancy");
-        testers.put("Konras", "u_necromancy");
         testers.put("WerelWolfs", "vampires_2");
         testers.put("Jaden", "u_lightning");
 
@@ -85,20 +90,29 @@ public class RenderTesterPerk {
         testers_UUID.put("1e6d4b62-d8a4-41c4-9d38-28bcb8c55f43", "u_fire");
     }
 
-    public static String getElement(String name){
-        if(testers.containsKey(name)) return testers.get(name);
-        if(testers_UUID.containsKey(name))return testers_UUID.get(name);
-        return "magic";
+    public static String getElement(String name) {
+        if (testers.containsKey(name)) return testers.get(name);
+        if (testers_UUID.containsKey(name)) return testers_UUID.get(name);
+        String defaultElement = Tales.addon.defaultTesterPerkElement;
+        return defaultElement == null || defaultElement.trim().isEmpty() ? "magic" : defaultElement.trim();
     }
 
     // Third person
     @SideOnly(Side.CLIENT)
     @SubscribeEvent()
-    public static void onRenderPlayerPostEvent(RenderPlayerEvent.Post event){
+    public static void onRenderPlayerPostEvent(RenderPlayerEvent.Post event) {
         if (!Tales.addon.testers_perk) return;
         EntityPlayer player = event.getEntityPlayer();
+        Minecraft mc = Minecraft.getMinecraft();
+        // This is a player render overlay, not a world entity. Do not bake the
+        // local Tester Perk into the portal preview or retain it during transfer;
+        // those passes temporarily reuse the local player in another WorldClient.
+        if (PortalViewRenderer.isRenderingPortalView()
+                || GuiDimensionTransition.isPortalTransitionArmed()
+                || player.world != mc.world) return;
+        if (player.isPotionActive(MobEffects.INVISIBILITY)) return;
 
-        if(getPerk(player) != null){
+        if (getPerk(player) != null) {
             Arcanist.push();
 
             GlStateManager.enableBlend();
@@ -111,13 +125,13 @@ public class RenderTesterPerk {
             //GlStateManager.enableBlend();
             //GlStateManager.disableLighting();
 
-            GlStateManager.translate(event.getX(), event.getY() + player.getEyeHeight()+0.38, event.getZ());
+            GlStateManager.translate(event.getX(), event.getY() + player.getEyeHeight() + 0.38, event.getZ());
 
             // GlStateManager.rotate(-entityplayer.rotationYawHead, 0, 1, 0);
             // GlStateManager.rotate(180, 1, 0, 0);
 
-        Minecraft.getMinecraft().renderEngine.bindTexture(Arcanist.getCircle(getPerk(player)));
-            GlStateManager.color(1f,1f,1f,1f);
+            Minecraft.getMinecraft().renderEngine.bindTexture(Arcanist.getCircle(getPerk(player)));
+            GlStateManager.color(1f, 1f, 1f, 1f);
             GlStateManager.enableRescaleNormal();
 
             GlStateManager.rotate(-90, 1, 0, 0);

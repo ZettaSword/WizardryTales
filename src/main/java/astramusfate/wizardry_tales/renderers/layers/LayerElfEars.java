@@ -22,29 +22,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 
 @SideOnly(Side.CLIENT)
-public class LayerElfEars extends LayerArmorBase<ModelBiped>
-{
+public class LayerElfEars extends LayerArmorBase<ModelBiped> {
     private final RenderLivingBase<?> renderer;
 
-    public LayerElfEars(RenderLivingBase<?> rendererIn)
-    {
+    public LayerElfEars(RenderLivingBase<?> rendererIn) {
         super(rendererIn);
         this.renderer = rendererIn;
     }
 
-    protected void initArmor()
-    {
+    protected void initArmor() {
         this.modelLeggings = new ModelBiped(0.5F);
         this.modelArmor = new ModelBiped(1.0F);
     }
 
     @SuppressWarnings("incomplete-switch")
-    protected void setModelSlotVisible(@Nonnull ModelBiped model, EntityEquipmentSlot slotIn)
-    {
+    protected void setModelSlotVisible(@Nonnull ModelBiped model, EntityEquipmentSlot slotIn) {
         this.setModelVisible(model);
 
-        switch (slotIn)
-        {
+        switch (slotIn) {
             case HEAD:
                 model.bipedHead.showModel = true;
                 model.bipedHeadwear.showModel = true;
@@ -65,41 +60,37 @@ public class LayerElfEars extends LayerArmorBase<ModelBiped>
         }
     }
 
-    public boolean isReady(EntityLivingBase living){
+    public boolean isReady(EntityLivingBase living) {
         return Race.is(living, Race.elf);
     }
 
     @Override
     public void doRenderLayer(@Nonnull EntityLivingBase living, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
-       if(isReady(living)) {
-           this.renderArmorLayer(living, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.HEAD);
-       }
+        if (isReady(living)) {
+            this.renderArmorLayer(living, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.HEAD);
+        }
     }
 
-    protected void setModelVisible(ModelBiped model)
-    {
+    protected void setModelVisible(ModelBiped model) {
         model.setVisible(false);
     }
 
     @Nonnull
     @Override
-    protected ModelBiped getArmorModelHook(@Nonnull EntityLivingBase entity, ItemStack itemStack, EntityEquipmentSlot slot, ModelBiped model)
-    {
+    protected ModelBiped getArmorModelHook(@Nonnull EntityLivingBase entity, ItemStack itemStack, EntityEquipmentSlot slot, ModelBiped model) {
         return model;
     }
 
     @Nonnull
     @Override
     public ResourceLocation getArmorResource(@Nonnull Entity entity,
-                                             @Nonnull ItemStack stack, @Nonnull EntityEquipmentSlot slot, @Nonnull String type)
-    {
+                                             @Nonnull ItemStack stack, @Nonnull EntityEquipmentSlot slot, @Nonnull String type) {
         String string = "textures/layers/elf_ears.png";
 
         return new ResourceLocation(WizardryTales.MODID, string);
     }
 
-    private void renderArmorLayer(EntityLivingBase entityLivingBaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale, EntityEquipmentSlot slotIn)
-    {
+    private void renderArmorLayer(EntityLivingBase entityLivingBaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale, EntityEquipmentSlot slotIn) {
         ModelBiped t = this.getModelFromSlot(slotIn);
         t.setModelAttributes(this.renderer.getMainModel());
         t.setLivingAnimations(entityLivingBaseIn, limbSwing, limbSwingAmount, partialTicks);

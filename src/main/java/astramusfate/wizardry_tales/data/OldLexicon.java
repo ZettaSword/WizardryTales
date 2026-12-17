@@ -50,7 +50,6 @@ public interface OldLexicon {
     String ef_heal = "heal healing";
     String ef_wound = "wound wounds";
     String ef_exchange = "exchange";
-    String ef_lock = "lock";
 
     //Lightning
     String ef_spark = "spark";

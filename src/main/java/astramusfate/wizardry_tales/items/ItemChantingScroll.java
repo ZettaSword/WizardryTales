@@ -23,24 +23,24 @@ import java.util.List;
 
 public class ItemChantingScroll extends Item implements IInscribed {
 
-    public ItemChantingScroll(){
+    public ItemChantingScroll() {
         super();
         setMaxStackSize(16);
-        setCreativeTab(TalesTabs.Items);
+        setCreativeTab(TalesTabs.Chants);
         this.setRegistryName(new ResourceLocation(WizardryTales.MODID, "chanting_scroll"));
         this.setUnlocalizedName(new ResourceLocation(WizardryTales.MODID, "chanting_scroll").toString());
     }
 
     @Nonnull
     @Override
-    public ActionResult<ItemStack> onItemRightClick(@Nonnull World world, EntityPlayer player, @Nonnull EnumHand hand){
+    public ActionResult<ItemStack> onItemRightClick(@Nonnull World world, EntityPlayer player, @Nonnull EnumHand hand) {
         ItemStack stack = player.getHeldItem(hand);
         if (stack.getTagCompound() == null) return new ActionResult<>(EnumActionResult.PASS, stack);
         NBTTagCompound tag = stack.getTagCompound();
 
         if (!tag.hasKey("spell")) return new ActionResult<>(EnumActionResult.FAIL, stack);
 
-        if(!player.isCreative()){
+        if (!player.isCreative()) {
             stack.shrink(1);
         }
 
@@ -54,7 +54,7 @@ public class ItemChantingScroll extends Item implements IInscribed {
             set.addAll(Arrays.asList(spell));
             set.remove(Lexicon.par_shape);
             set.remove(Lexicon.shape_inscribe);
-        }catch (Exception e){
+        } catch (Exception e) {
             Aterna.messageBar(player, "Problem when casting!");
         }
         SpellCreation.createSpell(set, player, player, !world.isRemote);

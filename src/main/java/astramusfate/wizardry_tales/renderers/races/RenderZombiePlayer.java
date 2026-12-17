@@ -18,57 +18,57 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public class RenderZombiePlayer {
-	private static final ResourceLocation ZOMBIE_TEXTURES = new ResourceLocation("textures/entity/zombie/zombie.png");
+    private static final ResourceLocation ZOMBIE_TEXTURES = new ResourceLocation("textures/entity/zombie/zombie.png");
 
 
-	@SubscribeEvent
-	@SuppressWarnings("unchecked") // Can't check it due to type erasure
-	public static void onRenderPlayerPreEvent(RenderPlayerEvent.Pre event){
+    @SubscribeEvent
+    @SuppressWarnings("unchecked") // Can't check it due to type erasure
+    public static void onRenderPlayerPreEvent(RenderPlayerEvent.Pre event) {
 
-		EntityPlayer player = event.getEntityPlayer();
-		boolean bool = !Race.is(player, Race.undead)
-				&& player.isPotionActive(WizardryPotions.curse_of_undeath) && Tales.addon.curse_undead_visual;
-		EntityZombie zombie = new EntityZombie(player.world);
+        EntityPlayer player = event.getEntityPlayer();
+        boolean bool = !Race.is(player, Race.undead)
+                && player.isPotionActive(WizardryPotions.curse_of_undeath) && Tales.addon.curse_undead_visual;
+        EntityZombie zombie = new EntityZombie(player.world);
 
-		if(bool){
-			// Regret your HUMANITY!
-			Render<EntityLiving> renderer = (Render<EntityLiving>)event.getRenderer().getRenderManager().entityRenderMap.get(zombie.getClass());
-			float yaw = player.prevRotationYaw + (player.rotationYaw - player.prevRotationYaw) * event.getPartialRenderTick();
-			zombie.swingProgress = player.swingProgress;
-			zombie.prevSwingProgress = player.prevSwingProgress;
-			zombie.renderYawOffset = player.renderYawOffset;
-			zombie.prevRenderYawOffset = player.prevRenderYawOffset;
-			zombie.rotationYawHead = player.rotationYawHead;
-			zombie.prevRotationYawHead = player.prevRotationYawHead;
-			zombie.rotationPitch = player.rotationPitch;
-			zombie.prevRotationPitch = player.prevRotationPitch;
-			zombie.limbSwing = player.limbSwing;
-			zombie.limbSwingAmount = player.limbSwingAmount;
-			zombie.prevLimbSwingAmount = player.prevLimbSwingAmount;
-			addEquip(player, zombie, EntityEquipmentSlot.HEAD);
-			addEquip(player, zombie, EntityEquipmentSlot.CHEST);
-			addEquip(player, zombie, EntityEquipmentSlot.LEGS);
-			addEquip(player, zombie, EntityEquipmentSlot.FEET);
-			addEquip(player, zombie, EntityEquipmentSlot.MAINHAND);
-			addEquip(player, zombie, EntityEquipmentSlot.OFFHAND);
-			renderer.doRender(zombie, event.getX(), event.getY(), event.getZ(), yaw, event.getPartialRenderTick());
-			event.setCanceled(true);
-		}
-	}
+        if (bool) {
+            // Regret your HUMANITY!
+            Render<EntityLiving> renderer = (Render<EntityLiving>) event.getRenderer().getRenderManager().entityRenderMap.get(zombie.getClass());
+            float yaw = player.prevRotationYaw + (player.rotationYaw - player.prevRotationYaw) * event.getPartialRenderTick();
+            zombie.swingProgress = player.swingProgress;
+            zombie.prevSwingProgress = player.prevSwingProgress;
+            zombie.renderYawOffset = player.renderYawOffset;
+            zombie.prevRenderYawOffset = player.prevRenderYawOffset;
+            zombie.rotationYawHead = player.rotationYawHead;
+            zombie.prevRotationYawHead = player.prevRotationYawHead;
+            zombie.rotationPitch = player.rotationPitch;
+            zombie.prevRotationPitch = player.prevRotationPitch;
+            zombie.limbSwing = player.limbSwing;
+            zombie.limbSwingAmount = player.limbSwingAmount;
+            zombie.prevLimbSwingAmount = player.prevLimbSwingAmount;
+            addEquip(player, zombie, EntityEquipmentSlot.HEAD);
+            addEquip(player, zombie, EntityEquipmentSlot.CHEST);
+            addEquip(player, zombie, EntityEquipmentSlot.LEGS);
+            addEquip(player, zombie, EntityEquipmentSlot.FEET);
+            addEquip(player, zombie, EntityEquipmentSlot.MAINHAND);
+            addEquip(player, zombie, EntityEquipmentSlot.OFFHAND);
+            renderer.doRender(zombie, event.getX(), event.getY(), event.getZ(), yaw, event.getPartialRenderTick());
+            event.setCanceled(true);
+        }
+    }
 
-	public static void addEquip(EntityPlayer player, EntityZombie skeleton, EntityEquipmentSlot slot){
-		skeleton.setItemStackToSlot(slot, player.getItemStackFromSlot(slot));
-	}
+    public static void addEquip(EntityPlayer player, EntityZombie skeleton, EntityEquipmentSlot slot) {
+        skeleton.setItemStackToSlot(slot, player.getItemStackFromSlot(slot));
+    }
 
-	@SubscribeEvent
-	public static void onRenderHandEvent(RenderHandEvent event){
-		EntityPlayer player = Minecraft.getMinecraft().player;
-		boolean bool = !Race.is(player, Race.undead)
-				&& player.isPotionActive(WizardryPotions.curse_of_undeath) && Tales.addon.curse_undead_visual;
-		EntityZombie zombie = new EntityZombie(player.world);
+    @SubscribeEvent
+    public static void onRenderHandEvent(RenderHandEvent event) {
+        EntityPlayer player = Minecraft.getMinecraft().player;
+        boolean bool = !Race.is(player, Race.undead)
+                && player.isPotionActive(WizardryPotions.curse_of_undeath) && Tales.addon.curse_undead_visual;
+        EntityZombie zombie = new EntityZombie(player.world);
 
-		if(bool){
-			zombie.rotationYawHead = Minecraft.getMinecraft().player.rotationYaw;
-		}
-	}
+        if (bool) {
+            zombie.rotationYawHead = Minecraft.getMinecraft().player.rotationYaw;
+        }
+    }
 }

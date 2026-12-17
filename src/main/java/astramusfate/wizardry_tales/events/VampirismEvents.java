@@ -11,8 +11,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 public class VampirismEvents extends EventsBase {
 
     @SubscribeEvent
-    public static void onSpellcastRace(SpellCastEvent.Pre event){
-        if(event.getCaster() instanceof EntityPlayer && Helper.isVampire(event.getCaster())) {
+    public static void onSpellcastRace(SpellCastEvent.Pre event) {
+        if (event.getCaster() instanceof EntityPlayer && Helper.isVampire(event.getCaster())) {
             SpellModifiers mods = event.getModifiers();
             if (event.getSpell().getElement() == Element.NECROMANCY || event.getSpell().getElement() == Element.ICE) {
                 mods.set(SpellModifiers.POTENCY, mods.get(SpellModifiers.POTENCY) * 1.15f, false);

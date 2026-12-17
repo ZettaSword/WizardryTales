@@ -18,4 +18,11 @@ public class TalesTabs {
             return new ItemStack(TalesItems.ritual_ring_of_fire);
         }
     };
+
+    public static final CreativeTabs Chants = new CreativeTabs("tales_incantations") {
+        @Override
+        public ItemStack getTabIconItem() {
+            return new ItemStack(TalesItems.chanting_scroll);
+        }
+    };
 }

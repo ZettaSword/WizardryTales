@@ -229,10 +229,8 @@ public class OldMagic {
                 WizardryTales.log.error("---- [Wizardry Tales] - problem occurred when Chanting! ----");
 
                 if (caster instanceof EntityPlayer)
-                    Aterna.messageBar((EntityPlayer) caster, "Spell is broken! Give developers your log to fix this!");
+                    Aterna.messageBar((EntityPlayer) caster, "This chant could not be completed. See the game log for details.");
 
-                if (Tales.chanting.debug)
-                    throw new RuntimeException(exception);
             }
 
             if (findIn(previous, "add change") && findIn(word, "position pos")){

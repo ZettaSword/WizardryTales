@@ -1,0 +1,11 @@
+{
+  "name": "2. The Silence",
+  "icon": "wizardry_tales:silence_obelisk",
+  "category": "wizardry_tales:spellcraft",
+  "pages": [
+    {"type": "text", "text": "The Silence creates counterplay against Chanting. Silence potions temporarily stop a creature from beginning chants. A suppressed caster cannot simply chant the effect away."},
+    {"type": "text", "text": "Silentstone is a survival material that does not require Chanting to obtain or use. Its armor gives partial protection, while the Nullification Shield absorbs supported incoming spells when held up and loses durability. The Pendant of Silence improves protection but prevents its wearer from chanting. Silentstone pickaxe, shovel, axe, hoe, sword, and bow briefly apply Silence when they hit a creature. The duration is configurable."},
+    {"type": "text", "text": "The Silence Obelisk protects an area from new chants and suppresses compatible arrays, sigils, delayed effects, and projectiles. The Spatial Anchor only restricts magical travel. Their ranges, redstone behavior, and supported suppression rules can be configured by the server owner."},
+    {"type": "text", "text": "Spatial Anchors can optionally block Forge EnderTeleportEvent moves and dimension-travel events that start inside their field. These settings are off by default. The teleport event hook includes ender pearls and vanilla teleporting mobs, and may affect other mods that use the same Forge hook. Chorus Fruit and mods that directly move entities without these events are not covered."}
+  ]
+}

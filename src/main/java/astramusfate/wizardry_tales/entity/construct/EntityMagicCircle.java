@@ -13,12 +13,15 @@ import javax.annotation.Nonnull;
 
 public class EntityMagicCircle extends EntityMagicScaled {
 
-    /** The location for this circle, to have texture */
+    /**
+     * The location for this circle, to have texture
+     */
     protected String location = "u_magic";
+    protected float rotation = 0.0F;
 
-    public EntityMagicCircle(World world){
+    public EntityMagicCircle(World world) {
         super(world);
-        this.noClip=false;
+        this.noClip = false;
     }
 
     public void chooseSize() {
@@ -30,34 +33,34 @@ public class EntityMagicCircle extends EntityMagicScaled {
         return false;
     }
 
-    public String getLocation(){
+    public String getLocation() {
         return location;
     }
 
-    public void setLocation(String location){
+    public void setLocation(String location) {
         this.location = location;
     }
 
     @Override
-    protected void readEntityFromNBT(NBTTagCompound nbt){
+    protected void readEntityFromNBT(NBTTagCompound nbt) {
         super.readEntityFromNBT(nbt);
         setLocation(nbt.getString("location"));
     }
 
     @Override
-    protected void writeEntityToNBT(@Nonnull NBTTagCompound nbt){
+    protected void writeEntityToNBT(@Nonnull NBTTagCompound nbt) {
         super.writeEntityToNBT(nbt);
         nbt.setString("location", location);
     }
 
     @Override
-    public void readSpawnData(ByteBuf data){
+    public void readSpawnData(ByteBuf data) {
         super.readSpawnData(data);
         setLocation(ByteBufUtils.readUTF8String(data)); // Set the width correctly on the client side
     }
 
     @Override
-    public void writeSpawnData(ByteBuf data){
+    public void writeSpawnData(ByteBuf data) {
         super.writeSpawnData(data);
         ByteBufUtils.writeUTF8String(data, location);
     }

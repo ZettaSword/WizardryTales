@@ -26,31 +26,40 @@ public class EntityCircleManaCollector extends EntityCircleWords {
     public int type = 1;
     public double mana = 0.0f;
 
-    public EntityCircleManaCollector(World world){
+    public EntityCircleManaCollector(World world) {
         super(world);
     }
 
     public EntityCircleManaCollector(World world, List<String> words, int type) {
         super(world, words);
-        this.type=type;
+        this.type = type;
     }
 
-    public void setMana(double mana){this.mana = mana;}
-    public double getMana(){return this.mana;}
-    public void addMana(double mana){this.mana += mana;}
+    public void setMana(double mana) {
+        this.mana = mana;
+    }
+
+    public double getMana() {
+        return this.mana;
+    }
+
+    public void addMana(double mana) {
+        this.mana += mana;
+    }
 
     @Override
     public void onUpdate() {
         super.onUpdate();
-        if(Solver.doEvery(this.ticksExisted, 5.0D) && getCaster() != null){
-            switch (type){
+        if (Solver.doEvery(this.ticksExisted, 5.0D) && getCaster() != null) {
+            switch (type) {
                 case 1:
                     break;
-                case 2: List<Entity> list = EntityUtils.getEntitiesWithinRadius(this.width,
-                        this.getPosition().getX(), this.getPosition().getY(), this.getPosition().getZ(), world, Entity.class);
+                case 2:
+                    List<Entity> list = EntityUtils.getEntitiesWithinRadius(this.width,
+                            this.getPosition().getX(), this.getPosition().getY(), this.getPosition().getZ(), world, Entity.class);
                     list.remove(this);
                     list.removeIf(e -> !(e instanceof EntityAnimal));
-                    int cast=0;
+                    int cast = 0;
                     for (Entity entity : list) {
                         if (entity instanceof EntityLivingBase && ((EntityLivingBase) entity).getHealth() > 1) {
                             if (entity.attackEntityFrom(DamageSource.MAGIC, 1)) {
@@ -58,7 +67,7 @@ public class EntityCircleManaCollector extends EntityCircleWords {
                                 cast++;
                             }
                         }
-                        if (cast >= 5){
+                        if (cast >= 5) {
                             break;
                         }
                     }
@@ -72,13 +81,13 @@ public class EntityCircleManaCollector extends EntityCircleWords {
     @Nonnull
     @Override
     public EnumActionResult applyPlayerInteraction(@Nonnull EntityPlayer player, @Nonnull Vec3d vec, @Nonnull EnumHand hand) {
-        if(getCaster() == player && player.isSneaking() && player.getHeldItem(hand).isEmpty()){
+        if (getCaster() == player && player.isSneaking() && player.getHeldItem(hand).isEmpty()) {
             ISoul soul = Mana.getSoul(player);
-            if(soul != null && soul.getMP() >= 5.0D) {
+            if (soul != null && soul.getMP() >= 5.0D) {
                 soul.addMana(player, -5.0D);
-                this.mana+=5.0D;
+                this.mana += 5.0D;
                 return EnumActionResult.SUCCESS;
-            }else {
+            } else {
                 Aterna.translate(player, true, "mana.not_enough");
             }
         }

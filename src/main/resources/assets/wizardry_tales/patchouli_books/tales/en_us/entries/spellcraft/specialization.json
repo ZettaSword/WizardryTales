@@ -1,0 +1,31 @@
+{
+  "name": "Skill points and specialization",
+  "icon": "wizardry_tales:chanting_stone",
+  "category": "wizardry_tales:spellcraft",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Wand Casting and Chanting share one pool of skill points. The default pool is 30 points. Completing a distinct world milestone awards points once, up to the configured pool limit. Milestones do not unlock Codex entries or powers."
+    },
+    {
+      "type": "text",
+      "text": "Each complete tree costs 30 points by default. Spending all 30 points in Wand Casting unlocks all its ranks and improves wand spell mana cost, charge-up time, potency, and cooldown. Spending them in Chanting unlocks every skill-tree capability and improves chant mana cost and potency. All Codex entries are visible from the start; the tree determines what you can cast."
+    },
+    {
+      "type": "text",
+      "text": "You can split points between the two trees to make a hybrid build, but the default pool cannot complete both. Purchase nodes in the Magical Specialization screen opened from the Chanting Codex. Each node shows its rank, point cost, prerequisite, and gameplay benefit."
+    },
+    {
+      "type": "text",
+      "text": "You may reset purchased ranks from the skill screen or use /chanting reset. The reset costs the configured number of experience levels. Operators can check or change a player's earned points with /chanting points <player> and /chanting points <player> <amount>. /chanting status shows your current point totals."
+    },
+    {
+      "type": "text",
+      "text": "The server controls the skill pool, point costs, prerequisites, and benefits. Skill checks apply in creative mode by default; a server can explicitly enable the creative bypass or disable specialization. Operators can assign points for administration or testing. The Codex explains features; specialization governs casting capability. Infinite mana does not grant skill points or unlock abilities."
+    },
+    {
+      "type": "text",
+      "text": "Skill specialization is separate from magical resources. Mana pays for casts. Magical Strain accumulates across successful Chants and recovers over time; ordinary Wand Casting does not add strain. See Magical Strain for details."
+    }
+  ]
+}

@@ -35,87 +35,87 @@ import javax.annotation.Nullable;
 // Extending BlockBush allows me to remove nearly everything from this class.
 public class BlockBloomingFlower extends BlockBush implements ITileEntityProvider, IActionableBlock {
 
-	private static final AxisAlignedBB AABB = new AxisAlignedBB(0.5F - 0.2f, 0.0F, 0.5F - 0.2f, 0.5F + 0.2f,
-			0.1f * 3.0F, 0.5F + 0.2f);
+    private static final AxisAlignedBB AABB = new AxisAlignedBB(0.5F - 0.2f, 0.0F, 0.5F - 0.2f, 0.5F + 0.2f,
+            0.1f * 3.0F, 0.5F + 0.2f);
 
-	public BlockBloomingFlower(Material par2Material){
-		super(par2Material);
-		this.setLightLevel(0.4f);
-		this.setSoundType(SoundType.PLANT);
-		this.setTickRandomly(true);
-		//this.setCreativeTab(TalesTabs.Items);
-	}
+    public BlockBloomingFlower(Material par2Material) {
+        super(par2Material);
+        this.setLightLevel(0.4f);
+        this.setSoundType(SoundType.PLANT);
+        this.setTickRandomly(true);
+        //this.setCreativeTab(TalesTabs.Items);
+    }
 
-	@Override
-	public boolean isCollidable(){
-		// This method has nothing to do with entity movement, it's just for raytracing
-		return true;
-	}
+    @Override
+    public boolean isCollidable() {
+        // This method has nothing to do with entity movement, it's just for raytracing
+        return true;
+    }
 
-	@Override
-	public void onEntityCollidedWithBlock(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Entity entity) {
-		super.onEntityCollidedWithBlock(world, pos, state, entity);
-		if(EntityUtils.isLiving(entity)) {
-			action(world, pos, (EntityLivingBase) entity);
-		}
-	}
+    @Override
+    public void onEntityCollidedWithBlock(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Entity entity) {
+        super.onEntityCollidedWithBlock(world, pos, state, entity);
+        if (EntityUtils.isLiving(entity)) {
+            action(world, pos, (EntityLivingBase) entity);
+        }
+    }
 
-	@Nonnull
-	@Override
-	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos){
-		return AABB;
-	}
+    @Nonnull
+    @Override
+    public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
+        return AABB;
+    }
 
-	@Nonnull
-	@Override
-	public EnumPlantType getPlantType(@Nonnull IBlockAccess world, @Nonnull BlockPos pos){
-		return EnumPlantType.Plains;
-	}
+    @Nonnull
+    @Override
+    public EnumPlantType getPlantType(@Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
+        return EnumPlantType.Plains;
+    }
 
 
-	@Override
-	public void action(World world, BlockPos pos, EntityLivingBase target) {
-		TileEntityBlooming tile = world.getTileEntity(pos) instanceof TileEntityBlooming ?
-				(TileEntityBlooming) world.getTileEntity(pos) : null;
-		if(tile != null){
-			if(!world.isRemote) {
-				EntityPlayer caster = tile.getCaster();
-				if (caster != null && caster != target && AllyDesignationSystem.isValidTarget(caster, target)) {
-					if(ItemArtefact.isArtefactActive(caster, TalesItems.amulet_petal_blooming)) {
-						SpellModifiers spellModifiers = new SpellModifiers();
-						spellModifiers.set(WizardryItems.duration_upgrade, (float) tile.getDurationMod(), false);
-						spellModifiers.set(SpellModifiers.POTENCY, (float) tile.getPotencyMod(), false);
-						EntityPoisonousGas gas = new EntityPoisonousGas(world, spellModifiers);
-						gas.setPosition(pos.getX(), pos.getY(), pos.getZ());
-						gas.setCaster(caster);
-						gas.setLifetime(
-								(int) Math.floor((TalesSpells.blooming.getProperty(Spell.DURATION).intValue() * tile.getDurationMod())));
-						world.spawnEntity(gas);
-					} else {
-						EntityUtils.attackEntityWithoutKnockback(target,
-								MagicDamage.causeDirectMagicDamage(tile.getCaster(), MagicDamage.DamageType.POISON),
-								1);
+    @Override
+    public void action(World world, BlockPos pos, EntityLivingBase target) {
+        TileEntityBlooming tile = world.getTileEntity(pos) instanceof TileEntityBlooming ?
+                (TileEntityBlooming) world.getTileEntity(pos) : null;
+        if (tile != null) {
+            if (!world.isRemote) {
+                EntityPlayer caster = tile.getCaster();
+                if (caster != null && caster != target && AllyDesignationSystem.isValidTarget(caster, target)) {
+                    if (ItemArtefact.isArtefactActive(caster, TalesItems.amulet_petal_blooming)) {
+                        SpellModifiers spellModifiers = new SpellModifiers();
+                        spellModifiers.set(WizardryItems.duration_upgrade, (float) tile.getDurationMod(), false);
+                        spellModifiers.set(SpellModifiers.POTENCY, (float) tile.getPotencyMod(), false);
+                        EntityPoisonousGas gas = new EntityPoisonousGas(world, spellModifiers);
+                        gas.setPosition(pos.getX(), pos.getY(), pos.getZ());
+                        gas.setCaster(caster);
+                        gas.setLifetime(
+                                (int) Math.floor((TalesSpells.blooming.getProperty(Spell.DURATION).intValue() * tile.getDurationMod())));
+                        world.spawnEntity(gas);
+                    } else {
+                        EntityUtils.attackEntityWithoutKnockback(target,
+                                MagicDamage.causeDirectMagicDamage(tile.getCaster(), MagicDamage.DamageType.POISON),
+                                1);
 
-						target.addPotionEffect(new PotionEffect(MobEffects.POISON,
-								(int) (TalesSpells.blooming.getProperty(Spell.EFFECT_DURATION).floatValue()),
-								TalesSpells.blooming.getProperty(Spell.EFFECT_STRENGTH).intValue()));
-					}
-					world.destroyBlock(pos, false);
-				}
-			}
+                        target.addPotionEffect(new PotionEffect(MobEffects.POISON,
+                                (int) (TalesSpells.blooming.getProperty(Spell.EFFECT_DURATION).floatValue()),
+                                TalesSpells.blooming.getProperty(Spell.EFFECT_STRENGTH).intValue()));
+                    }
+                    world.destroyBlock(pos, false);
+                }
+            }
 
-			tile.spawnParticleEffect();
-		}
-	}
+            tile.spawnParticleEffect();
+        }
+    }
 
-	@Override
-	public boolean hasTileEntity(@Nonnull IBlockState state){
-		return true;
-	}
+    @Override
+    public boolean hasTileEntity(@Nonnull IBlockState state) {
+        return true;
+    }
 
-	@Nullable
-	@Override
-	public TileEntity createNewTileEntity(@Nonnull World worldIn, int meta) {
-		return new TileEntityBlooming(worldIn);
-	}
+    @Nullable
+    @Override
+    public TileEntity createNewTileEntity(@Nonnull World worldIn, int meta) {
+        return new TileEntityBlooming(worldIn);
+    }
 }

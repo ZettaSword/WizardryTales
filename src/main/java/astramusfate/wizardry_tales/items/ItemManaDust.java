@@ -8,7 +8,7 @@ import javax.annotation.Nonnull;
 
 public class ItemManaDust extends Item {
 
-    public ItemManaDust(){
+    public ItemManaDust() {
         super();
         this.setCreativeTab(TalesTabs.Items);
         this.setMaxStackSize(16);

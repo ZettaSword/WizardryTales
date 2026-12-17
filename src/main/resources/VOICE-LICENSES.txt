@@ -1,0 +1,14 @@
+Optional offline English voice recognition used by Wizardry Tales:
+
+Vosk speech recognition runtime and English model
+Copyright Alpha Cephei Inc. and contributors.
+Licensed under the Apache License, Version 2.0.
+The Vosk model notice and full Apache license are included under META-INF/licenses/.
+Model source: https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+Vosk source: https://github.com/alphacep/vosk-api
+
+Java Native Access (JNA)
+Copyright 2007-2020 Timothy Wall and contributors.
+Licensed under the Apache License, Version 2.0.
+
+Voice recognition runs on the client. Microphone audio is not saved or transmitted.

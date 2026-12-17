@@ -55,7 +55,7 @@ public class EntityEnvenomedBlade extends AbstractSkeleton implements ISmartAnim
 
     @Override
     public boolean isPotionApplicable(PotionEffect potioneffectIn) {
-        if(potioneffectIn.getPotion() == MobEffects.POISON) return false;
+        if (potioneffectIn.getPotion() == MobEffects.POISON) return false;
         return super.isPotionApplicable(potioneffectIn);
     }
 
@@ -65,8 +65,7 @@ public class EntityEnvenomedBlade extends AbstractSkeleton implements ISmartAnim
         this.applyEntityAI();
     }
 
-    protected void applyEntityAI()
-    {
+    protected void applyEntityAI() {
         this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
         this.targetTasks.addTask(2, new EntityAINearestAttackableTarget<>(this, EntityPlayer.class, true));
         this.targetTasks.addTask(3, new EntityAINearestAttackableTarget<>(this, EntityIronGolem.class, true));
@@ -74,8 +73,7 @@ public class EntityEnvenomedBlade extends AbstractSkeleton implements ISmartAnim
 
 
     @Override
-    protected void applyEntityAttributes()
-    {
+    protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(40.0D);
         this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(20.0D);
@@ -85,43 +83,34 @@ public class EntityEnvenomedBlade extends AbstractSkeleton implements ISmartAnim
     }
 
     @Nullable
-    protected ResourceLocation getLootTable()
-    {
+    protected ResourceLocation getLootTable() {
         return TalesLoot.ENVENOMED_BLADE;
     }
 
-    protected SoundEvent getAmbientSound()
-    {
+    protected SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_SKELETON_AMBIENT;
     }
 
-    protected SoundEvent getHurtSound(@Nonnull DamageSource damageSourceIn)
-    {
+    protected SoundEvent getHurtSound(@Nonnull DamageSource damageSourceIn) {
         return SoundEvents.ENTITY_SKELETON_HURT;
     }
 
-    protected SoundEvent getDeathSound()
-    {
+    protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_SKELETON_DEATH;
     }
 
     @Nonnull
-    protected SoundEvent getStepSound()
-    {
+    protected SoundEvent getStepSound() {
         return SoundEvents.ENTITY_SKELETON_STEP;
     }
 
     @Override
     public boolean attackEntityAsMob(@Nonnull Entity entityIn) {
-        if (!super.attackEntityAsMob(entityIn))
-        {
+        if (!super.attackEntityAsMob(entityIn)) {
             return false;
-        }
-        else
-        {
-            if (entityIn instanceof EntityLivingBase)
-            {
-                ((EntityLivingBase)entityIn).addPotionEffect(new PotionEffect(MobEffects.POISON, Solver.asTicks(3)));
+        } else {
+            if (entityIn instanceof EntityLivingBase) {
+                ((EntityLivingBase) entityIn).addPotionEffect(new PotionEffect(MobEffects.POISON, Solver.asTicks(3)));
             }
 
             return true;
@@ -129,8 +118,8 @@ public class EntityEnvenomedBlade extends AbstractSkeleton implements ISmartAnim
     }
 
     @Override
-    public boolean getCanSpawnHere(){
-        if (super.getCanSpawnHere()){
+    public boolean getCanSpawnHere() {
+        if (super.getCanSpawnHere()) {
             BlockPos blockpos = new BlockPos(MathHelper.floor(this.posX), 0, MathHelper.floor(this.posZ));
             Biome biome = this.world.getBiome(blockpos);
             return Arrays.stream(Tales.toResourceLocations(Tales.entities.envenomed_bladeBiomeWhitelist))
@@ -145,7 +134,7 @@ public class EntityEnvenomedBlade extends AbstractSkeleton implements ISmartAnim
         this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
     }
 
-    //////////////////////////////////////////// ANIMATIONS! ///////////////////////////////////////////////
+    /// ///////////////////////////////////////// ANIMATIONS! ///////////////////////////////////////////////
     @Override
     public void registerControllers(AnimationData data) {
         data.addAnimationController(new AnimationController<>(this, "controller_idle", 0, this::predicateIdle));
@@ -179,9 +168,7 @@ public class EntityEnvenomedBlade extends AbstractSkeleton implements ISmartAnim
             event.getController().setAnimationSpeed(this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED)
                     .getAttributeValue() * 10.0);
             return PlayState.CONTINUE;
-        }
-
-        else return PlayState.STOP;
+        } else return PlayState.STOP;
     }
 
     @Override
@@ -217,16 +204,16 @@ public class EntityEnvenomedBlade extends AbstractSkeleton implements ISmartAnim
         if (getHealth() <= 0.0F) {
             if (getAnimationController(this.getUniqueID(), "controller_idle") != null) {
                 AnimationController death = getAnimationController(this.getUniqueID(), "controller_idle");
-                if(death.getAnimationState() == AnimationState.Stopped) {
+                if (death.getAnimationState() == AnimationState.Stopped) {
                     onDeathTick();
                 }
-            }else {
+            } else {
                 onDeathTick();
             }
         }
         if (getAnimationController(this.getUniqueID(), "controller_attack") != null) {
             AnimationController attack = getAnimationController(this.getUniqueID(), "controller_attack");
-            if(attack.getAnimationState() == AnimationState.Stopped) {
+            if (attack.getAnimationState() == AnimationState.Stopped) {
                 this.setSwingingArms(false);
             }
         }

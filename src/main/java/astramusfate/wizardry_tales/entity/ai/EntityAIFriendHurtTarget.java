@@ -5,42 +5,34 @@ import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAITarget;
 
-public class EntityAIFriendHurtTarget extends EntityAITarget
-{
+public class EntityAIFriendHurtTarget extends EntityAITarget {
     EntityCreature creature;
     EntityLivingBase attacker;
     private int timestamp;
 
-    public EntityAIFriendHurtTarget(EntityCreature entityCreature)
-    {
+    public EntityAIFriendHurtTarget(EntityCreature entityCreature) {
         super(entityCreature, false);
         this.creature = entityCreature;
         this.setMutexBits(1);
     }
 
-    public boolean shouldExecute()
-    {
+    public boolean shouldExecute() {
         EntityLivingBase entitylivingbase = Tenebria.getUniqueIdOwner(this.creature);
 
-        if (entitylivingbase == null)
-        {
+        if (entitylivingbase == null) {
             return false;
-        }
-        else
-        {
+        } else {
             this.attacker = entitylivingbase.getLastAttackedEntity();
             int i = entitylivingbase.getLastAttackedEntityTime();
             return i != this.timestamp && this.isSuitableTarget(this.attacker, false);
         }
     }
 
-    public void startExecuting()
-    {
+    public void startExecuting() {
         this.taskOwner.setAttackTarget(this.attacker);
         EntityLivingBase entitylivingbase = Tenebria.getUniqueIdOwner(this.creature);
 
-        if (entitylivingbase != null)
-        {
+        if (entitylivingbase != null) {
             this.timestamp = entitylivingbase.getLastAttackedEntityTime();
         }
 

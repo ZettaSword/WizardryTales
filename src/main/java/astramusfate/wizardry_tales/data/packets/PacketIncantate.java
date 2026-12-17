@@ -16,31 +16,30 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import java.util.Arrays;
 import java.util.List;
 
-public class PacketIncantate implements IMessage
-{
+public class PacketIncantate implements IMessage {
 
-    public PacketIncantate(){}
-
-    @Override
-    public void fromBytes(ByteBuf buf){
+    public PacketIncantate() {
     }
 
     @Override
-    public void toBytes(ByteBuf buf){
+    public void fromBytes(ByteBuf buf) {
     }
 
-    public static class PacketHandler implements IMessageHandler<PacketIncantate, IMessage>
-    {
+    @Override
+    public void toBytes(ByteBuf buf) {
+    }
 
-        @Override public IMessage onMessage(PacketIncantate message, MessageContext ctx)
-        {
-            if(ctx.side.isServer()) {
+    public static class PacketHandler implements IMessageHandler<PacketIncantate, IMessage> {
+
+        @Override
+        public IMessage onMessage(PacketIncantate message, MessageContext ctx) {
+            if (ctx.side.isServer()) {
                 final EntityPlayerMP player = ctx.getServerHandler().player;
                 player.getServerWorld().addScheduledTask(() -> {
                     List<ItemStack> stacks = SpellcastingHandler.getChantedItems(player);
                     for (ItemStack stack : stacks) {
                         if (stack != null && SpellcastingHandler.checkCondition(stack, Lexicon.condition_manual)
-                                && !player.getCooldownTracker().hasCooldown(stack.getItem())){
+                                && !player.getCooldownTracker().hasCooldown(stack.getItem())) {
                             NBTTagCompound tag = stack.getTagCompound();
                             if (tag != null) {
                                 if (tag.hasKey("spell") && tag.hasKey("condition")

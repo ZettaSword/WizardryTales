@@ -30,14 +30,12 @@ public class EntityMidnightGuard extends EntityMob implements IRendaCreature {
     private UUID casterUUID;
 
 
-    public EntityMidnightGuard(World worldIn)
-    {
+    public EntityMidnightGuard(World worldIn) {
         super(worldIn);
         this.setSize(0.6F, 1.95F);
     }
 
-    protected void initEntityAI()
-    {
+    protected void initEntityAI() {
         this.tasks.addTask(0, new EntityAISwimming(this));
         this.tasks.addTask(2, new EntityAIAttackMelee(this, 1.0D, false));
         this.tasks.addTask(8, new EntityAIWatchClosest(this, EntityLivingBase.class, 14.0F));
@@ -45,14 +43,12 @@ public class EntityMidnightGuard extends EntityMob implements IRendaCreature {
         this.applyEntityAI();
     }
 
-    protected void applyEntityAI()
-    {
+    protected void applyEntityAI() {
         this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, true));
         this.targetTasks.addTask(2, new EntityAINearestAttackableTarget<>(this, EntityPlayer.class, true));
     }
 
-    protected void applyEntityAttributes()
-    {
+    protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(40);
         this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(35.0D);
@@ -61,11 +57,9 @@ public class EntityMidnightGuard extends EntityMob implements IRendaCreature {
         this.getEntityAttribute(SharedMonsterAttributes.ARMOR).setBaseValue(2.0D);
     }
 
-    protected int getExperiencePoints(EntityPlayer player)
-    {
-        if (this.isChild())
-        {
-            this.experienceValue = (int)((float)this.experienceValue * 2.5F);
+    protected int getExperiencePoints(EntityPlayer player) {
+        if (this.isChild()) {
+            this.experienceValue = (int) ((float) this.experienceValue * 2.5F);
         }
 
         return super.getExperiencePoints(player);
@@ -74,9 +68,20 @@ public class EntityMidnightGuard extends EntityMob implements IRendaCreature {
 
     // Setter + getter implementations
 
-    @Override public int getLifetime(){ return lifetime; }
-    @Override public void setLifetime(int lifetime){ this.lifetime = lifetime; }
-    @Override public UUID getOwnerId(){ return casterUUID; }
+    @Override
+    public int getLifetime() {
+        return lifetime;
+    }
+
+    @Override
+    public void setLifetime(int lifetime) {
+        this.lifetime = lifetime;
+    }
+
+    @Override
+    public UUID getOwnerId() {
+        return casterUUID;
+    }
 
     @Nullable
     @Override
@@ -99,76 +104,66 @@ public class EntityMidnightGuard extends EntityMob implements IRendaCreature {
         return true;
     }
 
-    private void spawnParticleEffect(){
-        if(this.world.isRemote){
-            for(int i = 0; i < 15; i++){
+    private void spawnParticleEffect() {
+        if (this.world.isRemote) {
+            for (int i = 0; i < 15; i++) {
                 this.world.spawnParticle(EnumParticleTypes.SMOKE_LARGE, this.posX + this.rand.nextFloat() - 0.5f,
                         this.posY + this.rand.nextFloat() * 2, this.posZ + this.rand.nextFloat() - 0.5f, 0, 0, 0);
             }
         }
     }
 
-    @Override public void setOwnerId(UUID uuid){ this.casterUUID = uuid; }
+    @Override
+    public void setOwnerId(UUID uuid) {
+        this.casterUUID = uuid;
+    }
 
-    public boolean attackEntityAsMob(Entity entityIn)
-    {
+    public boolean attackEntityAsMob(Entity entityIn) {
         boolean flag = super.attackEntityAsMob(entityIn);
 
-        if (flag)
-        {
+        if (flag) {
             float f = this.world.getDifficultyForLocation(new BlockPos(this)).getAdditionalDifficulty();
 
-            if (this.getHeldItemMainhand().isEmpty() && this.isBurning() && this.rand.nextFloat() < f * 0.3F)
-            {
-                entityIn.setFire(2 * (int)f);
+            if (this.getHeldItemMainhand().isEmpty() && this.isBurning() && this.rand.nextFloat() < f * 0.3F) {
+                entityIn.setFire(2 * (int) f);
             }
         }
 
         return flag;
     }
 
-    protected SoundEvent getAmbientSound()
-    {
+    protected SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_VILLAGER_AMBIENT;
     }
 
-    protected SoundEvent getHurtSound(DamageSource damageSourceIn)
-    {
+    protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
         return SoundEvents.ENTITY_VILLAGER_HURT;
     }
 
-    protected SoundEvent getDeathSound()
-    {
+    protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_VILLAGER_DEATH;
     }
 
     @Nullable
-    protected ResourceLocation getLootTable()
-    {
+    protected ResourceLocation getLootTable() {
         return null;
     }
 
-    protected void setEquipmentBasedOnDifficulty(@Nonnull DifficultyInstance difficulty)
-    {
+    protected void setEquipmentBasedOnDifficulty(@Nonnull DifficultyInstance difficulty) {
         super.setEquipmentBasedOnDifficulty(difficulty);
 
-        if (this.rand.nextFloat() < (this.world.getDifficulty() == EnumDifficulty.HARD ? 0.05F : 0.01F))
-        {
+        if (this.rand.nextFloat() < (this.world.getDifficulty() == EnumDifficulty.HARD ? 0.05F : 0.01F)) {
             int i = this.rand.nextInt(3);
 
-            if (i == 0)
-            {
+            if (i == 0) {
                 this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-            }
-            else
-            {
+            } else {
                 this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
             }
         }
     }
 
-    protected boolean canEquipItem(@Nonnull ItemStack stack)
-    {
+    protected boolean canEquipItem(@Nonnull ItemStack stack) {
         return false;
     }
 }

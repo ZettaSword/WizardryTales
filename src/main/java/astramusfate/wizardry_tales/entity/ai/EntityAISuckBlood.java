@@ -68,7 +68,7 @@ public class EntityAISuckBlood extends EntityAIBase {
         } else if (!this.attacker.isWithinHomeDistanceFromPosition(new BlockPos(entitylivingbase))) {
             return false;
         } else {
-            return !(entitylivingbase instanceof EntityPlayer) || !((EntityPlayer)entitylivingbase).isSpectator() && !((EntityPlayer)entitylivingbase).isCreative();
+            return !(entitylivingbase instanceof EntityPlayer) || !((EntityPlayer) entitylivingbase).isSpectator() && !((EntityPlayer) entitylivingbase).isCreative();
         }
     }
 
@@ -79,8 +79,8 @@ public class EntityAISuckBlood extends EntityAIBase {
 
     public void resetTask() {
         EntityLivingBase entitylivingbase = this.attacker.getAttackTarget();
-        if (entitylivingbase instanceof EntityPlayer && (((EntityPlayer)entitylivingbase).isSpectator() || ((EntityPlayer)entitylivingbase).isCreative())) {
-            this.attacker.setAttackTarget((EntityLivingBase)null);
+        if (entitylivingbase instanceof EntityPlayer && (((EntityPlayer) entitylivingbase).isSpectator() || ((EntityPlayer) entitylivingbase).isCreative())) {
+            this.attacker.setAttackTarget((EntityLivingBase) null);
         }
 
         this.attacker.getNavigator().clearPath();
@@ -100,7 +100,7 @@ public class EntityAISuckBlood extends EntityAIBase {
                 this.delayCounter += this.failedPathFindingPenalty;
                 if (this.attacker.getNavigator().getPath() != null) {
                     PathPoint finalPathPoint = this.attacker.getNavigator().getPath().getFinalPathPoint();
-                    if (finalPathPoint != null && entitylivingbase.getDistanceSq((double)finalPathPoint.x, (double)finalPathPoint.y, (double)finalPathPoint.z) < 1.0) {
+                    if (finalPathPoint != null && entitylivingbase.getDistanceSq((double) finalPathPoint.x, (double) finalPathPoint.y, (double) finalPathPoint.z) < 1.0) {
                         this.failedPathFindingPenalty = 0;
                     } else {
                         this.failedPathFindingPenalty += 10;
@@ -136,6 +136,6 @@ public class EntityAISuckBlood extends EntityAIBase {
     }
 
     protected double getAttackReachSqr(EntityLivingBase p_179512_1_) {
-        return (double)(this.attacker.width * 2.0F * this.attacker.width * 2.0F + p_179512_1_.width);
+        return (double) (this.attacker.width * 2.0F * this.attacker.width * 2.0F + p_179512_1_.width);
     }
 }

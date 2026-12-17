@@ -10,8 +10,10 @@ public interface Lexicon {
     String par_range = "range";
     String par_size = "size radius";
     String par_duration = "duration";
+    String par_delay = "delay";
     String par_lifetime = "lifetime";
     String par_health = "health";
+    String par_interval = "interval";
     String par_shape = "shape";
     String par_element = "element";
     String par_position = "position";
@@ -22,6 +24,7 @@ public interface Lexicon {
     String shape_entity = "entity entities";
     String shape_block = "block blocks";
     String shape_area = "area";
+    String shape_zone = "zone";
     String shape_sigil = "sigil";
     String shape_minion = "minion";
     String shape_projectile = "projectile";
@@ -32,14 +35,22 @@ public interface Lexicon {
 
     String shape_collector = "collector";
     String shape_array = "array";
+    String shape_beam = "beam";
+    String shape_surround = "surround";
 
-    /** Do not forget that each condition should be added to SpellCreationHelper#conditions **/
+    /**
+     * Do not forget that each condition should be added to SpellCreationHelper#conditions
+     **/
     String condition_sneak = "sneak sneaking";
     String condition_night = "night";
     String condition_day = "day";
-    /** When DAMAGED by someone **/
+    /**
+     * When DAMAGED by someone
+     **/
     String condition_damage = "damage damaged";
-    /** When attack someone, hitting with inscribed item **/
+    /**
+     * When attack someone, hitting with inscribed item
+     **/
 
     String condition_hit = "hit hitting";
     String condition_use = "use";
@@ -53,7 +64,9 @@ public interface Lexicon {
     String god_earth = "selena";
     String god_lightning = "ashura";
     String god_healing = "lux";
-    /** Tenebria is Goddess of Necromancy, dealing with souls, reincarnation and such. **/
+    /**
+     * Tenebria is Goddess of Necromancy, dealing with souls, reincarnation and such.
+     **/
     String god_necromancy = "tenebria";
     String god_sorcery = "chronos";
     String god_moon = "nox";

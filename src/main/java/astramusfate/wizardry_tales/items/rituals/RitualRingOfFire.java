@@ -24,7 +24,7 @@ import javax.annotation.Nonnull;
 import java.util.List;
 
 public class RitualRingOfFire extends ItemRitual {
-    public RitualRingOfFire(String name){
+    public RitualRingOfFire(String name) {
         super(name, Element.FIRE);
     }
 
@@ -45,7 +45,7 @@ public class RitualRingOfFire extends ItemRitual {
         entity.setPositionAndRotation(spellBlock.getX() + 0.5, spellBlock.getY(),
                 spellBlock.getZ() + 0.5, player.rotationYaw, player.rotationPitch);
 
-        if (world.isRemote){
+        if (world.isRemote) {
             ParticleBuilder.create(ParticleBuilder.Type.BEAM)
                     .pos(spellBlock.getX() + 0.5, world.getActualHeight(),
                             spellBlock.getZ() + 0.5).target(spellBlock.getX() + 0.5, spellBlock.getY(),

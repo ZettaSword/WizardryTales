@@ -1,0 +1,25 @@
+{
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": false,
+    "dispensers": false,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "master",
+  "element": "earth",
+  "type": "alteration",
+  "cost": 100,
+  "chargeup": 40,
+  "cooldown": 600,
+  "base_properties": {
+    "ravine_length": 30,
+    "ravine_depth": 20,
+    "ravine_width": 5,
+    "damage": 8.0
+  }
+}

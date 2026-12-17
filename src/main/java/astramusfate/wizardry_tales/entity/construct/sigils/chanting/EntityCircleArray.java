@@ -7,7 +7,6 @@ import astramusfate.wizardry_tales.data.Lexicon;
 import astramusfate.wizardry_tales.data.chanting.SpellParams;
 import astramusfate.wizardry_tales.events.SpellCreation;
 import electroblob.wizardry.util.AllyDesignationSystem;
-import electroblob.wizardry.util.EntityUtils;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -21,7 +20,9 @@ import java.util.function.Predicate;
 
 public class EntityCircleArray extends EntityCircleWords implements IChestManaCollector {
     public Predicate<Entity> filter = Objects::nonNull;
-    public EntityCircleArray(World world){
+    private int intervalTicks = 5;
+
+    public EntityCircleArray(World world) {
         super(world);
     }
 
@@ -29,33 +30,34 @@ public class EntityCircleArray extends EntityCircleWords implements IChestManaCo
         super(world, words);
     }
 
+    public void setIntervalTicks(int ticks) { intervalTicks = Math.max(1, Math.min(1200, ticks)); }
+
     @Override
     public void onUpdate() {
         super.onUpdate();
-        if (this.isDead) return;
-        if(Solver.doEvery(this, 5) && getCaster() != null && getCaster() instanceof EntityPlayer){
+        if (this.isDead || isSuppressedBySilence()) return;
+        if (Solver.doEvery(this, intervalTicks) && getCaster() != null && getCaster() instanceof EntityPlayer) {
             if (SpellCreation.useMana(this, 1)) {
                 if (words == null) {
                     return;
                 }
-                List<EntityLivingBase> targets = EntityUtils.getLivingWithinRadius(width/2, this.posX, this.posY,
-                        this.posZ, this.world);
+                List<EntityLivingBase> targets = getActivationTargets();
 
                 if (targets.isEmpty()) {
                     return;
                 }
 
-                for(Entity target : targets) {
-                    if (isValidTarget(target) && filter.test(target)){
+                for (Entity target : targets) {
+                    if (canBeActivatedBy(target) && filter.test(target)) {
                         if (this.getCaster() instanceof EntityPlayerMP) {
-                            SpellCreation.createSpell(words, this.getCaster(), target, true);
+                            SpellCreation.createSpell(words, this.getCaster(), target, true, null, true);
                         }
                         if (this.world.isRemote) {
-                            SpellCreation.createSpell(words, this.getCaster(), target, false);
+                            SpellCreation.createSpell(words, this.getCaster(), target, false, null, true);
                         }
                     }
                 }
-            }else{
+            } else {
                 this.setDead();
             }
         }
@@ -63,6 +65,6 @@ public class EntityCircleArray extends EntityCircleWords implements IChestManaCo
 
     @Override
     public float getChestArea() {
-        return this.width/2;
+        return this.width / 2;
     }
 }

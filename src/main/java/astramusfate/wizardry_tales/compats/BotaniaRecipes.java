@@ -9,7 +9,7 @@ import vazkii.botania.api.BotaniaAPI;
 import vazkii.botania.common.item.ModItems;
 
 public class BotaniaRecipes {
-    public static void init(){
+    public static void init() {
         //Infuse
         BotaniaAPI.registerManaInfusionRecipe(new ItemStack(ModItems.manaResource, 1, 22), new ItemStack(WizardryItems.magic_silk, 2), 9000);
         BotaniaAPI.registerManaInfusionRecipe(new ItemStack(ModItems.manaResource, 1, 23), new ItemStack(WizardryItems.crystal_shard), 5000);

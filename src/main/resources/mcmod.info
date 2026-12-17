@@ -2,11 +2,11 @@
   {
     "modid": "wizardry_tales",
     "name": "Wizardry Tales",
-    "description": "Mod about Magic, made to give new experience of EBWiz gameplay",
-    "version": "2.2.7",
+    "description": "Magic mod for Electroblob's Wizardry with optional offline voice casting. The bundled model runs locally; the microphone is active only during push-to-chant or a user-started test, with a visible indicator. Audio is held in memory, not saved or sent; recognized chant text uses normal server validation.",
+    "version": "3.1.1",
     "mcversion": "1.12.2",
     "url": "https://www.curseforge.com/minecraft/mc-mods/wizardry-tales",
-    "authorList": ["ZettaSword", "GRIERIOR"],
+    "authorList": ["ZettaSword", "Konras"],
     "credits": "Thanks to JadenR for Textures! And Thanks to Lord of Ashes(Structures) and 'i love you579'(Spell ideas)! Thanks to Elso(spell ideas). Thanks for Konras(spell ideas and testing). Others be added with mod progress continues"
   }
 ]

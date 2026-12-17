@@ -9,22 +9,29 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nonnull;
 
-/** Contains spell modifiers, and lifetime utils **/
+/**
+ * Contains spell modifiers, and lifetime utils
+ **/
 public abstract class EntitySmartConstruct extends EntityMagic {
     protected SpellModifiers modifiers;
 
-    public EntitySmartConstruct(World world){
+    public EntitySmartConstruct(World world) {
         super(world);
         this.modifiers = new SpellModifiers();
     }
 
     public EntitySmartConstruct(World world, SpellModifiers mods) {
         super(world);
-        this.modifiers =mods;
+        this.modifiers = mods;
     }
 
-    public SpellModifiers getModifiers(){return this.modifiers;}
-    public void setModifiers(SpellModifiers modifiers){this.modifiers =modifiers;}
+    public SpellModifiers getModifiers() {
+        return this.modifiers;
+    }
+
+    public void setModifiers(SpellModifiers modifiers) {
+        this.modifiers = modifiers;
+    }
 
     @Override
     protected void readEntityFromNBT(NBTTagCompound tag) {

@@ -10,30 +10,31 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
-public class PacketSyncMode implements IMessage
-{
+public class PacketSyncMode implements IMessage {
     public int mode;
 
-    public PacketSyncMode(){}
+    public PacketSyncMode() {
+    }
 
-    public PacketSyncMode(int cooldown){
+    public PacketSyncMode(int cooldown) {
         this.mode = cooldown;
     }
 
-    @Override public void toBytes(ByteBuf buf) {
+    @Override
+    public void toBytes(ByteBuf buf) {
         buf.writeInt(this.mode);
     }
 
-    @Override public void fromBytes(ByteBuf buf) {
+    @Override
+    public void fromBytes(ByteBuf buf) {
         this.mode = buf.readInt();
     }
 
-    public static class PacketHandler implements IMessageHandler<PacketSyncMode, IMessage>
-    {
+    public static class PacketHandler implements IMessageHandler<PacketSyncMode, IMessage> {
 
-        @Override public IMessage onMessage(PacketSyncMode message, MessageContext ctx)
-        {
-            if(ctx.side.isClient()) {
+        @Override
+        public IMessage onMessage(PacketSyncMode message, MessageContext ctx) {
+            if (ctx.side.isClient()) {
                 Minecraft.getMinecraft().addScheduledTask(() -> WizardryTales.proxy.handleSyncMode(message));
             }
 

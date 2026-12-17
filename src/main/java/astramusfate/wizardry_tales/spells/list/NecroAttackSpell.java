@@ -30,11 +30,11 @@ public class NecroAttackSpell extends SpellRay {
 
     @Override
     protected boolean onEntityHit(World world, Entity target, Vec3d hit, @Nullable EntityLivingBase caster, Vec3d origin, int ticksInUse, SpellModifiers modifiers) {
-        if(EntityUtils.isLiving(target)){
-            if(MagicDamage.isEntityImmune(MagicDamage.DamageType.WITHER, target)){
-                if(!world.isRemote && caster instanceof EntityPlayer) ((EntityPlayer)caster).sendStatusMessage(
+        if (EntityUtils.isLiving(target)) {
+            if (MagicDamage.isEntityImmune(MagicDamage.DamageType.WITHER, target)) {
+                if (!world.isRemote && caster instanceof EntityPlayer) ((EntityPlayer) caster).sendStatusMessage(
                         new TextComponentTranslation("spell.resist", target.getName(), this.getNameForTranslationFormatted()), true);
-            }else{
+            } else {
                 float dmg = Math.min(this.getProperty(DAMAGE).floatValue() * modifiers.get(Sage.POTENCY),
                         this.getProperty(DAMAGE).floatValue() * 2.0f);
                 //target.attackEntityFrom(MagicDamage.causeDirectMagicDamage(caster, MagicDamage.DamageType.WITHER), this.getProperty(DAMAGE).floatValue());
@@ -57,7 +57,7 @@ public class NecroAttackSpell extends SpellRay {
     }
 
     @Override
-    protected void spawnParticle(World world, double x, double y, double z, double vx, double vy, double vz){
+    protected void spawnParticle(World world, double x, double y, double z, double vx, double vy, double vz) {
         world.spawnParticle(EnumParticleTypes.PORTAL, x, y - 0.5, z, 0, 0, 0);
         ParticleBuilder.create(ParticleBuilder.Type.DARK_MAGIC).pos(x, y, z).clr(0.2f, 0, 0.2f).spawn(world);
     }

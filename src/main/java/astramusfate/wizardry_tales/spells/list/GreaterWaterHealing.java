@@ -42,10 +42,10 @@ public class GreaterWaterHealing extends SpellAreaEffect {
      */
     @Override
     protected boolean affectEntity(World world, Vec3d origin, @Nullable EntityLivingBase caster, EntityLivingBase target, int targetCount, int ticksInUse, SpellModifiers modifiers) {
-        if(target != null) {
+        if (target != null) {
             Aterna.playSound(world, target.getPosition(), WizardrySounds.BLOCK_ARCANE_WORKBENCH_SPELLBIND);
-            target.addPotionEffect(new PotionEffect(MobEffects.REGENERATION, (int)(getProperty(DURATION).intValue() * modifiers.get(SpellModifiers.POTENCY)), getProperty("regen_power").intValue()-1));
-            if(world.isRemote){
+            target.addPotionEffect(new PotionEffect(MobEffects.REGENERATION, (int) (getProperty(DURATION).intValue() * modifiers.get(SpellModifiers.POTENCY)), getProperty("regen_power").intValue() - 1));
+            if (world.isRemote) {
                 Wizard.conjureCircle(world, Element.ICE, target.getPositionVector());
             }
             return true;

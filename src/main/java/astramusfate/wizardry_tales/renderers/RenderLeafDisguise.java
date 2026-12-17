@@ -18,10 +18,10 @@ public class RenderLeafDisguise {
 
     @SideOnly(Side.CLIENT)
     @SubscribeEvent
-    public static void onRenderLeafDisguiseEventStart(RenderPlayerEvent.Pre event){
+    public static void onRenderLeafDisguiseEventStart(RenderPlayerEvent.Pre event) {
         EntityPlayer player = event.getEntityPlayer();
         World world = player.getEntityWorld();
-        if(world.isRemote) {
+        if (world.isRemote) {
             boolean hide = Alchemy.hasPotion(event.getEntityPlayer(), TalesEffects.leaf_disguise) && player.isSneaking();
             if (hide) {
                 GlStateManager.pushMatrix();
@@ -34,10 +34,10 @@ public class RenderLeafDisguise {
 
     @SideOnly(Side.CLIENT)
     @SubscribeEvent
-    public static void onRenderLeafDisguiseEventEnd(RenderPlayerEvent.Post event){
+    public static void onRenderLeafDisguiseEventEnd(RenderPlayerEvent.Post event) {
         EntityPlayer player = event.getEntityPlayer();
         World world = player.getEntityWorld();
-        if(world.isRemote) {
+        if (world.isRemote) {
             boolean hide = Alchemy.hasPotion(event.getEntityPlayer(), TalesEffects.leaf_disguise) && player.isSneaking();
             if (hide) {
                 GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -48,10 +48,10 @@ public class RenderLeafDisguise {
 
     @SideOnly(Side.CLIENT)
     @SubscribeEvent
-    public static void onRenderHandsEvent(RenderHandEvent event){
+    public static void onRenderHandsEvent(RenderHandEvent event) {
         EntityPlayer player = Minecraft.getMinecraft().player;
         World world = player.getEntityWorld();
-        if(world.isRemote) {
+        if (world.isRemote) {
             boolean hide = Alchemy.hasPotion(player, TalesEffects.leaf_disguise) && player.isSneaking();
             if (hide) {
                 GlStateManager.pushMatrix();

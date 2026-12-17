@@ -123,7 +123,7 @@ public class ModelVampire extends ModelBiped {
     public void postRenderArm(float p_187073_1_, EnumHandSide p_187073_2_) {
         ModelRenderer lvt_3_1_ = this.getArmForSide(p_187073_2_);
         if (this.smallArms) {
-            float lvt_4_1_ = 0.5F * (float)(p_187073_2_ == EnumHandSide.RIGHT ? 1 : -1);
+            float lvt_4_1_ = 0.5F * (float) (p_187073_2_ == EnumHandSide.RIGHT ? 1 : -1);
             lvt_3_1_.rotationPointX += lvt_4_1_;
             lvt_3_1_.postRender(p_187073_1_);
             lvt_3_1_.rotationPointX -= lvt_4_1_;

@@ -71,7 +71,7 @@ public class EntityBigMushroom extends EntityMob implements ISmartAnimatable, IA
 
     @Override
     public boolean isPotionApplicable(PotionEffect potioneffectIn) {
-        if(potioneffectIn.getPotion() == MobEffects.POISON) return false;
+        if (potioneffectIn.getPotion() == MobEffects.POISON) return false;
         return super.isPotionApplicable(potioneffectIn);
     }
 
@@ -81,22 +81,19 @@ public class EntityBigMushroom extends EntityMob implements ISmartAnimatable, IA
     }
 
     @Override
-    protected void initEntityAI()
-    {
+    protected void initEntityAI() {
         this.tasks.addTask(8, new EntityAIWatchClosest(this, EntityLivingBase.class, 14.0F));
         this.tasks.addTask(8, new EntityAILookIdle(this));
         this.applyEntityAI();
     }
 
-    protected void applyEntityAI()
-    {
+    protected void applyEntityAI() {
         this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
         this.targetTasks.addTask(2, new EntityAINearestAttackableTarget<>(this, EntityPlayer.class, true));
     }
 
     @Override
-    protected void applyEntityAttributes()
-    {
+    protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(75.0D);
         this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(12.0D);
@@ -110,14 +107,14 @@ public class EntityBigMushroom extends EntityMob implements ISmartAnimatable, IA
         super.onLivingUpdate();
 
         if (Solver.doEvery(this.ticksExisted, 5)) {
-            if(!isAngry()) {
+            if (!isAngry()) {
                 List<EntityLivingBase> players = Selena.getAround(world,
                         this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).getAttributeValue(),
                         this.getPosition(), EntityLivingBase.class, e ->
-                                (e instanceof EntityPlayer && ((EntityPlayer)e).isCreative()) || e.isInvisible() || e == this);
+                                (e instanceof EntityPlayer && ((EntityPlayer) e).isCreative()) || e.isInvisible() || e == this);
                 players.removeIf(e -> e instanceof EntityMushroom);
 
-                if(!players.isEmpty()){
+                if (!players.isEmpty()) {
                     EntityLivingBase nearest = (EntityLivingBase) Selena.findNearest(this.getPositionVector(), players);
                     if (nearest != null) {
                         this.setRevengeTarget(nearest);
@@ -133,28 +130,28 @@ public class EntityBigMushroom extends EntityMob implements ISmartAnimatable, IA
                 List<EntityLivingBase> players = Selena.getAround(world,
                         this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).getAttributeValue(),
                         this.getPosition(), EntityLivingBase.class, e ->
-                                (e instanceof EntityPlayer && ((EntityPlayer)e).isCreative()) || e.isInvisible() || e == this);
+                                (e instanceof EntityPlayer && ((EntityPlayer) e).isCreative()) || e.isInvisible() || e == this);
 
                 players.removeIf(e -> e instanceof EntityMushroom &&
                         (e != this.getAttackTarget() || e != this.getRevengeTarget()));
 
-                if(players.size() > 0) {
+                if (players.size() > 0) {
                     EntityLivingBase nearest = players.size() == 1 ? players.get(0) :
                             (EntityLivingBase) Selena.findNearest(this.getPositionVector(), players);
 
                     if (nearest == null) return;
 
-                    if(nearest.getDistance(this) <= 6) {
+                    if (nearest.getDistance(this) <= 6) {
                         EntityRedGas entitySpawn = new EntityRedGas(EntityBigMushroom.this.world);
                         entitySpawn.moveToBlockPosAndAngles(blockpos, 0.0F, 0.0F);
                         entitySpawn.setModifiers(new SpellModifiers());
                         entitySpawn.setLifetime(Solver.duration(5));
                         this.world.spawnEntity(entitySpawn);
-                    }else{
+                    } else {
                         List<EntityMushroom> mushrooms = Selena.getAround(world,
                                 20,
                                 this.getPosition(), EntityMushroom.class);
-                        if(mushrooms.size() < 5) {
+                        if (mushrooms.size() < 5) {
                             EntityMushroom mushroom = new EntityMushroom(EntityBigMushroom.this.world);
                             mushroom.moveToBlockPosAndAngles(blockpos, 0.0F, 0.0F);
                             mushroom.setAttackTarget(nearest);
@@ -187,10 +184,10 @@ public class EntityBigMushroom extends EntityMob implements ISmartAnimatable, IA
         if (getHealth() <= 0.0F) {
             if (getAnimationController(this.getUniqueID(), "controller_idle") != null) {
                 AnimationController death = getAnimationController(this.getUniqueID(), "controller_idle");
-                if(death.getAnimationState() == AnimationState.Stopped) {
+                if (death.getAnimationState() == AnimationState.Stopped) {
                     onDeathTick();
                 }
-            }else {
+            } else {
                 onDeathTick();
             }
         }
@@ -223,19 +220,19 @@ public class EntityBigMushroom extends EntityMob implements ISmartAnimatable, IA
 
     // DEATH STUFF
 
-    public boolean isAngry(){
+    public boolean isAngry() {
         return this.getAttackTarget() != null || this.getRevengeTarget() != null;
     }
 
     @Override
     public boolean attackEntityFrom(@Nonnull DamageSource source, float amount) {
-        if(source == DamageSource.IN_WALL) return false; // Due to his big size, he has some problems with walls
+        if (source == DamageSource.IN_WALL) return false; // Due to his big size, he has some problems with walls
         return super.attackEntityFrom(source, amount);
     }
 
     @Override
     public boolean attackEntityAsMob(@Nonnull Entity entityIn) {
-        if(EntityUtils.isLiving(entityIn)) {
+        if (EntityUtils.isLiving(entityIn)) {
             boolean isLowHealth = ((EntityLivingBase) entityIn).getHealth()
                     <= ((EntityLivingBase) entityIn).getMaxHealth() * 0.7f;
             if (Solver.chance(50 + (isLowHealth ? 30 : 0))) {
@@ -246,8 +243,8 @@ public class EntityBigMushroom extends EntityMob implements ISmartAnimatable, IA
     }
 
     @Override
-    public boolean getCanSpawnHere(){
-        if (super.getCanSpawnHere()){
+    public boolean getCanSpawnHere() {
+        if (super.getCanSpawnHere()) {
             BlockPos blockpos = new BlockPos(MathHelper.floor(this.posX), 0, MathHelper.floor(this.posZ));
             Biome biome = this.world.getBiome(blockpos);
             return Arrays.stream(Tales.toResourceLocations(Tales.entities.big_mushroomBiomeWhitelist))
@@ -256,16 +253,16 @@ public class EntityBigMushroom extends EntityMob implements ISmartAnimatable, IA
         return false;
     }
 
-    //////////////////////////////////////////// ANIMATIONS! ///////////////////////////////////////////////
+    /// ///////////////////////////////////////// ANIMATIONS! ///////////////////////////////////////////////
 
     private <E extends IAnimatable> PlayState predicateIdles(AnimationEvent<E> event) {
-        if (!isAngry() && (this.getHealth() < this.getMaxHealth()) && this.getHealth() > 0 ) {
+        if (!isAngry() && (this.getHealth() < this.getMaxHealth()) && this.getHealth() > 0) {
             event.getController().setAnimation(new AnimationBuilder().addAnimation("idle_angry", ILoopType.EDefaultLoopTypes.LOOP));
             return PlayState.CONTINUE;
-        }else if (this.getHealth() <= 0) {
+        } else if (this.getHealth() <= 0) {
             event.getController().setAnimation(new AnimationBuilder().addAnimation("death", ILoopType.EDefaultLoopTypes.HOLD_ON_LAST_FRAME));
             return PlayState.CONTINUE;
-        }else if (isIdle(event.getController())) {
+        } else if (isIdle(event.getController())) {
             event.getController().setAnimation(new AnimationBuilder().addAnimation("idle", ILoopType.EDefaultLoopTypes.LOOP));
             return PlayState.CONTINUE;
         }
@@ -274,14 +271,11 @@ public class EntityBigMushroom extends EntityMob implements ISmartAnimatable, IA
     }
 
     private <E extends IAnimatable> PlayState predicateGasAttack(AnimationEvent<E> event) {
-        if (isAngry() && (this.getHealth() < this.getMaxHealth()) && this.getHealth() > 0 ) {
+        if (isAngry() && (this.getHealth() < this.getMaxHealth()) && this.getHealth() > 0) {
             event.getController().setAnimation(new AnimationBuilder().addAnimation("gas_attack", ILoopType.EDefaultLoopTypes.LOOP));
             return PlayState.CONTINUE;
-        }
-
-        else return PlayState.STOP;
+        } else return PlayState.STOP;
     }
-
 
 
     @Override

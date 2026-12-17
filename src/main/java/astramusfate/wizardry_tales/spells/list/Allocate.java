@@ -32,10 +32,10 @@ public class Allocate extends SpellAreaEffect {
 
     @Override
     protected boolean affectEntity(World world, Vec3d origin, @Nullable EntityLivingBase caster, EntityLivingBase target, int targetCount, int ticksInUse, SpellModifiers modifiers) {
-        if (target != null){
+        if (target != null) {
             double minRadius = TalesSpells.allocate.getProperty("minimum_teleport_distance").doubleValue();
             double maxRadius = TalesSpells.allocate.getProperty("maximum_teleport_distance").doubleValue();
-            double radius = (minRadius + world.rand.nextDouble() * maxRadius-minRadius);
+            double radius = (minRadius + world.rand.nextDouble() * maxRadius - minRadius);
 
             return teleport(target, world, radius);
         }
@@ -43,18 +43,18 @@ public class Allocate extends SpellAreaEffect {
     }
 
     // Extracted as a separate method for external use
-    public static boolean teleport(EntityLivingBase entity, World world, double radius){
+    public static boolean teleport(EntityLivingBase entity, World world, double radius) {
 
-        float angle = world.rand.nextFloat() * (float)Math.PI * 2;
+        float angle = world.rand.nextFloat() * (float) Math.PI * 2;
 
         int x = MathHelper.floor(entity.posX + MathHelper.sin(angle) * radius);
         int z = MathHelper.floor(entity.posZ - MathHelper.cos(angle) * radius);
         Integer y = BlockUtils.getNearestFloor(world,
-                new BlockPos(x, (int)entity.posY, z), (int)radius);
+                new BlockPos(x, (int) entity.posY, z), (int) radius);
 
-        if(world.isRemote){
+        if (world.isRemote) {
 
-            for(int i=0; i<10; i++){
+            for (int i = 0; i < 10; i++) {
                 double dx1 = entity.posX;
                 double dy1 = entity.posY + entity.height * world.rand.nextFloat();
                 double dz1 = entity.posZ;
@@ -62,23 +62,23 @@ public class Allocate extends SpellAreaEffect {
                         world.rand.nextDouble() - 0.5, world.rand.nextDouble() - 0.5);
             }
 
-            if(entity instanceof EntityPlayer) Wizardry.proxy.playBlinkEffect((EntityPlayer)entity);
+            if (entity instanceof EntityPlayer) Wizardry.proxy.playBlinkEffect((EntityPlayer) entity);
         }
 
-        if(y != null){
+        if (y != null) {
 
             // This means stuff like snow layers is ignored, meaning when on snow-covered ground the target does
             // not teleport 1 block above the ground.
-            if(!world.getBlockState(new BlockPos(x, y, z)).getMaterial().blocksMovement()){
+            if (!world.getBlockState(new BlockPos(x, y, z)).getMaterial().blocksMovement()) {
                 y--;
             }
 
-            if(world.getBlockState(new BlockPos(x, y + 1, z)).getMaterial().blocksMovement()
-                    || world.getBlockState(new BlockPos(x, y + 2, z)).getMaterial().blocksMovement()){
+            if (world.getBlockState(new BlockPos(x, y + 1, z)).getMaterial().blocksMovement()
+                    || world.getBlockState(new BlockPos(x, y + 2, z)).getMaterial().blocksMovement()) {
                 return false;
             }
 
-            if(!world.isRemote){
+            if (!world.isRemote) {
                 entity.setPositionAndUpdate(x + 0.5, y + 1, z + 0.5);
             }
         }

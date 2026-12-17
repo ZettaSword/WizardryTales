@@ -4,7 +4,6 @@ import astramusfate.wizardry_tales.WizardryTales;
 import astramusfate.wizardry_tales.api.Wizard;
 import astramusfate.wizardry_tales.events.SpellCreation;
 import electroblob.wizardry.constants.Element;
-import electroblob.wizardry.util.EntityUtils;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.Entity;
@@ -26,58 +25,58 @@ public class EntityCustomSigil extends EntityCircleWords {
 
     public Predicate<Entity> filter = Objects::nonNull;
 
-    public EntityCustomSigil(World world){
+    public EntityCustomSigil(World world) {
         super(world);
     }
 
-    public EntityCustomSigil(World world, List<String> words){
+    public EntityCustomSigil(World world, List<String> words) {
         super(world, words);
     }
 
     @Override
-    protected boolean shouldScaleHeight(){
+    protected boolean shouldScaleHeight() {
         return false;
     }
 
     @Override
-    public void onUpdate(){
+    public void onUpdate() {
         super.onUpdate();
-            if (words == null) {
-                return;
-            }
-            List<EntityLivingBase> targets = EntityUtils.getLivingWithinRadius(width/2, this.posX, this.posY,
-                    this.posZ, this.world);
+        if (isDead || isSuppressedBySilence()) return;
+        if (words == null) {
+            return;
+        }
+        List<EntityLivingBase> targets = getActivationTargets();
 
-            if (targets.isEmpty()) {
-                return;
-            }
+        if (targets.isEmpty()) {
+            return;
+        }
 
-            for(EntityLivingBase target : targets) {
-                if (this.isValidTarget(target) && filter.test(target)) {
-                    if (this.getCaster() instanceof EntityPlayerMP) {
-                        SpellCreation.createSpell(words, this, target, true);
-                    }
-                    if (this.world.isRemote) {
-                        SpellCreation.createSpell(words, this, target, false);
-                    }
-                    if (!this.world.isRemote) {
-                        this.setDead();
-                        break;
-                    }
+        for (EntityLivingBase target : targets) {
+            if (canBeActivatedBy(target) && filter.test(target)) {
+                if (this.getCaster() instanceof EntityPlayerMP) {
+                    SpellCreation.createSpell(words, this, target, true);
+                }
+                if (this.world.isRemote) {
+                    SpellCreation.createSpell(words, this, target, false);
+                }
+                if (!this.world.isRemote) {
+                    this.setDead();
+                    break;
                 }
             }
+        }
 
 
-        if(this.world.isRemote && this.rand.nextInt(15) == 0){
-            double radius = (0.5 + rand.nextDouble() * 0.3) * width/2;
-            float angle = rand.nextFloat() * (float)Math.PI * 2;
-            Wizard.castParticlesWithoutRange(world, Element.MAGIC,new Vec3d(this.posX + radius * MathHelper.cos(angle), this.posY + 0.1,
+        if (this.world.isRemote && this.rand.nextInt(15) == 0) {
+            double radius = (0.5 + rand.nextDouble() * 0.3) * width / 2;
+            float angle = rand.nextFloat() * (float) Math.PI * 2;
+            Wizard.castParticlesWithoutRange(world, Element.MAGIC, new Vec3d(this.posX + radius * MathHelper.cos(angle), this.posY + 0.1,
                     this.posZ + radius * MathHelper.sin(angle)), 1);
         }
     }
 
     @Override
-    public boolean canRenderOnFire(){
+    public boolean canRenderOnFire() {
         return false;
     }
 

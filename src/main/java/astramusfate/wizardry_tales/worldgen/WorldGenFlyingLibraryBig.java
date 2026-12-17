@@ -27,7 +27,8 @@ public class WorldGenFlyingLibraryBig extends WorldGenSurfaceStructure {
 
     private static final List<BiomeDictionary.Type> BIOME_TYPES = ImmutableList.of(BiomeDictionary.Type.FOREST, BiomeDictionary.Type.JUNGLE, BiomeDictionary.Type.SWAMP);
 
-    public WorldGenFlyingLibraryBig() {}
+    public WorldGenFlyingLibraryBig() {
+    }
 
     @Override
     public String getStructureName() {
@@ -46,7 +47,7 @@ public class WorldGenFlyingLibraryBig extends WorldGenSurfaceStructure {
 
 
     @Override
-    public boolean canGenerate(Random random, World world, int chunkX, int chunkZ){
+    public boolean canGenerate(Random random, World world, int chunkX, int chunkZ) {
         return ArrayUtils.contains(Tales.struct.flying_lib_big_dims, world.provider.getDimension())
                 // +8 for the anti-cascading offset, and +8 for the middle of the generated area makes +16 in total
                 && BiomeDictionary.getTypes(world.getBiome(new BlockPos(chunkX * 16 + 16, 0, chunkZ * 16 + 16)))
@@ -63,9 +64,9 @@ public class WorldGenFlyingLibraryBig extends WorldGenSurfaceStructure {
                 new WoodTypeTemplateProcessor(woodType),
                 // Bookshelf marker
                 (w, p, i) -> {
-                if(Solver.chance(35)) {
-                    TileEntityBookshelf.markAsNatural(i.tileentityData);
-                }
+                    if (Solver.chance(35)) {
+                        TileEntityBookshelf.markAsNatural(i.tileentityData);
+                    }
                     return i;
                 });
 

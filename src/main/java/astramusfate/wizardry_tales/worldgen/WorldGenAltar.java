@@ -23,11 +23,12 @@ import org.apache.commons.lang3.ArrayUtils;
 import java.util.List;
 import java.util.Random;
 
-public class WorldGenAltar  extends WorldGenSurfaceStructure {
+public class WorldGenAltar extends WorldGenSurfaceStructure {
 
     private static final List<BiomeDictionary.Type> BIOME_TYPES = ImmutableList.of(BiomeDictionary.Type.FOREST, BiomeDictionary.Type.JUNGLE, BiomeDictionary.Type.SWAMP);
 
-    public WorldGenAltar() {}
+    public WorldGenAltar() {
+    }
 
     @Override
     public String getStructureName() {
@@ -46,7 +47,7 @@ public class WorldGenAltar  extends WorldGenSurfaceStructure {
 
 
     @Override
-    public boolean canGenerate(Random random, World world, int chunkX, int chunkZ){
+    public boolean canGenerate(Random random, World world, int chunkX, int chunkZ) {
         return ArrayUtils.contains(Tales.struct.altar_dims, world.provider.getDimension())
                 // +8 for the anti-cascading offset, and +8 for the middle of the generated area makes +16 in total
                 && BiomeDictionary.getTypes(world.getBiome(new BlockPos(chunkX * 16 + 16, 0, chunkZ * 16 + 16)))
@@ -56,7 +57,7 @@ public class WorldGenAltar  extends WorldGenSurfaceStructure {
 
     @Override
     public void spawnStructure(Random random, World world, BlockPos origin, Template template, PlacementSettings settings, ResourceLocation structureFile) {
-        final Element element = Element.values()[1 + random.nextInt(Element.values().length-1)];
+        final Element element = Element.values()[1 + random.nextInt(Element.values().length - 1)];
         final Biome biome = world.getBiome(origin);
         final BlockPlanks.EnumType woodType = BlockUtils.getBiomeWoodVariant(biome);
 

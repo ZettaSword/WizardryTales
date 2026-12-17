@@ -8,26 +8,26 @@ import software.bernie.geckolib3.model.AnimatedTickingGeoModel;
 
 public class BigMushroomModel extends AnimatedTickingGeoModel<EntityBigMushroom> {
 
-	@Override
-	public ResourceLocation getAnimationFileLocation(EntityBigMushroom entity) {
-		return new ResourceLocation(WizardryTales.MODID, "animations/big_mushroom.animation.json");
-	}
+    @Override
+    public ResourceLocation getAnimationFileLocation(EntityBigMushroom entity) {
+        return new ResourceLocation(WizardryTales.MODID, "animations/big_mushroom.animation.json");
+    }
 
-	@Override
-	public ResourceLocation getModelLocation(EntityBigMushroom entity) {
-		return new ResourceLocation(WizardryTales.MODID, "geo/big_mushroom.geo.json");
-	}
+    @Override
+    public ResourceLocation getModelLocation(EntityBigMushroom entity) {
+        return new ResourceLocation(WizardryTales.MODID, "geo/big_mushroom.geo.json");
+    }
 
-	@Override
-	public ResourceLocation getTextureLocation(EntityBigMushroom entity) {
-		return new ResourceLocation(WizardryTales.MODID, "textures/entity/mushroom/big_mushroom.png");
-	}
+    @Override
+    public ResourceLocation getTextureLocation(EntityBigMushroom entity) {
+        return new ResourceLocation(WizardryTales.MODID, "textures/entity/mushroom/big_mushroom.png");
+    }
 
-	@SuppressWarnings({ "rawtypes"})
-	@Override
-	public void setLivingAnimations(EntityBigMushroom entity, Integer uniqueID, AnimationEvent customPredicate) {
-		super.setLivingAnimations(entity, uniqueID, customPredicate);
-	}
+    @SuppressWarnings({"rawtypes"})
+    @Override
+    public void setLivingAnimations(EntityBigMushroom entity, Integer uniqueID, AnimationEvent customPredicate) {
+        super.setLivingAnimations(entity, uniqueID, customPredicate);
+    }
 
 
 }
