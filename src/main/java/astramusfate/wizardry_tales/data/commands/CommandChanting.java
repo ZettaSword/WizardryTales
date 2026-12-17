@@ -299,7 +299,7 @@ public final class CommandChanting extends CommandBase {
     public List<String> getTabCompletions(@Nonnull MinecraftServer server, @Nonnull ICommandSender sender,
                                           String[] args, BlockPos pos) {
         if (args.length == 1) return getListOfStringsMatchingLastWord(args,
-                "unlock", "lock", "enable", "disable", "status", "points", "skill", "reset",
+                "enable", "disable", "status", "points", "skill", "reset",
                 "strain", "strainimmunity", "secondvoice", "skilltree");
         if (args.length == 2) {
             List<String> choices = new ArrayList<>();

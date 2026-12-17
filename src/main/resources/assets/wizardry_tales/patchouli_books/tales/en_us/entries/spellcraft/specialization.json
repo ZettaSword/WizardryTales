@@ -5,11 +5,11 @@
   "pages": [
     {
       "type": "text",
-      "text": "Wand Casting and Chanting share one pool of skill points. The default pool is 30 points. Completing a distinct world milestone awards points once, up to the configured pool limit. Milestones do not unlock Codex entries or powers."
+      "text": "Wand Casting and Chanting share one pool of skill points. The default pool is 30 points. By default, you earn one point for every five current experience levels. This interval and the pool cap are configurable. Points come from current levels, not world milestones or highest-ever levels; spending levels can reduce XP-earned points. Skill points determine specialization capability; Codex entries remain readable."
     },
     {
       "type": "text",
-      "text": "Each complete tree costs 30 points by default. Spending all 30 points in Wand Casting unlocks all its ranks and improves wand spell mana cost, charge-up time, potency, and cooldown. Spending them in Chanting unlocks every skill-tree capability and improves chant mana cost and potency. All Codex entries are visible from the start; the tree determines what you can cast."
+      "text": "Each complete tree costs 30 points at default node costs. Wand Casting ranks improve wand mana cost, charge-up time, potency, and cooldown. Chanting ranks unlock capability tiers and improve chant mana cost, potency, or strain efficiency. The exact node costs, prerequisites, and feature requirements can be configured by the server."
     },
     {
       "type": "text",
@@ -21,7 +21,7 @@
     },
     {
       "type": "text",
-      "text": "The server controls the skill pool, point costs, prerequisites, and benefits. Skill checks apply in creative mode by default; a server can explicitly enable the creative bypass or disable specialization. Operators can assign points for administration or testing. The Codex explains features; specialization governs casting capability. Infinite mana does not grant skill points or unlock abilities."
+      "text": "The server controls the skill pool, point costs, prerequisites, and benefits. Skill checks apply in Creative by default; administrators can enable the configured Creative bypass or disable specialization. Operators can grant or revoke all skill-tree ranks with /chanting skilltree grant <player> and /chanting skilltree revoke <player>. The Codex explains features; specialization governs casting capability. Infinite mana does not grant skill points or unlock abilities."
     },
     {
       "type": "text",

@@ -30,11 +30,11 @@
     },
     {
       "type": "text",
-      "text": "Skill points are awarded as you reach new experience-level milestones. The interval is configurable, and spending levels later does not remove points you have already earned. You can spend the shared pool in Wand Casting, Chanting, or both. Use /chanting status to check your allocation."
+      "text": "By default, you earn one skill point per five current experience levels. The interval is configurable; it is not based on one-time world milestones or your highest-ever level. Losing levels can reduce XP-earned points. Use /chanting status to check your allocation."
     },
     {
       "type": "text",
-      "text": "When an older world first loads this version, its Affinity progression is converted once into skill points. Existing purchased skill nodes, Codex knowledge, saved chants, and voice shortcuts are kept."
+      "text": "Older saves migrate legacy Affinity or retired Codex challenge progress once into initial skill points. Affinity, challenge progression, and attunement are not active systems in this version. Existing skill allocations and Codex encyclopedia data remain separate from this migration."
     },
     {
       "type": "text",
@@ -46,7 +46,7 @@
     },
     {
       "type": "text",
-      "text": "Voice casting is optional and client-only. Install only the Wizardry Tales mod JAR. On first in-world use, the client downloads Vosk and JNA from Maven Central and the English speech model (about 40 MB) from Vosk, then caches them. The initial download is about 67 MB; later launches reuse the files. Each client has its own UTF-8 config/wizardry_tales_voice_triggers.txt file, where an English phrase can map to a chant, for example Speed = mana, apply speed. Hold B, speak, and release. Audio stays on the client, and the server applies normal chant validation. Without an internet connection, text casting and the Chanting Wheel continue to work."
+      "text": "Voice casting is optional and client-only. The mod JAR bundles the Vosk and JNA runtime libraries and a small US-English Vosk model. When voice casting is enabled, the client initializes the bundled model locally; by default it installs under config/vosk-model-small-en-us-0.15. No speech-service download is used. Each client has its own UTF-8 config/wizardry_tales_voice_triggers.txt file, where a spoken phrase can map to a chant, for example Speed = mana, apply speed. Hold B, speak the saved phrase, and release; trigger-only mode is on by default. Audio stays in client memory and is not sent to the game server. The recognized chant text is sent to the current server for normal validation."
     },
     {
       "type": "text",
