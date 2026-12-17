@@ -2,7 +2,7 @@
   {
     "modid": "wizardry_tales",
     "name": "Wizardry Tales",
-    "description": "Magic mod for Electroblob's Wizardry with optional offline voice casting. The bundled model runs locally; the microphone is active only during push-to-chant or a user-started test, with a visible indicator. Audio is held in memory, not saved or sent; recognized chant text uses normal server validation.",
+    "description": "Magic mod for Electroblob's Wizardry with optional offline voice casting. The bundled model runs locally; the microphone is active only during push-to-chant or a user-started test, with a visible indicator. Audio is held in memory, not saved or sent; recognized chant text uses normal server validation. Disguise skin lookup is off by default; players can opt in with /chanting skinlookup allow. For an uncached target, the server sends that selected name to Mojang's public profile services; no login/session token is sent.",
     "version": "3.1.1",
     "mcversion": "1.12.2",
     "url": "https://www.curseforge.com/minecraft/mc-mods/wizardry-tales",

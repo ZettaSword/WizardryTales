@@ -46,6 +46,7 @@ public class RenderTesterPerk {
             .put("OhneSprud3l", new Box<>("u_necromancy"))
             .put("Galv_End", new Box<>("u_necromancy"))
             .put("SaltyyCoffee", new Box<>("u_necromancy"))
+            .put("Konras", new Box<>("u_konras"))
             .put("WerelWolfs", new Box<>("vampires_2"))
             .put("Jaden", new Box<>("u_lightning"))
             .build();
@@ -73,6 +74,7 @@ public class RenderTesterPerk {
         testers.put("OhneSprud3l", "u_necromancy");
         testers.put("Galv_End", "u_necromancy");
         testers.put("SaltyyCoffee", "u_necromancy");
+        testers.put("Konras", "u_konras");
         testers.put("WerelWolfs", "vampires_2");
         testers.put("Jaden", "u_lightning");
 

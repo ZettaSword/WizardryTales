@@ -12,7 +12,8 @@ import io.netty.buffer.ByteBuf;
 import java.util.UUID;
 
 /**
- * Updates a client's player profile after the server changes a disguise.
+ * Synchronizes disguise presentation. Cosmetic Chanting disguises leave the authenticated profile unchanged;
+ * legacy racial disguises use the original profile-update behavior.
  */
 public class PacketDisguise implements IMessage {
     private int entityId;
@@ -20,16 +21,29 @@ public class PacketDisguise implements IMessage {
     private String name;
     private String textureValue;
     private String textureSignature;
+    private boolean presentationOnly;
+    private boolean presentationActive;
 
     public PacketDisguise() {
     }
 
     public PacketDisguise(int entityId, UUID uuid, String name, Property texture) {
+        this(entityId, uuid, name, texture, false, false);
+    }
+
+    /**
+     * Creates a disguise update that changes only the displayed name and rendered skin.
+     * The supplied UUID remains the player's real, authenticated UUID.
+     */
+    public PacketDisguise(int entityId, UUID uuid, String name, Property texture,
+                          boolean presentationOnly, boolean presentationActive) {
         this.entityId = entityId;
         this.uuid = uuid.toString();
         this.name = name;
         this.textureValue = texture == null ? "" : texture.getValue();
         this.textureSignature = texture == null || !texture.hasSignature() ? "" : texture.getSignature();
+        this.presentationOnly = presentationOnly;
+        this.presentationActive = presentationActive;
     }
 
     public int getEntityId() { return entityId; }
@@ -37,6 +51,8 @@ public class PacketDisguise implements IMessage {
     public String getName() { return name; }
     public String getTextureValue() { return textureValue; }
     public String getTextureSignature() { return textureSignature; }
+    public boolean isPresentationOnly() { return presentationOnly; }
+    public boolean isPresentationActive() { return presentationActive; }
 
     @Override
     public void toBytes(ByteBuf buf) {
@@ -45,6 +61,8 @@ public class PacketDisguise implements IMessage {
         ByteBufUtils.writeUTF8String(buf, name);
         ByteBufUtils.writeUTF8String(buf, textureValue);
         ByteBufUtils.writeUTF8String(buf, textureSignature);
+        buf.writeBoolean(presentationOnly);
+        buf.writeBoolean(presentationActive);
     }
 
     @Override
@@ -54,6 +72,8 @@ public class PacketDisguise implements IMessage {
         name = ByteBufUtils.readUTF8String(buf);
         textureValue = ByteBufUtils.readUTF8String(buf);
         textureSignature = ByteBufUtils.readUTF8String(buf);
+        presentationOnly = buf.readBoolean();
+        presentationActive = buf.readBoolean();
     }
 
     public static class Handler implements IMessageHandler<PacketDisguise, IMessage> {

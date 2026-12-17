@@ -15,6 +15,7 @@ Wizardry Tales is a Minecraft 1.12.2 magic mod built around Electroblob's Wizard
 - A shared skill tree for Wand Casting and Chanting, with specialization and hybrid builds.
 - Magical races, mana, strain, anti-magic mechanics, and progression.
 - Optional offline, client-side voice casting.
+- `disguise as` display disguises that can optionally retrieve a target's public skin after player consent.
 
 ## Installation and dependencies
 
@@ -44,6 +45,8 @@ Affinity, Codex challenges, and magical attunement are retired systems. Old Affi
 Second Voice is disabled by default and requires both a server configuration toggle and an explicit administrator grant. Administrator grants for Second Voice and full skill trees are saved per world/server save. Configuration names, defaults, command syntax, and restrictions are in [Administration](docs/ADMINISTRATION.md).
 
 TesterPerks remain available as cosmetic-only visuals; they do not grant gameplay abilities.
+
+The `disguise as` power changes the displayed name without changing the player's account identity or UUID. Mojang skin lookups are off by default. A player can opt in for the current world with `/chanting skinlookup allow`; lookup details and revocation are in [Disguise skin lookup](docs/DISGUISE-SKINS.md).
 
 ## Optional offline voice casting
 

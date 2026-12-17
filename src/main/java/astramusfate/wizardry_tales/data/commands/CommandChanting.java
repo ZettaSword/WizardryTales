@@ -6,6 +6,7 @@ import astramusfate.wizardry_tales.chanting.ChantSkillTree;
 import astramusfate.wizardry_tales.chanting.MagicalLoad;
 import astramusfate.wizardry_tales.data.Tales;
 import astramusfate.wizardry_tales.data.ChantingPermissionData;
+import astramusfate.wizardry_tales.data.DisguiseSkinConsentData;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -35,7 +36,7 @@ public final class CommandChanting extends CommandBase {
     @Nonnull
     @Override
     public String getUsage(@Nonnull ICommandSender sender) {
-        return "/chanting <enable|disable|status|points|skill|reset|strain|strainimmunity|secondvoice|skilltree> ...";
+        return "/chanting <enable|disable|status|points|skill|reset|strain|strainimmunity|secondvoice|skilltree|skinlookup> ...";
     }
 
     @Override
@@ -48,6 +49,10 @@ public final class CommandChanting extends CommandBase {
             throws CommandException {
         if (args.length > 0 && "secondvoice".equalsIgnoreCase(args[0])) {
             manageSecondVoice(server, sender, args);
+            return;
+        }
+        if (args.length > 0 && "skinlookup".equalsIgnoreCase(args[0])) {
+            manageSkinLookupConsent(server, sender, args);
             return;
         }
         if (args.length > 0 && "skilltree".equalsIgnoreCase(args[0])) {
@@ -170,6 +175,42 @@ public final class CommandChanting extends CommandBase {
         syncDisabledFeatureState(server);
         sender.sendMessage(new TextComponentString("Chanting feature " + feature.name
                 + (disable ? " disabled." : " enabled.")));
+    }
+
+    private static void manageSkinLookupConsent(MinecraftServer server, ICommandSender sender, String[] args)
+            throws CommandException {
+        if (!(sender instanceof EntityPlayerMP)) {
+            throw new CommandException("Run /chanting skinlookup as the player whose consent is being changed.");
+        }
+        if (args.length != 2) {
+            throw new WrongUsageException("Usage: /chanting skinlookup <allow|deny|status|info>");
+        }
+
+        EntityPlayerMP player = (EntityPlayerMP) sender;
+        DisguiseSkinConsentData data = DisguiseSkinConsentData.get(server);
+        if (data == null) throw new CommandException("Skin lookup consent data is unavailable for this save.");
+
+        String action = args[1].toLowerCase(java.util.Locale.ROOT);
+        if ("allow".equals(action)) {
+            data.setConsent(player.getUniqueID(), true);
+            player.sendMessage(new TextComponentString("Consent enabled for this world. When a disguise target has no local skin profile, this server may send that target name to Mojang's public profile service to retrieve its public skin. Mojang also sees the server's network address; no Minecraft login or session token is sent. Revoke with /chanting skinlookup deny."));
+            return;
+        }
+        if ("deny".equals(action)) {
+            data.setConsent(player.getUniqueID(), false);
+            player.sendMessage(new TextComponentString("Mojang skin lookups are disabled for you in this world. The display-name disguise still works and uses a locally available skin."));
+            return;
+        }
+        if ("status".equals(action)) {
+            player.sendMessage(new TextComponentString("Mojang skin lookup consent for this world: "
+                    + (data.hasConsent(player.getUniqueID()) ? "allowed" : "off (default)")));
+            return;
+        }
+        if ("info".equals(action)) {
+            player.sendMessage(new TextComponentString("When allowed, the server sends only the selected disguise target name to Mojang's public profile and session services if no local skin is available. The server's network address is visible to Mojang. No login/session token is sent. Nothing is requested before you allow it; consent is saved for this world and can be revoked at any time."));
+            return;
+        }
+        throw new WrongUsageException("Usage: /chanting skinlookup <allow|deny|status|info>");
     }
 
     private static void manageSecondVoice(MinecraftServer server, ICommandSender sender, String[] args)
@@ -300,9 +341,12 @@ public final class CommandChanting extends CommandBase {
                                           String[] args, BlockPos pos) {
         if (args.length == 1) return getListOfStringsMatchingLastWord(args,
                 "enable", "disable", "status", "points", "skill", "reset",
-                "strain", "strainimmunity", "secondvoice", "skilltree");
+                "strain", "strainimmunity", "secondvoice", "skilltree", "skinlookup");
         if (args.length == 2) {
             List<String> choices = new ArrayList<>();
+            if ("skinlookup".equalsIgnoreCase(args[0])) {
+                return getListOfStringsMatchingLastWord(args, "allow", "deny", "status", "info");
+            }
             if ("secondvoice".equalsIgnoreCase(args[0]) || "skilltree".equalsIgnoreCase(args[0])) {
                 return getListOfStringsMatchingLastWord(args, "grant", "revoke", "list", "status");
             }

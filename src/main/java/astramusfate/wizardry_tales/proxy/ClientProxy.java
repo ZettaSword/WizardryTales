@@ -3,6 +3,7 @@ package astramusfate.wizardry_tales.proxy;
 
 import astramusfate.wizardry_tales.WizardryTales;
 import astramusfate.wizardry_tales.chanting.ChantTheme;
+import astramusfate.wizardry_tales.chanting.DisguiseManager;
 import astramusfate.wizardry_tales.api.Solver;
 import astramusfate.wizardry_tales.api.wizardry.ParticleCreator;
 import astramusfate.wizardry_tales.client.GuiDimensionTransition;
@@ -283,6 +284,31 @@ public class ClientProxy extends CommonProxy {
             Minecraft minecraft = Minecraft.getMinecraft();
             UUID playerId = UUID.fromString(packet.getUuid());
             Entity entity = minecraft.world == null ? null : minecraft.world.getEntityByID(packet.getEntityId());
+            if (packet.isPresentationOnly()) {
+                DisguiseManager.setClientDisplayName(playerId, packet.getName(), packet.isPresentationActive());
+                GameProfile appearanceProfile = new GameProfile(playerId, packet.getName());
+                if (!packet.getTextureValue().isEmpty()) {
+                    Property texture = packet.getTextureSignature().isEmpty()
+                            ? new Property("textures", packet.getTextureValue())
+                            : new Property("textures", packet.getTextureValue(), packet.getTextureSignature());
+                    appearanceProfile.getProperties().put("textures", texture);
+                }
+                try {
+                    refreshSkinCache(minecraft, appearanceProfile);
+                    if (entity instanceof AbstractClientPlayer) {
+                        for (Field field : AbstractClientPlayer.class.getDeclaredFields()) {
+                            if (NetworkPlayerInfo.class.isAssignableFrom(field.getType())) {
+                                field.setAccessible(true);
+                                field.set(entity, null);
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                    // The player's authenticated entity profile is deliberately left untouched.
+                }
+                return;
+            }
             if (!(entity instanceof EntityPlayer) && minecraft.player != null
                     && minecraft.player.getUniqueID().equals(playerId)) {
                 entity = minecraft.player;
