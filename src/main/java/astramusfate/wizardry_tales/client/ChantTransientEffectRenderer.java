@@ -106,6 +106,8 @@ public final class ChantTransientEffectRenderer {
                 // Even cached visuals from older versions are suppressed: PotionEffect
                 // already provides the vanilla potion-colored swirls for Apply.
                 if (effect.id.startsWith("apply_")) continue;
+                // Explode uses Minecraft's actual explosion packet and sound, not a second ring overlay.
+                if ("explode".equals(effect.id)) continue;
                 // Grow already emits Minecraft's bonemeal growth burst. Do not layer
                 // our generated rings, spirals, block outlines, or botanical texture over it.
                 if ("grow".equals(effect.id)) continue;
@@ -429,7 +431,7 @@ public final class ChantTransientEffectRenderer {
             runeSeal(radius * 0.92D, height * 0.5D, -phase, 6);
         } else if ("ignite".equals(id)) {
             flameLicks(radius, height, phase, quality);
-        } else if ("explode".equals(id) || "knockback".equals(id)) {
+        } else if ("knockback".equals(id)) {
             if (Tales.chanting.chantVisualImpacts) {
                 shockwave(radius * (1.0D + (0.25D * Math.sin(phase))), height * 0.5D, phase, segments);
             } else ring(radius, height * 0.5D, segments, phase);

@@ -86,11 +86,16 @@ public final class ChantPortalManager {
             return false;
         }
 
-        BlockPos requested = randomDestination
+        boolean endDestination = destinationWorld.provider.getDimensionType() == DimensionType.THE_END;
+        // Keep End arrivals on the main island, but spread them around the fountain instead of
+        // resolving every request from the bedrock platform at the dimension origin.
+        BlockPos requested = endDestination ? randomEndIslandAnchor(destinationWorld) : randomDestination
                 ? randomDestinationAnchor(destinationWorld)
                 : new BlockPos(coordinates[0], coordinates[1], coordinates[2]);
-        BlockPos safeDestination = findSafePosition(destinationWorld, requested, destinationYaw);
-        if (safeDestination == null) {
+        BlockPos safeDestination = endDestination
+                ? findRandomSafeEndIslandPosition(destinationWorld, destinationYaw, requested)
+                : findSafePosition(destinationWorld, requested, destinationYaw, 24);
+        if (safeDestination == null && !endDestination) {
             BlockPos spawn = destinationWorld.getSpawnPoint();
             safeDestination = findSafePosition(destinationWorld, spawn, destinationYaw);
             if (safeDestination != null) {
@@ -231,6 +236,32 @@ public final class ChantPortalManager {
         return spawn;
     }
 
+    /** Chooses a random anchor in the End's central island, outside the bedrock fountain. */
+    private static BlockPos randomEndIslandAnchor(WorldServer world) {
+        int radius = 24 + world.rand.nextInt(41);
+        double angle = world.rand.nextDouble() * Math.PI * 2.0D;
+        int x = (int) Math.round(Math.cos(angle) * radius);
+        int z = (int) Math.round(Math.sin(angle) * radius);
+        return new BlockPos(x, 64, z);
+    }
+
+    /** Retries a bounded number of central-island anchors until a safe arrival floor is found. */
+    private static BlockPos findRandomSafeEndIslandPosition(WorldServer world, float exitYaw, BlockPos firstAnchor) {
+        BlockPos anchor = firstAnchor;
+        for (int attempt = 0; attempt < 16; attempt++) {
+            if (anchor == null) anchor = randomEndIslandAnchor(world);
+            BlockPos safe = findSafePosition(world, anchor, exitYaw, 8);
+            if (safe != null) {
+                int distanceSquared = safe.getX() * safe.getX() + safe.getZ() * safe.getZ();
+                // The inner bound excludes the fountain; the outer bound keeps arrivals on the
+                // central island even when the local safe-floor search moves away from its anchor.
+                if (distanceSquared >= 20 * 20 && distanceSquared <= 80 * 80) return safe;
+            }
+            anchor = null;
+        }
+        return null;
+    }
+
     private static int dimensionParameter(List<String> words, int fallback) {
         if (words == null) return fallback;
         for (int i = 0; i + 2 < words.size(); i++) {
@@ -244,12 +275,19 @@ public final class ChantPortalManager {
 
     /** Finds a solid floor with a collision-free 0.6 by 1.8 player-sized arrival volume. */
     private static BlockPos findSafePosition(WorldServer world, BlockPos anchor, float exitYaw) {
+        return findSafePosition(world, anchor, exitYaw, 24);
+    }
+
+    /** Finds a safe floor within a bounded horizontal search around the requested anchor. */
+    private static BlockPos findSafePosition(WorldServer world, BlockPos anchor, float exitYaw,
+                                             int horizontalRadius) {
         if (world == null || anchor == null) return null;
         BlockPos origin = anchor;
         int maxY = Math.max(3, world.getActualHeight() - 3);
         int centerY = Math.max(1, Math.min(maxY, origin.getY()));
         int maxVerticalOffset = Math.min(128, world.getActualHeight());
-        for (int radius = 0; radius <= 24; radius++) {
+        int maxHorizontalRadius = Math.max(0, Math.min(128, horizontalRadius));
+        for (int radius = 0; radius <= maxHorizontalRadius; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;

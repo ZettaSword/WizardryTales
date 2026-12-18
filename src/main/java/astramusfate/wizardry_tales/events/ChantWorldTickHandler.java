@@ -10,6 +10,7 @@ public final class ChantWorldTickHandler {
     @SubscribeEvent
     public void onWorldTick(TickEvent.WorldTickEvent event) {
         if (event.phase == TickEvent.Phase.END && !event.world.isRemote) {
+            ChantBlockBreakManager.tickWorld(event.world);
             ChantAdvancedPower.tickWorld(event.world);
             astramusfate.wizardry_tales.chanting.telekinesis.TelekinesisManager.tickWorld(event.world);
             ExplosionRepairManager.tickWorld(event.world);

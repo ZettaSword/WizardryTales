@@ -20,7 +20,8 @@ public final class PortalViewChunkLifecycle {
     @SubscribeEvent
     public void onPlayerChangedDimension(PlayerChangedDimensionEvent event) {
         if (event.player instanceof EntityPlayerMP) {
-            PacketPortalViewChunks.playerChangedDimension((EntityPlayerMP) event.player);
+            PacketPortalViewChunks.playerChangedDimension((EntityPlayerMP) event.player,
+                    event.fromDim, event.toDim);
         }
     }
 

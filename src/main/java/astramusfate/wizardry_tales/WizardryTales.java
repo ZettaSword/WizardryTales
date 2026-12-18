@@ -44,7 +44,7 @@ public class WizardryTales {
     public static final String MODID = "wizardry_tales";
     public static final String CONFIG_FILE_NAME = "WizardryTales-2.0+";
     public static final String NAME = "Wizardry Tales";
-    public static final String VERSION = "3.1.1";
+    public static final String VERSION = "3.1.2";
 
     public static final String DEPENDENCIES = "required-after:ebwizardry@[4.3.11,);" +
             "required-after:forge@[14.23.5.2847,);" +

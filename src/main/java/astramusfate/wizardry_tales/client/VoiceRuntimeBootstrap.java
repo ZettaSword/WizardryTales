@@ -22,8 +22,8 @@ import java.util.zip.ZipFile;
 
 /** Uses the voice libraries bundled in the mod and installs only local model data. */
 public final class VoiceRuntimeBootstrap {
-    public static final String VOICE_PACK_NAME = "WizardryTales-3.1.1-voice-pack.zip";
-    private static final String MODEL_NAME = "WizardryTales-3.1.1-voice-model.zip";
+    public static final String VOICE_PACK_NAME = "WizardryTales-3.1.2-voice-pack.zip";
+    private static final String MODEL_NAME = "WizardryTales-3.1.2-voice-model.zip";
     private static final String MODEL_FOLDER_ARCHIVE = "vosk-model-small-en-us-0.15.zip";
     private static final String MODEL_CACHE_NAME = "wizardry_tales_vosk-model-small-en-us-0.15.zip";
     private static final String MODEL_RESOURCE =

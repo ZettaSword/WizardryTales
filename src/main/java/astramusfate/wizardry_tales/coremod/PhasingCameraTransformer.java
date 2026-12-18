@@ -12,6 +12,7 @@ import org.objectweb.asm.Type;
 public final class PhasingCameraTransformer implements IClassTransformer {
     private static final String RENDERER_CLASS = "net.minecraft.client.renderer.EntityRenderer";
     private static final String HANDLER = "astramusfate/wizardry_tales/client/PhasingViewHandler";
+    private static final String SIZE_CAMERA_HANDLER = "astramusfate/wizardry_tales/client/ChantSizeCameraHandler";
 
     @Override
     public byte[] transform(String name, String transformedName, byte[] basicClass) {
@@ -21,6 +22,7 @@ public final class PhasingCameraTransformer implements IClassTransformer {
         ClassReader reader = new ClassReader(basicClass);
         ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
         int[] changedCallSites = {0};
+        int[] adjustedEyeHeights = {0};
         StringBuilder floatVoidMethods = new StringBuilder();
         StringBuilder rayTraceCandidates = new StringBuilder();
         ClassVisitor visitor = new ClassVisitor(Opcodes.ASM5, writer) {
@@ -57,14 +59,20 @@ public final class PhasingCameraTransformer implements IClassTransformer {
                                     Type.getReturnType(calledDescriptor).getInternalName());
                             changedCallSites[0]++;
                         }
+                        if (isCameraEyeHeight(calledName, calledDescriptor)) {
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, SIZE_CAMERA_HANDLER,
+                                    "adjustThirdPersonEyeHeight", "(F)F", false);
+                            adjustedEyeHeights[0]++;
+                        }
                     }
                 };
             }
         };
         reader.accept(visitor, 0);
-        if (changedCallSites[0] > 0) {
+        if (changedCallSites[0] > 0 || adjustedEyeHeights[0] > 0) {
             System.out.println("[WizardryTales] Phasing camera collision bypass installed: "
-                    + changedCallSites[0] + " third-person camera ray trace(s).");
+                    + changedCallSites[0] + " third-person camera ray trace(s); adjusted "
+                    + adjustedEyeHeights[0] + " camera eye-height call(s) for small players.");
             return writer.toByteArray();
         }
         System.out.println("[WizardryTales] Phasing camera collision bypass did not match EntityRenderer; "
@@ -91,6 +99,11 @@ public final class PhasingCameraTransformer implements IClassTransformer {
                 && arguments[3].getSort() == Type.BOOLEAN
                 && arguments[4].getSort() == Type.BOOLEAN;
         return vectorPair || explicitFlags;
+    }
+
+    private static boolean isCameraEyeHeight(String methodName, String descriptor) {
+        return "()F".equals(descriptor) && ("getEyeHeight".equals(methodName)
+                || "func_70047_e".equals(methodName) || "e".equals(methodName));
     }
 
     private static boolean isRayTraceCandidate(String methodName, String descriptor) {

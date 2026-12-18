@@ -35,7 +35,7 @@ public class Soul implements ISoul {
      **/
     private int agility = 0;
     /**
-     * Intelligence decreases spells mana cost.
+     * Intelligence reduces wand cooldowns and slightly improves damage spells.
      **/
     private int intelligence = 0;
     private int first_enter = 0;
@@ -142,19 +142,27 @@ public class Soul implements ISoul {
     public void addStat(EntityPlayer player, int id, int amount) {
         switch (id) {
             case StatIds.str_id:
-                strength = Math.max(strength + amount, 0);
+                int nextStrength = StatProgression.capExperience(StatIds.str_id, (long) strength + amount);
+                if (nextStrength == strength) return;
+                strength = nextStrength;
                 syncStat(player, id, strength);
                 break;
             case StatIds.con_id:
-                constitution = Math.max(constitution + amount, 0);
+                int nextConstitution = StatProgression.capExperience(StatIds.con_id, (long) constitution + amount);
+                if (nextConstitution == constitution) return;
+                constitution = nextConstitution;
                 syncStat(player, id, constitution);
                 break;
             case StatIds.agi_id:
-                agility = Math.max(agility + amount, 0);
+                int nextAgility = StatProgression.capExperience(StatIds.agi_id, (long) agility + amount);
+                if (nextAgility == agility) return;
+                agility = nextAgility;
                 syncStat(player, id, agility);
                 break;
             case StatIds.int_id:
-                intelligence = Math.max(intelligence + amount, 0);
+                int nextIntelligence = StatProgression.capExperience(StatIds.int_id, (long) intelligence + amount);
+                if (nextIntelligence == intelligence) return;
+                intelligence = nextIntelligence;
                 syncStat(player, id, intelligence);
                 break;
             case StatIds.first_enter:
@@ -173,19 +181,19 @@ public class Soul implements ISoul {
     public void setStat(@Nullable EntityPlayer player, int id, int amount) {
         switch (id) {
             case StatIds.str_id:
-                strength = Math.max(amount, 0);
+                strength = StatProgression.capExperience(StatIds.str_id, amount);
                 syncStat(player, id, strength);
                 break;
             case StatIds.con_id:
-                constitution = Math.max(amount, 0);
+                constitution = StatProgression.capExperience(StatIds.con_id, amount);
                 syncStat(player, id, constitution);
                 break;
             case StatIds.agi_id:
-                agility = Math.max(amount, 0);
+                agility = StatProgression.capExperience(StatIds.agi_id, amount);
                 syncStat(player, id, agility);
                 break;
             case StatIds.int_id:
-                intelligence = Math.max(amount, 0);
+                intelligence = StatProgression.capExperience(StatIds.int_id, amount);
                 syncStat(player, id, intelligence);
                 break;
             case StatIds.first_enter:

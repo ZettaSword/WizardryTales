@@ -1,4 +1,4 @@
-# Wizardry Tales 3.1.1
+# Wizardry Tales 3.1.2
 
 Wizardry Tales is a Minecraft 1.12.2 magic mod built around Electroblob's Wizardry. It adds Chanting, magical races, Wand Casting and Chanting specialization, magical strain, and optional offline voice casting.
 
@@ -19,7 +19,7 @@ Wizardry Tales is a Minecraft 1.12.2 magic mod built around Electroblob's Wizard
 
 ## Installation and dependencies
 
-Install the Wizardry Tales 3.1.1 JAR and Minecraft Forge 1.12.2. Forge 14.23.5.2847 or later is the runtime minimum declared in mod metadata; the source build uses 14.23.5.2859. The following mods are required by the mod metadata:
+Install the Wizardry Tales 3.1.2 JAR and Minecraft Forge 1.12.2. Forge 14.23.5.2847 or later is the runtime minimum declared in mod metadata; the source build uses 14.23.5.2859. The following mods are required by the mod metadata:
 
 | Required mod | Minimum version |
 | --- | --- |
@@ -62,7 +62,9 @@ On macOS or Linux:
 
     ./gradlew clean reobfJar --no-daemon --console plain
 
-The output is build/libs/WizardryTales-3.1.1.jar. The build targets Forge 1.12.2-14.23.5.2859; this is newer than the minimum Forge version declared for runtime. ForgeGradle is declared as 3.+. The most recent local dependency resolution during this review selected 3.0.197, but the dynamic version can resolve differently later. Pinning ForgeGradle would improve reproducibility; the build configuration has not been changed.
+The output is build/libs/WizardryTales-3.1.2.jar. The build targets Forge 1.12.2-14.23.5.2859; this is newer than the minimum Forge version declared for runtime. ForgeGradle 3.0.197 is pinned to keep plugin resolution reproducible.
+
+For client development, put the runtime mod jars in `run/mods` before running `.\gradlew.bat runClient --no-daemon --console plain`. The mod source is loaded directly by ForgeGradle, so do not put the built WizardryTales JAR in `run/mods`.
 
 Gradle downloads the development dependencies declared in build.gradle and gradle.properties. Internet access is needed unless the artifacts are already cached.
 

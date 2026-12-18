@@ -1807,8 +1807,10 @@ public class SpellCreation extends SpellCreationHelper {
             // the "last uncollidable" result makes a miss select a block near
             // the end of the ray, which sent zone and block powers to the wrong
             // position when the crosshair was not actually on a solid surface.
+            boolean includeLiquids = m.originalWords != null && m.originalWords.stream()
+                    .anyMatch(token -> "freeze".equalsIgnoreCase(token));
             blockRay = rayTraceChantBlock(world, m.focal,
-                    m.range.num() + ChantPower.growthChantRangeBonus(m.focal));
+                    m.range.num() + ChantPower.growthChantRangeBonus(m.focal), includeLiquids);
             m.ray = blockRay;
             if (blockRay != null) {
                 if (blockRay.typeOfHit == RayTraceResult.Type.BLOCK) {
@@ -1849,8 +1851,30 @@ public class SpellCreation extends SpellCreationHelper {
     /** Resolves a block exactly as the vanilla crosshair does, then falls back to liquid targeting. */
     @Nullable
     private static RayTraceResult rayTraceChantBlock(World world, Entity focal, double range) {
+        return rayTraceChantBlock(world, focal, range, false);
+    }
+
+    /** Freeze includes liquids in the crosshair ray, even when a solid block is directly behind them. */
+    @Nullable
+    private static RayTraceResult rayTraceChantBlock(World world, Entity focal, double range,
+                                                     boolean includeLiquids) {
         if (world == null || focal == null || range <= 0.0D) return null;
-        RayTraceResult hit = focal.rayTrace((float) range, 1.0F);
+        // Entity.rayTrace is client-only in 1.12.2 and throws NoSuchMethodError on a dedicated
+        // server. Build the same eye-to-look ray with common Entity methods and trace it in the world.
+        Vec3d start = focal.getPositionEyes(1.0F);
+        Vec3d end = start.add(focal.getLookVec().scale((double) (float) range));
+        RayTraceResult hit = world.rayTraceBlocks(start, end, false, false, false);
+        if (includeLiquids) {
+            RayTraceResult liquid = traceLiquidBlock(world, focal, range);
+            if (liquid != null && liquid.hitVec != null) {
+                Vec3d origin = focal.getPositionEyes(1.0F);
+                if (hit == null || hit.typeOfHit == RayTraceResult.Type.MISS || hit.hitVec == null
+                        || origin.squareDistanceTo(liquid.hitVec) < origin.squareDistanceTo(hit.hitVec)) {
+                    return liquid;
+                }
+            }
+            return hit;
+        }
         if (hit == null || hit.typeOfHit == RayTraceResult.Type.MISS) {
             hit = traceLiquidBlock(world, focal, range);
         }

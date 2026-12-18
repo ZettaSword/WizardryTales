@@ -38,6 +38,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 /** Server-authoritative, leased and rate-limited destination chunk preparation for portal views. */
@@ -410,9 +411,10 @@ public final class PacketPortalViewChunks implements IMessage {
         view.lastEntitySyncTick = tick;
 
         List<Entity> visible = new ArrayList<>();
-        for (Entity entity : view.destinationWorld.getLoadedEntityList()) {
+        // getLoadedEntityList() is client-only in 1.12.2; the public list is available on the server.
+        for (Entity entity : view.destinationWorld.loadedEntityList) {
             if (entity == null || entity.isDead || entity == player || entity instanceof EntityChantPortal
-                    || !entity.isSpectatedByPlayer(player) || entity.isInvisibleToPlayer(player)
+                    || !entity.isSpectatedByPlayer(player) || entity.isInvisible()
                     || entity instanceof EntityPlayer && ((EntityPlayer) entity).isSpectator()) continue;
             long key = chunkKey(MathHelper.floor(entity.posX) >> 4, MathHelper.floor(entity.posZ) >> 4);
             if (view.streamedChunkKeys.contains(key)) visible.add(entity);
@@ -467,12 +469,17 @@ public final class PacketPortalViewChunks implements IMessage {
         while (tracked.hasNext()) {
             int entityId = tracked.next().getKey();
             if (visibleIds.contains(entityId)) continue;
-            PacketMagic.net.sendTo(new PacketPortalViewEntitySync(view.lease, view.portalEntityId,
-                    view.destinationDimension, entityId, PacketPortalViewEntitySync.REMOVE,
-                    0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D,
-                    0.0F, 0.0F, 0.0F, false, null), player);
+            sendRemoteEntityRemoval(player, view, entityId);
             tracked.remove();
         }
+    }
+
+    private static void sendRemoteEntityRemoval(EntityPlayerMP viewer, ActiveView view, int entityId) {
+        if (viewer == null || viewer.connection == null) return;
+        PacketMagic.net.sendTo(new PacketPortalViewEntitySync(view.lease, view.portalEntityId,
+                view.destinationDimension, entityId, PacketPortalViewEntitySync.REMOVE,
+                0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D,
+                0.0F, 0.0F, 0.0F, false, null), viewer);
     }
 
     private static void retainWorldUpdateListener(WorldServer world) {
@@ -592,7 +599,9 @@ public final class PacketPortalViewChunks implements IMessage {
         }
     }
 
-    static void playerChangedDimension(EntityPlayerMP player) {
+    static void playerChangedDimension(EntityPlayerMP player, int fromDimension, int toDimension) {
+        if (player == null) return;
+        if (fromDimension != toDimension) removePlayerFromDestinationViews(player, fromDimension);
         Map<Integer, ActiveView> views = ACTIVE_VIEWS.get(player);
         if (views == null) return;
         Iterator<Map.Entry<Integer, ActiveView>> iterator = views.entrySet().iterator();
@@ -606,6 +615,24 @@ public final class PacketPortalViewChunks implements IMessage {
             }
         }
         removeEmptyPlayerViews(player, views);
+    }
+
+    private static void removePlayerFromDestinationViews(EntityPlayerMP changedPlayer, int fromDimension) {
+        UUID changedPlayerId = changedPlayer.getUniqueID();
+        for (Map.Entry<EntityPlayerMP, LinkedHashMap<Integer, ActiveView>> viewerEntry : ACTIVE_VIEWS.entrySet()) {
+            EntityPlayerMP viewer = viewerEntry.getKey();
+            if (viewer == null || viewer == changedPlayer || viewer.connection == null) continue;
+            for (ActiveView view : viewerEntry.getValue().values()) {
+                if (view.destinationDimension != fromDimension) continue;
+                Iterator<Map.Entry<Integer, EntitySyncState>> tracked = view.entitySyncStates.entrySet().iterator();
+                while (tracked.hasNext()) {
+                    Map.Entry<Integer, EntitySyncState> entry = tracked.next();
+                    if (!changedPlayerId.equals(entry.getValue().uuid)) continue;
+                    sendRemoteEntityRemoval(viewer, view, entry.getKey());
+                    tracked.remove();
+                }
+            }
+        }
     }
 
     static void playerDisconnected(EntityPlayerMP player) {
@@ -749,26 +776,34 @@ public final class PacketPortalViewChunks implements IMessage {
     }
 
     private static final class EntitySyncState {
+        private UUID uuid;
         private double x;
         private double y;
         private double z;
         private float yaw;
         private float pitch;
+        private float headYaw;
         private long lastFullRefreshTick = Long.MIN_VALUE;
 
         private boolean moved(Entity entity) {
+            float currentHeadYaw = entity instanceof EntityLivingBase
+                    ? ((EntityLivingBase) entity).rotationYawHead : entity.rotationYaw;
             return Math.abs(x - entity.posX) > 0.001D || Math.abs(y - entity.posY) > 0.001D
                     || Math.abs(z - entity.posZ) > 0.001D
                     || Math.abs(MathHelper.wrapDegrees(yaw - entity.rotationYaw)) > 0.25F
-                    || Math.abs(MathHelper.wrapDegrees(pitch - entity.rotationPitch)) > 0.25F;
+                    || Math.abs(MathHelper.wrapDegrees(pitch - entity.rotationPitch)) > 0.25F
+                    || Math.abs(MathHelper.wrapDegrees(headYaw - currentHeadYaw)) > 0.25F;
         }
 
         private void capture(Entity entity, long tick, boolean fullRefresh) {
+            uuid = entity.getUniqueID();
             x = entity.posX;
             y = entity.posY;
             z = entity.posZ;
             yaw = entity.rotationYaw;
             pitch = entity.rotationPitch;
+            headYaw = entity instanceof EntityLivingBase
+                    ? ((EntityLivingBase) entity).rotationYawHead : entity.rotationYaw;
             if (fullRefresh) lastFullRefreshTick = tick;
         }
     }

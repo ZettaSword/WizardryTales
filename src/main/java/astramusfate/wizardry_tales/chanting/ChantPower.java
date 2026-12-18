@@ -3,6 +3,7 @@ package astramusfate.wizardry_tales.chanting;
 import astramusfate.wizardry_tales.data.ChantWorker;
 import astramusfate.wizardry_tales.data.Tales;
 import astramusfate.wizardry_tales.events.PotionParticleControl;
+import astramusfate.wizardry_tales.events.ChantBlockBreakManager;
 import astramusfate.wizardry_tales.data.chanting.SpellParams;
 import astramusfate.wizardry_tales.data.PacketMagic;
 import astramusfate.wizardry_tales.data.packets.PacketMute;
@@ -73,6 +74,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 
 /**
  * Standalone actions available to chanting shapes.
@@ -121,6 +124,36 @@ public final class ChantPower {
             if ("restore".equals(word) || "resurrect".equals(word) || "sense".equals(word)) {
                 ChantAdvancedPower.apply(word, caster, spell);
                 spell.element = circleElement;
+                return;
+            }
+            if ("break".equals(word) && spell.targetedBlocks.size() > 1) {
+                List<BlockPos> blocks = spell.targetedBlocks;
+                BlockPos originalPos = spell.pos == null ? null : new BlockPos(spell.pos);
+                RayTraceResult originalRay = spell.ray;
+                int originalTargeting = spell.castingTargeting;
+                boolean wasProcessingBlocks = spell.processingTargetedBlocks;
+                boolean wasManaPaid = spell.targetedBlocksPaid;
+                float breakPower = Math.max(1.0F, spell.potency.num());
+                spell.targetedBlocks = null;
+                spell.castingTargeting = astramusfate.wizardry_tales.data.Lexicon.TARGET_BLOCKS;
+                spell.processingTargetedBlocks = true;
+                spell.targetedBlocksPaid = false;
+                try {
+                    List<ChantBlockBreakManager.PendingBlock> targets =
+                            ChantBlockBreakManager.collect(spell.world, blocks, breakPower);
+                    if (!targets.isEmpty() && useMana(spell, breakPower, true)) {
+                        ChantBlockBreakManager.enqueue(spell.world, targets);
+                    }
+                } finally {
+                    spell.targetedBlocks = blocks;
+                    spell.pos = originalPos == null ? null
+                            : new Vec3d(originalPos.getX(), originalPos.getY(), originalPos.getZ());
+                    spell.ray = originalRay;
+                    spell.castingTargeting = originalTargeting;
+                    spell.processingTargetedBlocks = wasProcessingBlocks;
+                    spell.targetedBlocksPaid = wasManaPaid;
+                    spell.element = circleElement;
+                }
                 return;
             }
             List<BlockPos> blocks = spell.targetedBlocks;
@@ -634,7 +667,9 @@ public final class ChantPower {
         if (range <= 0.0D) return null;
         Vec3d start = focal.getPositionEyes(1.0F);
         Vec3d end = start.add(focal.getLookVec().scale(range));
-        RayTraceResult obstruction = focal.rayTrace((float) range, 1.0F);
+        // Entity.rayTrace is client-only in 1.12.2; trace the obstruction through the world
+        // directly so this server-side shearing path works on dedicated servers as well.
+        RayTraceResult obstruction = spell.world.rayTraceBlocks(start, end, false, false, false);
         double obstructionDistance = obstruction != null && obstruction.typeOfHit == RayTraceResult.Type.BLOCK
                 && obstruction.hitVec != null ? start.squareDistanceTo(obstruction.hitVec) : range * range;
         double closestDistance = Double.POSITIVE_INFINITY;
@@ -1168,11 +1203,41 @@ public final class ChantPower {
      */
     public static void setEntityDimensions(EntityLivingBase entity, float width, float height) {
         if (entity == null || width <= 0 || height <= 0) return;
-        entity.setSize(width, height);
+        invokeEntitySetSize(entity, width, height);
         double halfWidth = width / 2.0D;
         double minY = entity.getEntityBoundingBox().minY;
         entity.setEntityBoundingBox(new AxisAlignedBB(
                 entity.posX - halfWidth, minY, entity.posZ - halfWidth,
                 entity.posX + halfWidth, minY + height, entity.posZ + halfWidth));
+    }
+
+    private static void invokeEntitySetSize(Entity entity, float width, float height) {
+        try {
+            EntitySizeInvoker.SET_SIZE.invoke(entity, width, height);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Could not access Entity#setSize.", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException) throw (RuntimeException) cause;
+            if (cause instanceof Error) throw (Error) cause;
+            throw new IllegalStateException("Entity#setSize failed.", cause);
+        }
+    }
+
+    private static final class EntitySizeInvoker {
+        private static final Method SET_SIZE = findEntitySetSizeMethod();
+
+        private static Method findEntitySetSizeMethod() {
+            for (String name : new String[] {"setSize", "func_70105_a"}) {
+                try {
+                    Method method = Entity.class.getDeclaredMethod(name, float.class, float.class);
+                    method.setAccessible(true);
+                    return method;
+                } catch (NoSuchMethodException ignored) {
+                    // The development and obfuscated runtime names differ.
+                }
+            }
+            throw new ExceptionInInitializerError("Could not find Entity#setSize(float, float).");
+        }
     }
 }

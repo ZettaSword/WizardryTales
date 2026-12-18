@@ -6,6 +6,7 @@ import astramusfate.wizardry_tales.data.Tales;
 import astramusfate.wizardry_tales.data.cap.ISoul;
 import astramusfate.wizardry_tales.data.cap.Mana;
 import astramusfate.wizardry_tales.data.cap.StatIds;
+import astramusfate.wizardry_tales.data.cap.StatProgression;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -14,7 +15,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
@@ -38,18 +38,6 @@ public class StatsListener extends EventsBase {
                 EntityPlayer player = event.player;
                 tick(player);
             }
-            IAttributeInstance speed = event.player.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.MOVEMENT_SPEED);
-
-            ISoul soul = Mana.getSoul(event.player);
-            if (soul == null) return;
-            // Agility
-            if (event.player.isSprinting()) {
-                checkAttributes(speed, "agility",
-                        (getStat(soul, StatIds.agi_id, Tales.stats.agi_cost, Tales.stats.agi_max) / 100), Solver.MULTIPLY);
-            } else {
-                checkAttributes(speed, "agility",
-                        0, Solver.MULTIPLY);
-            }
         }
     }
 
@@ -71,18 +59,6 @@ public class StatsListener extends EventsBase {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void statsClone(net.minecraftforge.event.entity.player.PlayerEvent.Clone event) {
         tick(event.getEntityPlayer());
-    }
-
-    @SubscribeEvent
-    public void statsHurtEvent(LivingHurtEvent event) {
-        if (!Tales.stats.enabled) return;
-        if (event.getEntity() instanceof EntityPlayer) {
-            EntityPlayer player = (EntityPlayer) event.getEntity();
-            ISoul soul = Mana.getSoul(player);
-            if (soul == null) return;
-            event.setAmount(event.getAmount() * (1.0F - getStat2(soul, StatIds.con_id, Tales.stats.con_cost, 0.5F)));
-            //tick(player);
-        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -119,24 +95,18 @@ public class StatsListener extends EventsBase {
         IAttributeInstance health = player.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.MAX_HEALTH);
         IAttributeInstance attack = player.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.ATTACK_DAMAGE);
         IAttributeInstance armor = player.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.ARMOR);
-        IAttributeInstance knockback = player.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.KNOCKBACK_RESISTANCE);
         IAttributeInstance speed = player.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.MOVEMENT_SPEED);
 
-        // Constitution
+        double constitutionLevel = StatProgression.level(soul, StatIds.con_id);
         checkAttributes(player, health, "constitution",
-                Math.min((soul.getStat(StatIds.con_id) / Tales.stats.con_cost), Tales.stats.con_max), Solver.MULTIPLY);
-
-        checkAttributes(knockback, "constitution",
-                Math.min((float) soul.getStat(StatIds.con_id) / Tales.stats.con_cost,
-                        0.5F * ((float) StatIds.con_id / Tales.stats.con_cost) / Tales.stats.con_max), Solver.MULTIPLY);
+                StatProgression.constitutionHealthBonus(constitutionLevel), Solver.ADD);
 
         // Strength
         checkAttributes(attack, "strength",
-                getStat(soul, StatIds.str_id, Tales.stats.str_cost, Tales.stats.str_max), Solver.ADD);
+                StatProgression.strengthDamageBonus(StatProgression.level(soul, StatIds.str_id)), Solver.ADD);
 
         checkAttributes(speed, "agility",
-                player.isSprinting() ? getStat(soul, StatIds.agi_id, Tales.stats.agi_cost, Tales.stats.agi_max) / 100 : 0,
-                Solver.MULTIPLY);
+                StatProgression.agilitySpeedBonus(StatProgression.level(soul, StatIds.agi_id)), Solver.MULTIPLY);
     }
 
     public static void nullAttributes(EntityPlayer player) {
@@ -219,11 +189,12 @@ public class StatsListener extends EventsBase {
     }
 
     public static float getStat(ISoul soul, int id, int cost, float max) {
-        return Math.min(((float) soul.getStat(id) / cost), max);
+        if (soul == null || cost <= 0 || max <= 0.0F) return 0.0F;
+        return (float) Math.min((double) soul.getStat(id) / cost, max);
     }
 
     public static float getStat2(ISoul soul, int id, int cost, float max) {
-        return Math.min(((float) soul.getStat(id) / cost) / 10F, max);
+        return Math.min(getStat(soul, id, cost, max) / 10.0F, max);
     }
 
     public static float getLevel(float health) {

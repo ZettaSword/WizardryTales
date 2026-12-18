@@ -47,10 +47,14 @@ public final class ChantClientColor {
     /** Tint Chanting's neutral construct circles, without recoloring elemental Wizardry circles. */
     public static boolean shouldTintMagicCircle(EntityMagicCircle entity) {
         if (entity == null) return false;
-        if (entity.hasChantingVisual() || entity.hasSecondVoiceTheme()
-                || entity instanceof EntityCircleWords) return true;
-
         String location = entity.getLocation();
+        if (entity.hasSecondVoiceTheme() || entity instanceof EntityCircleWords) return true;
+
+        // A Chanting power such as Freeze can select a real elemental texture.
+        // Keep that texture's own colors; only tint Chanting's neutral circles.
+        if (entity.hasChantingVisual()
+                && ("magic".equals(location) || "construct".equals(location))) return true;
+
         if ("construct".equals(location)
                 && (entity instanceof EntityZoneArray || entity instanceof EntityCircleAreaOnceCast)) {
             return true;

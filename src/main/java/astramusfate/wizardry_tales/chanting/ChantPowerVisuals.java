@@ -33,6 +33,7 @@ public final class ChantPowerVisuals {
         ChantingCodex.Feature feature = resolvePower(word, spell);
         if (feature == null || ChantingCodex.isFeatureDisabled(feature)) return;
         String power = feature.id.substring(feature.id.indexOf('.') + 1);
+        if ("explode".equals(power)) return; // Minecraft's real world explosion supplies the impact visual.
         // Transform is represented by the creature model itself. The generic spatial
         // glyph around the target is unrelated decoration and obscures the form.
         if ("transform".equals(power)) return;

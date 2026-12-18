@@ -90,10 +90,10 @@
 				"Monsters do also have stats, though, their whole status for us is unknown, and we can only identify part of their stats.",
 				"In status card, you can see HP, which stands for Hit Points. Those reflect relative state of your physical body.",
 				"MP stands for Mana Points, which are used for Magic. Those reflect your mana pool. You can get bigger mana pool by practicing magic slowly.",
-				"Strength is stat, that gives some additional damage to your melee attacks. Hurting monsters is the best way to increase it.",
-				"Constitution is stat, that makes you get less damage. Trained by getting damage to your body. So, it reflects how well your body handles wounds.",
-				"Agility is stat, that gives you better sprinting capabilities. Trained by running. Reflects capabilities of your body to sustain itself when you run.",
-				"Intelligence is stat, that allows to deal more magical damage. Trained by spell-casting. Reflects how your body behaves with Mana when using it."
+				"Strength adds damage to physical attacks, whether you punch with an empty hand or strike with a weapon. It grows when those attacks deal damage.",
+				"Constitution increases maximum health. It grows whenever you take damage.",
+				"Agility increases movement speed while walking or sprinting. It grows while you move on foot.",
+				"Intelligence reduces wand spell cooldowns and slightly increases the potency of wand damage spells. It grows when you successfully cast a spell with a wand."
 			]
 		},
 		"races": {

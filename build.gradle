@@ -13,7 +13,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.197'
         classpath 'com.wynprice.cursemaven:CurseMaven:2.1.1'
     }
 }
@@ -25,7 +25,7 @@ apply plugin: 'idea'
 apply plugin: 'maven-publish'
 apply plugin: CurseMavenPlugin
 
-version = '3.1.1'
+version = '3.1.2'
 group = 'astramusfate.wizardry_tales' // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = 'WizardryTales'
 
@@ -41,12 +41,14 @@ minecraft {
 
             property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
             property 'forge.logging.console.level', 'debug'
+            property 'fml.coreMods.load', 'astramusfate.wizardry_tales.coremod.WizardryTalesCorePlugin'
         }
 
         server {
 
             property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
             property 'forge.logging.console.level', 'debug'
+            property 'fml.coreMods.load', 'astramusfate.wizardry_tales.coremod.WizardryTalesCorePlugin'
         }
     }
 }
@@ -55,6 +57,8 @@ configurations {
     voiceRuntime {
         transitive = false
     }
+    // The release JAR shades these libraries; expose the same files to ForgeGradle's loose source launch.
+    runtimeClasspath.extendsFrom voiceRuntime
 }
 
 dependencies {
@@ -65,19 +69,18 @@ dependencies {
     voiceRuntime 'com.alphacephei:vosk:0.3.45'
     voiceRuntime 'net.java.dev.jna:jna:5.7.0'
 
-    // Required mod dependencies.
-    implementation fg.deobf("curse.maven:ElectroblobsWizardry-${wizardry_projectid}:${wizardry_fileid}")
-    implementation fg.deobf("curse.maven:Baubles-${baubles_projectid}:${baubles_fileid}")
-    compile "potion-core:PotionCore:1.9_for_1.12.2"
-    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${geckolib_version}")
-    compile "vazkii.patchouli:Patchouli:${patchouli_version}"
-    compile fg.deobf("vazkii.botania:Botania:r1.10-364.4:api")
-    compile fg.deobf("vazkii.botania:Botania:r1.10-364.4")
-    implementation fg.deobf("curse.maven:artemislib-${artemislib_projectid}:${artemislib_fileid}")
-    implementation fg.deobf("curse.maven:PlayerMana-${player_mana_projectid}:${player_mana_fileid}")
-    implementation fg.deobf("curse.maven:vampirism-become-a-vampire-${vampirism_projectid}:${vampirism_fileid}")
-
-    implementation fg.deobf("curse.maven:ancient-spellcraft-${ancient_spellcraft_projectid}:${ancient_spellcraft_fileid}")
+    // Mod jars are compile-only here; runClient loads the local runtime copies from run/mods.
+    compileOnly fg.deobf("curse.maven:ElectroblobsWizardry-${wizardry_projectid}:${wizardry_fileid}")
+    compileOnly fg.deobf("curse.maven:Baubles-${baubles_projectid}:${baubles_fileid}")
+    compileOnly "potion-core:PotionCore:1.9_for_1.12.2"
+    compileOnly fg.deobf("software.bernie.geckolib:geckolib-forge-${geckolib_version}")
+    compileOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
+    compileOnly fg.deobf("vazkii.botania:Botania:r1.10-364.4:api")
+    compileOnly fg.deobf("vazkii.botania:Botania:r1.10-364.4")
+    compileOnly fg.deobf("curse.maven:artemislib-${artemislib_projectid}:${artemislib_fileid}")
+    compileOnly fg.deobf("curse.maven:PlayerMana-${player_mana_projectid}:${player_mana_fileid}")
+    compileOnly fg.deobf("curse.maven:vampirism-become-a-vampire-${vampirism_projectid}:${vampirism_fileid}")
+    compileOnly fg.deobf("curse.maven:ancient-spellcraft-${ancient_spellcraft_projectid}:${ancient_spellcraft_fileid}")
 }
 
 jar {
@@ -177,6 +180,24 @@ task verifyChantingPermissions(type: JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     main = 'astramusfate.wizardry_tales.data.ChantingPermissionDataSelfTest'
 }
+
+task verifyStatsSystem(type: JavaExec) {
+    group = 'verification'
+    description = 'Checks configured stat caps, levels, and effect scaling.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'astramusfate.wizardry_tales.data.cap.StatProgressionSelfTest'
+}
+
+task verifyShrineStructure(type: JavaExec) {
+    group = 'verification'
+    description = 'Checks the shrine structure chest loot data with Minecraft NBT.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'astramusfate.wizardry_tales.worldgen.ShrineStructureSelfTest'
+    workingDir projectDir
+}
+
 
 
 publishing {

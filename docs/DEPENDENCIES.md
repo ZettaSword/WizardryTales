@@ -32,10 +32,11 @@ The Gradle build still declares compile artifacts for optional integrations so t
 ## Source build and bundled voice libraries
 
 - Java 8 JDK and the included Gradle 4.9 wrapper.
-- ForgeGradle is declared as 3.+ and resolved to 3.0.197 by the latest local buildEnvironment resolution recorded during the documentation review. The declaration is dynamic, so future dependency resolution may select a different 3.x release.
+- ForgeGradle 3.0.197 is pinned in build.gradle to keep plugin resolution reproducible.
 - The Minecraft development artifact is Forge 1.12.2-14.23.5.2859, with mappings snapshot 20171003-1.12.
+- Third-party mod dependencies are compile-only to avoid duplicate mod IDs in development. `runClient` loads runtime mod jars from run/mods; do not put a built Wizardry Tales JAR there because ForgeGradle loads the project source directly.
 - The required mod compile artifacts and versions are declared in build.gradle and gradle.properties. These include Electroblob's Wizardry 4.3.11, Potion Core 1.9, GeckoLib 3.0.31, Patchouli 1.0-23.6, Botania r1.10-364.4, ArtemisLib 1.0.6, and Player Mana 1.0.0. Baubles, Vampirism, and Ancient Spellcraft are pinned by their CurseMaven project/file IDs.
 - Vosk 0.3.45 and JNA 5.7.0 are pulled by the voiceRuntime configuration and flattened into the release mod JAR; they are not separate Minecraft mods.
 - The bundled Vosk English model is installed locally by the client. Voice model and library notices are in src/main/resources/VOICE-LICENSES.txt and src/main/resources/META-INF/licenses/.
 
-The Forge runtime minimum (14.23.5.2847) is distinct from the Forge artifact used for source development (14.23.5.2859). Pinning the dynamic ForgeGradle declaration would improve build reproducibility, but no build configuration change was made during this documentation review.
+The Forge runtime minimum (14.23.5.2847) is distinct from the Forge artifact used for source development (14.23.5.2859).

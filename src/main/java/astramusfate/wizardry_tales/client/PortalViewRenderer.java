@@ -85,7 +85,7 @@ public final class PortalViewRenderer {
     private static EntityChantPortal deferredOpeningPortal;
     private static double deferredOpeningX, deferredOpeningY, deferredOpeningZ;
     private static double deferredOpeningRadiusX, deferredOpeningRadiusY;
-    private static float deferredOpeningYaw;
+    private static float deferredOpeningYaw, deferredOpeningPartialTicks;
     private static PortalTextureMapping portalTextureMapping;
     private static UUID renderedPortal;
     private static Framebuffer framebuffer;
@@ -618,7 +618,10 @@ public final class PortalViewRenderer {
                     update.getYaw(), update.getPitch());
             target.updateEntityWithOptionalForce(entity, false);
             if (entity instanceof net.minecraft.entity.EntityLivingBase) {
-                ((net.minecraft.entity.EntityLivingBase) entity).setRotationYawHead(update.getHeadYaw());
+                net.minecraft.entity.EntityLivingBase living = (net.minecraft.entity.EntityLivingBase) entity;
+                living.setRotationYawHead(update.getHeadYaw());
+                // Preview worlds do not tick replicas, so vanilla never advances this interpolation source.
+                living.prevRotationYawHead = living.rotationYawHead;
             }
             entity.motionX = update.getMotionX();
             entity.motionY = update.getMotionY();
@@ -791,7 +794,7 @@ public final class PortalViewRenderer {
 
     /** Called during the entity pass; the opaque portal view is composited after translucent blocks. */
     public static void renderOpening(EntityChantPortal portal, double renderX, double renderY, double renderZ,
-                                    float entityYaw, double radiusX, double radiusY) {
+                                    float entityYaw, double radiusX, double radiusY, float partialTicks) {
         if (!hasView(portal)) return;
         deferredOpeningPortal = portal;
         deferredOpeningX = renderX;
@@ -800,12 +803,14 @@ public final class PortalViewRenderer {
         deferredOpeningYaw = entityYaw;
         deferredOpeningRadiusX = radiusX;
         deferredOpeningRadiusY = radiusY;
+        deferredOpeningPartialTicks = partialTicks;
     }
 
     private static void drawDeferredOpening(Minecraft mc, EntityChantPortal portal) {
         EntityChantPortal pending = deferredOpeningPortal;
         double x = deferredOpeningX, y = deferredOpeningY, z = deferredOpeningZ;
         float yaw = deferredOpeningYaw;
+        float partialTicks = deferredOpeningPartialTicks;
         double radiusX = deferredOpeningRadiusX, radiusY = deferredOpeningRadiusY;
         clearDeferredOpening();
         if (pending == null || pending != portal || mc == null || !hasView(portal)
@@ -826,6 +831,7 @@ public final class PortalViewRenderer {
             GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
             drawOpeningSurface(portal, radiusX, radiusY);
+            PortalTransitionRenderer.render(portal, radiusX, radiusY, partialTicks);
         } finally {
             GlStateManager.depthMask(depthWrite);
             if (depthTest) GlStateManager.enableDepth(); else GlStateManager.disableDepth();
@@ -839,6 +845,7 @@ public final class PortalViewRenderer {
         deferredOpeningPortal = null;
         deferredOpeningRadiusX = 0.0D;
         deferredOpeningRadiusY = 0.0D;
+        deferredOpeningPartialTicks = 0.0F;
     }
 
     private static void drawOpeningSurface(EntityChantPortal portal, double radiusX, double radiusY) {
@@ -1017,13 +1024,25 @@ public final class PortalViewRenderer {
             ensureRenderResources(mc, destinationWorld);
             if (framebuffer == null || renderFramebuffer == null || portalRenderGlobal == null) return;
             renderPortalView(mc, portal, destinationWorld, event.getPartialTicks());
-            Framebuffer previousFrame = framebuffer;
-            framebuffer = renderFramebuffer;
-            renderFramebuffer = previousFrame;
-            portalTextureMapping = pendingPortalTextureMapping;
+            PortalTextureMapping nextMapping = pendingPortalTextureMapping;
             pendingPortalTextureMapping = null;
-            renderedPortal = portal.getUniqueID();
-            if (remoteView != null && remoteView.freshAt(destinationWorld, portal.getDestinationPosition())
+            if (nextMapping != null) {
+                // Keep the frame and projection paired. Near the portal plane, part of the
+                // destination aperture can pass behind the preview camera for a few frames;
+                // those frames have no valid projection and must not erase the last good view.
+                Framebuffer previousFrame = framebuffer;
+                framebuffer = renderFramebuffer;
+                renderFramebuffer = previousFrame;
+                portalTextureMapping = nextMapping;
+                renderedPortal = portal.getUniqueID();
+            } else if (renderedPortal != null && !renderedPortal.equals(portal.getUniqueID())) {
+                // A retained image belongs only to its own portal. Do not expose it through a
+                // different entrance while that entrance is still waiting for its first map.
+                renderedPortal = null;
+                portalTextureMapping = null;
+            }
+            if (nextMapping != null && remoteView != null
+                    && remoteView.freshAt(destinationWorld, portal.getDestinationPosition())
                     && PortalClientWorldManager.hasPreparedExitArea(destinationWorld, portal.getDestinationPosition())) {
                 RENDERED_PREVIEWS.put(destinationWorld, portal.getEntityId());
             }
