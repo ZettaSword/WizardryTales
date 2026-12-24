@@ -381,6 +381,11 @@ public class SpellCreation extends SpellCreationHelper {
             }
             return;
         }
+        if (isServer && ChantingCodex.containsObsoleteShowPotions(words)) {
+            if (caster instanceof EntityPlayer) caster.sendMessage(new net.minecraft.util.text.TextComponentString(
+                    "The saved chant uses the removed Show Potions power. It was not converted to Sleep; edit or remove that power in the saved chant."));
+            return;
+        }
         if (isServer && caster instanceof EntityPlayer && !ChantingCodex.allows((EntityPlayer) caster, words)) {
             if (original != null) {
                 List<ChantingCodex.Feature> locked = ChantingCodex.lockedFeatures((EntityPlayer) caster, words);
@@ -617,15 +622,17 @@ public class SpellCreation extends SpellCreationHelper {
                             }
                         }
                         ChantWorker.beginCountedAttempt();
-                        boolean paid;
+                        ChantWorker.CountedResult countedResult;
                         try {
+                            mods.actionSucceeded = false;
+                            mods.progressionEligible = true;
                             mods.visualPotionApplied = null;
                             ChantPower.apply(word, caster, mods);
                             if (!mods.stopCast) applyActions(caster, mods);
                         } finally {
-                            paid = ChantWorker.endCountedAttempt();
+                            countedResult = ChantWorker.endCountedAttemptDetailed();
                         }
-                        if (!paid) break;
+                        if (!countedResult.paid) break;
                         if (isServer && resourceAssessment != null) {
                             if (mods.sustainedPulse) MagicalLoad.commitSustained(caster, resourceAssessment);
                             else MagicalLoad.commit(caster, resourceAssessment);
@@ -633,6 +640,16 @@ public class SpellCreation extends SpellCreationHelper {
                                 astramusfate.wizardry_tales.chanting.voice.VoiceChantServerState
                                         .onChantAccepted((EntityPlayerMP) caster);
                             }
+                        }
+                        if (isServer && caster instanceof EntityPlayerMP && mods.actionSucceeded
+                                && mods.progressionEligible) {
+                            ChantingCodex.Feature feature = ChantingCodex.findPowerFeature(word);
+                            int complexity = feature == null ? 0 : feature.difficulty.ordinal();
+                            boolean automated = isAutomatedMagicalAction(mods);
+                            ChantSkillTree.recordMagicalAction((EntityPlayerMP) caster,
+                                    countedResult.manaSpent,
+                                    resourceAssessment == null ? 0.0D : resourceAssessment.strainToAdd,
+                                    complexity, automated, "chant:" + word);
                         }
                         // Beam pulses normally avoid one-shot Chant visuals. Stasis is a
                         // maintained entity restraint, so publish its existing chain visual
@@ -666,6 +683,21 @@ public class SpellCreation extends SpellCreationHelper {
         if (words == null) return false;
         for (int i = 0; i + 1 < words.size(); i++) {
             if ("shape".equalsIgnoreCase(words.get(i)) && "beam".equalsIgnoreCase(words.get(i + 1))) return true;
+        }
+        return false;
+    }
+
+    private static boolean isAutomatedMagicalAction(SpellParams spell) {
+        if (spell == null || spell.sustainedPulse || spell.conditionTriggered) return true;
+        if (spell.focal != null && !(spell.focal instanceof EntityPlayer)) return true;
+        String shape = spell.shape == null ? "" : spell.shape.val().toLowerCase(Locale.ROOT);
+        if (shape.contains("array") || shape.contains("sigil") || shape.contains("inscribe")
+                || shape.contains("beam")) return true;
+        if (spell.originalWords != null) {
+            for (String token : spell.originalWords) {
+                if ("array".equalsIgnoreCase(token) || "sigil".equalsIgnoreCase(token)
+                        || "inscribe".equalsIgnoreCase(token) || "beam".equalsIgnoreCase(token)) return true;
+            }
         }
         return false;
     }
@@ -1779,7 +1811,7 @@ public class SpellCreation extends SpellCreationHelper {
                         });
             }
             if (undoMagicTargeting) {
-                ray = includeUndoMagicForcefield(world, m.focal,
+                ray = includeUndoMagicConstructs(world, m.focal,
                         m.range.num() + ChantPower.growthChantRangeBonus(m.focal), ray);
             }
             if ((ray != null && ray.typeOfHit == RayTraceResult.Type.ENTITY && ray.entityHit != null)) {
@@ -1933,9 +1965,9 @@ public class SpellCreation extends SpellCreationHelper {
                 || entity instanceof EntityChantPortal;
     }
 
-    /** Forcefields deliberately report canBeCollidedWith=false, so the normal entity ray skips them. */
+    /** Undo Magic can select visible magical constructs even when their entity is non-collidable. */
     @Nullable
-    private static RayTraceResult includeUndoMagicForcefield(World world, Entity focal, double range,
+    private static RayTraceResult includeUndoMagicConstructs(World world, Entity focal, double range,
                                                               @Nullable RayTraceResult existing) {
         if (world == null || focal == null || range <= 0.0D) return existing;
         Vec3d origin = focal.getPositionEyes(1.0F);
@@ -1978,6 +2010,27 @@ public class SpellCreation extends SpellCreationHelper {
             if (distanceSq < nearestDistanceSq) {
                 nearestDistanceSq = distanceSq;
                 nearest = portal;
+                nearestIntercept = intercept.hitVec;
+            }
+        }
+
+        // Arrays and sigils derive from EntityMagic, whose default collision method
+        // returns false. Trace their bounded construct hitboxes explicitly.
+        for (Entity construct : world.getEntitiesInAABBexcluding(focal, rayBounds, candidate ->
+                candidate != null && isMagicalConstruct(candidate)
+                        && !(candidate instanceof EntityForcefield)
+                        && !(candidate instanceof EntityChantPortal))) {
+            if (construct.isDead || construct.isInvisible()) continue;
+            AxisAlignedBB bounds = construct.getEntityBoundingBox()
+                    .grow(Math.max(0.15D, construct.getCollisionBorderSize()));
+            RayTraceResult intercept = bounds.calculateIntercept(origin, endpoint);
+            if (intercept == null || intercept.hitVec == null) continue;
+            double alongRay = intercept.hitVec.subtract(origin).dotProduct(look);
+            if (alongRay < 0.0D || alongRay > range) continue;
+            double distanceSq = origin.squareDistanceTo(intercept.hitVec);
+            if (distanceSq < nearestDistanceSq) {
+                nearestDistanceSq = distanceSq;
+                nearest = construct;
                 nearestIntercept = intercept.hitVec;
             }
         }
@@ -2063,7 +2116,9 @@ public class SpellCreation extends SpellCreationHelper {
     /** Moves a block without mining drops and transfers supported TileEntity NBT atomically. */
     private static boolean moveBlock(World world, EntityLivingBase caster, BlockPos source, BlockPos destination) {
         if (world == null || source == null || destination == null || source.equals(destination)
-                || !world.isBlockLoaded(source) || !world.isBlockLoaded(destination)) return false;
+                || !world.isBlockLoaded(source) || !world.isBlockLoaded(destination)
+                || astramusfate.wizardry_tales.chanting.BarricadeManager.isManagedPosition(world, source)
+                || astramusfate.wizardry_tales.chanting.BarricadeManager.isManagedPosition(world, destination)) return false;
         IBlockState state = world.getBlockState(source);
         Block block = state.getBlock();
         if (world.isAirBlock(source) || block == Blocks.BEDROCK || block == Blocks.COMMAND_BLOCK
@@ -2130,10 +2185,17 @@ public class SpellCreation extends SpellCreationHelper {
     }
 
     private static boolean useTargetedBlockMana(SpellParams mods, Entity focal, double amount, boolean addProgress) {
-        if (!mods.processingTargetedBlocks) return useMana(focal, amount, addProgress);
+        if (!mods.processingTargetedBlocks) {
+            boolean paid = useMana(focal, amount, addProgress);
+            mods.actionSucceeded |= paid;
+            return paid;
+        }
         if (mods.targetedBlocksPaid) return true;
         boolean paid = useMana(focal, amount, addProgress);
-        if (paid) mods.targetedBlocksPaid = true;
+        if (paid) {
+            mods.targetedBlocksPaid = true;
+            mods.actionSucceeded = true;
+        }
         return paid;
     }
 
@@ -2798,9 +2860,14 @@ public class SpellCreation extends SpellCreationHelper {
         }
 
         // * Ignites target or block
+        boolean actionSucceededBeforeIgnite = m.actionSucceeded;
         if (findIn(word, "ignite") && useTargetedBlockMana(m, focal, 2 * duration, true)) {
+            // Paying for an attempted ignition is not enough for Magical XP; keep
+            // progress only if something was actually ignited or a web was burned.
+            m.actionSucceeded = actionSucceededBeforeIgnite;
             if (m.castingTargeting != TARGET_BLOCKS) {
                 target.setFire((int) duration);
+                m.actionSucceeded |= target.isBurning();
                 if (!world.isRemote && target.isBurning()) {
                     IgniteVisualManager.igniteEntity(target, Math.max(1, (int) duration) * 20,
                             Math.round(potency), m.hasEffects);
@@ -2812,6 +2879,18 @@ public class SpellCreation extends SpellCreationHelper {
 
             m.element = Element.FIRE;
             BlockPos ignitePosition = spellBlock;
+            if (m.castingTargeting == TARGET_BLOCKS && m.ray != null
+                    && m.ray.typeOfHit == RayTraceResult.Type.BLOCK && m.ray.getBlockPos() != null) {
+                BlockPos struckBlock = m.ray.getBlockPos();
+                if (world.isBlockLoaded(struckBlock) && world.getBlockState(struckBlock).getBlock() == Blocks.WEB
+                        && !world.isRemote && BlockUtils.canBreakBlock(caster, world, struckBlock)) {
+                    // Burn webs without drops, then let the usual ignition path place visible fire beside them.
+                    if (world.destroyBlock(struckBlock, false) && m.ray.sideHit != null) {
+                        m.actionSucceeded = true;
+                        ignitePosition = struckBlock.offset(m.ray.sideHit);
+                    }
+                }
+            }
             if (m.sustainedPulse && m.castingTargeting == TARGET_BLOCKS) {
                 // Beam impacts carry the authoritative collision result. Do not
                 // infer the fire cell from the parser's mutable `pos`: Ignite
@@ -2836,6 +2915,7 @@ public class SpellCreation extends SpellCreationHelper {
                             && TalesBlocks.chant_fire != null;
                     IBlockState fireState = (animatedFlame ? TalesBlocks.chant_fire : Blocks.FIRE).getDefaultState();
                     if (world.setBlockState(ignitePosition, fireState, 3)) {
+                        m.actionSucceeded = true;
                         if (secondVoiceEnhancements) SecondVoiceWorldRules.markPersistentFire(world, ignitePosition);
                         if (animatedFlame) IgniteVisualManager.igniteBlock(world, ignitePosition,
                                 Math.round(potency), m.hasEffects);
@@ -2973,7 +3053,9 @@ public class SpellCreation extends SpellCreationHelper {
             BlockPos removePos = getActionBlockPos(m, spellBlock);
             IBlockState state = world.getBlockState(removePos);
 
-            if (m.castingTargeting != TARGET_ENTITIES && state.getBlock() == WizardryBlocks.spectral_block
+            if (m.castingTargeting != TARGET_ENTITIES
+                    && !astramusfate.wizardry_tales.chanting.BarricadeManager.isManagedPosition(world, removePos)
+                    && state.getBlock() == WizardryBlocks.spectral_block
                     && useTargetedBlockMana(m, focal, 10)) {
 
                 if (!world.isRemote) {
@@ -3156,7 +3238,10 @@ public class SpellCreation extends SpellCreationHelper {
 
             if (m.castingTargeting != TARGET_ENTITIES && m.ray != null
                     && m.ray.typeOfHit == RayTraceResult.Type.BLOCK && !world.isRemote) {
+                astramusfate.wizardry_tales.chanting.BarricadeManager.cancelAt(world, m.ray.getBlockPos());
                 astramusfate.wizardry_tales.chanting.FrostCoatingManager.remove(world, m.ray.getBlockPos());
+            } else if (!world.isRemote && caster != null) {
+                astramusfate.wizardry_tales.chanting.BarricadeManager.cancelOwned(world, caster.getUniqueID());
             }
 
             if (target instanceof ISummonedCreature) {
@@ -3166,6 +3251,7 @@ public class SpellCreation extends SpellCreationHelper {
 
             if (caster instanceof EntityPlayerMP) {
                 DisguiseManager.restore((EntityPlayerMP) caster);
+                astramusfate.wizardry_tales.chanting.BlendInManager.cancel((EntityPlayerMP) caster);
             }
         }
 
@@ -3421,7 +3507,30 @@ public class SpellCreation extends SpellCreationHelper {
                     && useTargetedBlockMana(m, focal, 10, true)) {
                 ChantPower.expireSize(living);
             }
+            if (living instanceof EntityPlayerMP
+                    && astramusfate.wizardry_tales.chanting.FlyManager.isActive((EntityPlayerMP) living)
+                    && useTargetedBlockMana(m, focal, 10, true)) {
+                astramusfate.wizardry_tales.chanting.FlyManager.stop((EntityPlayerMP) living, true);
+            }
+            boolean chantFrozen = astramusfate.wizardry_tales.chanting.FrozenEntityManager.isFrozen(living);
+            boolean frostEffectPresent = living.isPotionActive(electroblob.wizardry.registry.WizardryPotions.frost);
+            if (chantFrozen && !frostEffectPresent
+                    && useTargetedBlockMana(m, focal, 10, true)) {
+                // The manager owns a separate server-side movement lock; clear it even
+                // if another effect already removed the frost potion.
+                astramusfate.wizardry_tales.chanting.FrozenEntityManager.unfreeze(living);
+            }
             for (PotionEffect effect : Lists.newArrayList(living.getActivePotionEffects())) {
+                if (chantFrozen && effect.getPotion() == electroblob.wizardry.registry.WizardryPotions.frost) {
+                    // For a Chanting freeze, remove the potion and movement lock together
+                    // so the world tick cannot immediately pin the entity again.
+                    double dispelCost = (Solver.asSeconds(effect.getDuration()) / 5)
+                            + (effect.getAmplifier() * effect.getAmplifier());
+                    if (useTargetedBlockMana(m, focal, dispelCost)) {
+                        astramusfate.wizardry_tales.chanting.FrozenEntityManager.unfreeze(living);
+                    }
+                    continue;
+                }
                 if (!(effect.getPotion() instanceof Curse) && useTargetedBlockMana(m, focal, (Solver.asSeconds(effect.getDuration()) / 5) + (effect.getAmplifier() * effect.getAmplifier()))) {
                     living.removePotionEffect(effect.getPotion());
                 }

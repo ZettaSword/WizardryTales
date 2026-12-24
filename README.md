@@ -1,4 +1,4 @@
-# Wizardry Tales 3.1.2
+# Wizardry Tales 3.1.3
 
 Wizardry Tales is a Minecraft 1.12.2 magic mod built around Electroblob's Wizardry. It adds Chanting, magical races, Wand Casting and Chanting specialization, magical strain, and optional offline voice casting.
 
@@ -11,15 +11,16 @@ Wizardry Tales is a Minecraft 1.12.2 magic mod built around Electroblob's Wizard
 
 ## Features
 
-- Chanting powers, shapes, parameters, conditions, arrays, sigils, beams, inscriptions, telepathy, telekinesis, and portals.
-- A shared skill tree for Wand Casting and Chanting, with specialization and hybrid builds.
+- Chanting powers, shapes, parameters, conditions, arrays, sigils, beams, inscriptions, telepathy, telekinesis, aim-oriented portals, barricades, magical flight, and creature sleep/transport.
+- A shared Wand Casting and Chanting skill tree with Magical Experience progression, specialization, and hybrid builds. Vanilla Minecraft XP is independent.
+- Reworked Shield, Reflect, Locate, and Barricade powers; Light, Sleep, Fly, and Blend In are documented in the [Chanting progression guide](docs/CHANTING-PROGRESSION.md).
 - Magical races, mana, strain, anti-magic mechanics, and progression.
 - Optional offline, client-side voice casting.
-- `disguise as` display disguises that can optionally retrieve a target's public skin after player consent.
+- `disguise as` display disguises that can optionally retrieve a target's public skin after player consent, plus the `blend in` block disguise.
 
 ## Installation and dependencies
 
-Install the Wizardry Tales 3.1.2 JAR and Minecraft Forge 1.12.2. Forge 14.23.5.2847 or later is the runtime minimum declared in mod metadata; the source build uses 14.23.5.2859. The following mods are required by the mod metadata:
+Install the Wizardry Tales 3.1.3 JAR and Minecraft Forge 1.12.2. Forge 14.23.5.2847 or later is the runtime minimum declared in mod metadata; the source build uses 14.23.5.2859. The following mods are required by the mod metadata:
 
 | Required mod | Minimum version |
 | --- | --- |
@@ -36,7 +37,7 @@ The release JAR bundles Vosk 0.3.45 and JNA 5.7.0 for optional voice casting; th
 
 ## Chanting and progression
 
-The Chanting Codex is an encyclopedia: its entries remain readable, while the skill tree and server settings determine what can be used. Wand Casting and Chanting spend from one shared point pool. Players can specialize in one branch or split points for a hybrid build. The default 30-point pool is enough to complete either 30-point branch, but not both.
+The Chanting Codex is an encyclopedia: its entries remain readable, while the skill tree and server settings determine what can be used. Wand Casting and Chanting spend from one shared point pool. Successful, paid magic earns Magical Experience toward permanent Skill Points; vanilla experience is not used. Players can specialize in one branch or split points for a hybrid build. The default 30-point pool is enough to complete either 30-point branch, but not both. See [Chanting progression and power behavior](docs/CHANTING-PROGRESSION.md) and [server administration](docs/ADMINISTRATION.md).
 
 Affinity, Codex challenges, and magical attunement are retired systems. Old Affinity data is converted once during save migration; it is not an active progression currency. See [Chanting progression](docs/CHANTING-PROGRESSION.md).
 
@@ -47,6 +48,8 @@ Second Voice is disabled by default and requires both a server configuration tog
 TesterPerks remain available as cosmetic-only visuals; they do not grant gameplay abilities.
 
 The `disguise as` power changes the displayed name without changing the player's account identity or UUID. Mojang skin lookups are off by default. A player can opt in for the current world with `/chanting skinlookup allow`; lookup details and revocation are in [Disguise skin lookup](docs/DISGUISE-SKINS.md).
+
+`mana, blend in` makes the caster look like the visible block beneath them. The appearance updates as they walk onto different block types and ends when its `duration` expires, they leave anti-magic, or they use `undo magic`.
 
 ## Optional offline voice casting
 
@@ -62,7 +65,7 @@ On macOS or Linux:
 
     ./gradlew clean reobfJar --no-daemon --console plain
 
-The output is build/libs/WizardryTales-3.1.2.jar. The build targets Forge 1.12.2-14.23.5.2859; this is newer than the minimum Forge version declared for runtime. ForgeGradle 3.0.197 is pinned to keep plugin resolution reproducible.
+The output is build/libs/WizardryTales-3.1.3.jar. The build targets Forge 1.12.2-14.23.5.2859; this is newer than the minimum Forge version declared for runtime. ForgeGradle 3.0.197 is pinned to keep plugin resolution reproducible.
 
 For client development, put the runtime mod jars in `run/mods` before running `.\gradlew.bat runClient --no-daemon --console plain`. The mod source is loaded directly by ForgeGradle, so do not put the built WizardryTales JAR in `run/mods`.
 

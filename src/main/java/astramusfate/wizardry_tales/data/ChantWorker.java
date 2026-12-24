@@ -84,14 +84,36 @@ public class ChantWorker extends EventsBase implements Lexicon {
     }
 
     public static boolean endCountedAttempt() {
+        return endCountedAttemptDetailed().paid;
+    }
+
+    public static CountedResult endCountedAttemptDetailed() {
         CountedAttempt attempt = COUNTED_ATTEMPT.get();
         COUNTED_ATTEMPT.remove();
-        return attempt != null && attempt.paid && !attempt.failed;
+        return attempt == null ? CountedResult.FAILED
+                : new CountedResult(attempt.paid && !attempt.failed, attempt.manaSpent);
+    }
+
+    public static final class CountedResult {
+        private static final CountedResult FAILED = new CountedResult(false, 0.0D);
+        public final boolean paid;
+        public final double manaSpent;
+
+        private CountedResult(boolean paid, double manaSpent) {
+            this.paid = paid;
+            this.manaSpent = Math.max(0.0D, manaSpent);
+        }
     }
 
     private static final class CountedAttempt {
         boolean paid;
         boolean failed;
+        double manaSpent;
+    }
+
+    private static void recordCountedMana(double amount) {
+        CountedAttempt attempt = COUNTED_ATTEMPT.get();
+        if (attempt != null && amount > 0.0D && Double.isFinite(amount)) attempt.manaSpent += amount;
     }
 
     public static boolean useMana(Entity focal, double cost, boolean addProgress) {
@@ -131,19 +153,29 @@ public class ChantWorker extends EventsBase implements Lexicon {
             cost *= Tales.mp.chant_multiplier;
             if (focal instanceof EntityPlayer) {
                 EntityPlayer player = (EntityPlayer) focal;
-                return collectMana(player, cost, addProgress);
+                boolean paid = collectMana(player, cost, addProgress);
+                if (paid && !player.isCreative()) recordCountedMana(cost);
+                return paid;
             } else {
                 if (focal instanceof EntityMagic) {
                     EntityMagic magic = (EntityMagic) focal;
                     if (magic.getCaster() instanceof EntityPlayer) {
-                        if (chestUseMana(magic, cost)) return true;
                         EntityPlayer player = (EntityPlayer) magic.getCaster();
-                        return collectMana(player, cost, addProgress);
+                        if (chestUseMana(magic, cost)) {
+                            if (!player.isCreative()) recordCountedMana(cost);
+                            return true;
+                        }
+                        boolean paid = collectMana(player, cost, addProgress);
+                        if (paid && !player.isCreative()) recordCountedMana(cost);
+                        return paid;
                     }
                 }
             }
         } else {
-            return ManaExplorer.useMana(focal, cost, addProgress);
+            double actualCost = cost * zettasword.player_mana.Tales.mp.spell_multiplier;
+            boolean paid = ManaExplorer.useMana(focal, cost, addProgress);
+            if (paid && manaPlayer != null && !manaPlayer.isCreative()) recordCountedMana(actualCost);
+            return paid;
         }
 
         return false;

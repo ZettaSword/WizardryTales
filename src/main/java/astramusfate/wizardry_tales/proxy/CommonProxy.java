@@ -151,6 +151,15 @@ public class CommonProxy {
     public void handleBeamState(PacketBeamState packet) {
     }
 
+    public void handleMagicalFlightState(PacketMagicalFlightState packet) {
+    }
+
+    public void handleSleepState(PacketSleepState packet) {
+    }
+
+    public void handleBlendInState(astramusfate.wizardry_tales.data.packets.PacketBlendInState packet) {
+    }
+
     public void handlePortalViewState(net.minecraft.network.INetHandler sender, PacketPortalViewState packet) {
     }
 

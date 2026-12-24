@@ -85,7 +85,7 @@ public final class PortalViewRenderer {
     private static EntityChantPortal deferredOpeningPortal;
     private static double deferredOpeningX, deferredOpeningY, deferredOpeningZ;
     private static double deferredOpeningRadiusX, deferredOpeningRadiusY;
-    private static float deferredOpeningYaw, deferredOpeningPartialTicks;
+    private static float deferredOpeningPartialTicks;
     private static PortalTextureMapping portalTextureMapping;
     private static UUID renderedPortal;
     private static Framebuffer framebuffer;
@@ -800,7 +800,6 @@ public final class PortalViewRenderer {
         deferredOpeningX = renderX;
         deferredOpeningY = renderY;
         deferredOpeningZ = renderZ;
-        deferredOpeningYaw = entityYaw;
         deferredOpeningRadiusX = radiusX;
         deferredOpeningRadiusY = radiusY;
         deferredOpeningPartialTicks = partialTicks;
@@ -809,7 +808,6 @@ public final class PortalViewRenderer {
     private static void drawDeferredOpening(Minecraft mc, EntityChantPortal portal) {
         EntityChantPortal pending = deferredOpeningPortal;
         double x = deferredOpeningX, y = deferredOpeningY, z = deferredOpeningZ;
-        float yaw = deferredOpeningYaw;
         float partialTicks = deferredOpeningPartialTicks;
         double radiusX = deferredOpeningRadiusX, radiusY = deferredOpeningRadiusY;
         clearDeferredOpening();
@@ -827,10 +825,16 @@ public final class PortalViewRenderer {
             // through the destination image. Translucent source water is deliberately
             // composited below the portal surface, like the rest of the source world.
             GlStateManager.translate(x, y + portal.height * 0.5D, z);
-            GlStateManager.rotate(-yaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.enableDepth();
-            GlStateManager.depthMask(true);
+            applyPortalBasis(portal);
+            // Treat the aperture as a window: source-world depth must not punch
+            // terrain-shaped holes in the destination image at oblique angles.
+            // Do not write depth, so the frame and later world passes keep their
+            // normal depth behavior.
+            GlStateManager.disableDepth();
+            GlStateManager.depthMask(false);
             drawOpeningSurface(portal, radiusX, radiusY);
+            GlStateManager.depthMask(depthWrite);
+            if (depthTest) GlStateManager.enableDepth(); else GlStateManager.disableDepth();
             PortalTransitionRenderer.render(portal, radiusX, radiusY, partialTicks);
         } finally {
             GlStateManager.depthMask(depthWrite);
@@ -846,6 +850,18 @@ public final class PortalViewRenderer {
         deferredOpeningRadiusX = 0.0D;
         deferredOpeningRadiusY = 0.0D;
         deferredOpeningPartialTicks = 0.0F;
+    }
+
+    private static void applyPortalBasis(EntityChantPortal portal) {
+        PortalTransform.Vector right = portal.getPortalRight();
+        PortalTransform.Vector up = portal.getPortalUp();
+        PortalTransform.Vector normal = portal.getPortalNormal();
+        FloatBuffer matrix = BufferUtils.createFloatBuffer(16);
+        matrix.put((float) right.x).put((float) right.y).put((float) right.z).put(0.0F);
+        matrix.put((float) up.x).put((float) up.y).put((float) up.z).put(0.0F);
+        matrix.put((float) normal.x).put((float) normal.y).put((float) normal.z).put(0.0F);
+        matrix.put(0.0F).put(0.0F).put(0.0F).put(1.0F).flip();
+        GL11.glMultMatrix(matrix);
     }
 
     private static void drawOpeningSurface(EntityChantPortal portal, double radiusX, double radiusY) {
@@ -1110,7 +1126,9 @@ public final class PortalViewRenderer {
         PortalTransform transform = portal.travelTransform();
         double x = interpolate(player.lastTickPosX, player.posX, partialTicks);
         double z = interpolate(player.lastTickPosZ, player.posZ, partialTicks);
-        return new BlockPos(transform.mapX(x, z), transform.exitY, transform.mapZ(x, z));
+        double y = interpolate(player.lastTickPosY, player.posY, partialTicks) + player.getEyeHeight();
+        PortalTransform.Vector mapped = transform.mapPoint(x, y, z);
+        return new BlockPos(mapped.x, mapped.y, mapped.z);
     }
 
     private static void requestPortalChunksIfNeeded(Minecraft mc, EntityChantPortal portal,
@@ -1462,12 +1480,13 @@ public final class PortalViewRenderer {
         double playerX = interpolate(player.lastTickPosX, player.posX, partialTicks);
         double playerY = interpolate(player.lastTickPosY, player.posY, partialTicks) + player.getEyeHeight();
         double playerZ = interpolate(player.lastTickPosZ, player.posZ, partialTicks);
-        double viewX = transform.mapX(playerX, playerZ);
-        double viewY = transform.mapY(playerY);
-        double viewZ = transform.mapZ(playerX, playerZ);
-        float viewYaw = player.prevRotationYaw
-                + MathHelper.wrapDegrees(player.rotationYaw - player.prevRotationYaw) * partialTicks + transform.turn;
-        float viewPitch = player.prevRotationPitch + (player.rotationPitch - player.prevRotationPitch) * partialTicks;
+        PortalTransform.Vector mappedView = transform.mapPoint(playerX, playerY, playerZ);
+        double viewX = mappedView.x, viewY = mappedView.y, viewZ = mappedView.z;
+        float sourceYaw = player.prevRotationYaw
+                + MathHelper.wrapDegrees(player.rotationYaw - player.prevRotationYaw) * partialTicks;
+        float sourcePitch = player.prevRotationPitch + (player.rotationPitch - player.prevRotationPitch) * partialTicks;
+        float[] mappedLook = transform.mapLook(sourceYaw, sourcePitch);
+        float viewYaw = mappedLook[0], viewPitch = mappedLook[1];
 
         try {
             GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
@@ -1482,7 +1501,7 @@ public final class PortalViewRenderer {
             mc.renderGlobal = portalRenderGlobal;
             if (remoteView != null && remoteView.world == destinationWorld) mc.effectRenderer = remoteView.particles;
             Vec3d clearCamera = clampPreviewCamera(portal, destinationWorld, player, viewX, viewY, viewZ,
-                    transform.exitX, transform.exitY + player.getEyeHeight(), transform.exitZ);
+                    transform.exitX, transform.exitY, transform.exitZ);
             viewX = clearCamera.x;
             viewY = clearCamera.y;
             viewZ = clearCamera.z;
@@ -1944,22 +1963,29 @@ public final class PortalViewRenderer {
         }
 
         private void transform(EntityPlayerSP player, PortalTransform map, int targetDimension) {
-            player.setPosition(map.mapX(posX, posZ), map.mapY(posY), map.mapZ(posX, posZ));
-            player.prevPosX = map.mapX(prevX, prevZ);
-            player.prevPosY = map.mapY(prevY);
-            player.prevPosZ = map.mapZ(prevX, prevZ);
-            player.lastTickPosX = map.mapX(lastX, lastZ);
-            player.lastTickPosY = map.mapY(lastY);
-            player.lastTickPosZ = map.mapZ(lastX, lastZ);
-            player.rotationYaw = yaw + map.turn;
-            player.prevRotationYaw = prevYaw + map.turn;
-            player.rotationYawHead = headYaw + map.turn;
-            player.prevRotationYawHead = prevHeadYaw + map.turn;
-            player.renderYawOffset = bodyYaw + map.turn;
-            player.prevRenderYawOffset = prevBodyYaw + map.turn;
-            player.renderArmYaw = armYaw + map.turn;
-            player.prevRenderArmYaw = prevArmYaw + map.turn;
+            PortalTransform.Vector current = uprightFeet(map, posX, posY, posZ, player.height);
+            PortalTransform.Vector previous = uprightFeet(map, prevX, prevY, prevZ, player.height);
+            PortalTransform.Vector last = uprightFeet(map, lastX, lastY, lastZ, player.height);
+            player.setPosition(current.x, current.y, current.z);
+            player.prevPosX = previous.x; player.prevPosY = previous.y; player.prevPosZ = previous.z;
+            player.lastTickPosX = last.x; player.lastTickPosY = last.y; player.lastTickPosZ = last.z;
+            float[] currentLook = map.mapLook(yaw, pitch);
+            float[] previousLook = map.mapLook(prevYaw, prevPitch);
+            player.rotationYaw = currentLook[0]; player.rotationPitch = currentLook[1];
+            player.prevRotationYaw = previousLook[0]; player.prevRotationPitch = previousLook[1];
+            player.rotationYawHead = map.mapLook(headYaw, 0.0F)[0];
+            player.prevRotationYawHead = map.mapLook(prevHeadYaw, 0.0F)[0];
+            player.renderYawOffset = map.mapLook(bodyYaw, 0.0F)[0];
+            player.prevRenderYawOffset = map.mapLook(prevBodyYaw, 0.0F)[0];
+            player.renderArmYaw = map.mapLook(armYaw, 0.0F)[0];
+            player.prevRenderArmYaw = map.mapLook(prevArmYaw, 0.0F)[0];
             player.dimension = targetDimension;
+        }
+
+        private static PortalTransform.Vector uprightFeet(PortalTransform map, double x, double y,
+                                                          double z, double height) {
+            PortalTransform.Vector center = map.mapPoint(x, y + height * 0.5D, z);
+            return new PortalTransform.Vector(center.x, center.y - height * 0.5D, center.z);
         }
 
         private void restore(EntityPlayerSP player) {
@@ -2077,11 +2103,10 @@ public final class PortalViewRenderer {
 
             PortalTransform transform = portal.travelTransform();
             double destinationX = transform.exitX;
-            double destinationY = transform.exitY + portal.height * 0.5D;
+            double destinationY = transform.exitY;
             double destinationZ = transform.exitZ;
-            double destinationYaw = Math.toRadians(portal.getDestinationYaw());
-            double destinationRightX = Math.cos(destinationYaw);
-            double destinationRightZ = Math.sin(destinationYaw);
+            PortalTransform.Vector destinationRight = transform.exitRight;
+            PortalTransform.Vector destinationUp = transform.exitUp;
             // Match RenderChantPortal.renderOpening exactly. The opening mesh is scaled
             // during its 15-tick reveal; mapping it as a full-size aperture leaves the
             // destination image inset and exposes the local world around it.
@@ -2113,9 +2138,9 @@ public final class PortalViewRenderer {
                 double angle = Math.PI * 2.0D * i / samples;
                 double localX = Math.cos(angle) * radiusX;
                 double localY = Math.sin(angle) * radiusY;
-                double pointX = destinationX + destinationRightX * localX;
-                double pointY = destinationY + localY;
-                double pointZ = destinationZ + destinationRightZ * localX;
+                double pointX = destinationX + destinationRight.x * localX + destinationUp.x * localY;
+                double pointY = destinationY + destinationRight.y * localX + destinationUp.y * localY;
+                double pointZ = destinationZ + destinationRight.z * localX + destinationUp.z * localY;
                 double vx = pointX - cameraX;
                 double vy = pointY - cameraY;
                 double vz = pointZ - cameraZ;
@@ -2169,12 +2194,12 @@ public final class PortalViewRenderer {
             double rightBase = baseX * rightViewX + baseZ * rightViewZ;
             double upBase = baseX * upX + baseY * upY + baseZ * upZ;
             double depthBase = baseX * forwardX + baseY * forwardY + baseZ * forwardZ;
-            double rightPerX = destinationRightX * rightViewX + destinationRightZ * rightViewZ;
-            double upPerX = destinationRightX * upX + destinationRightZ * upZ;
-            double depthPerX = destinationRightX * forwardX + destinationRightZ * forwardZ;
-            double rightPerY = 0.0D;
-            double upPerY = upY;
-            double depthPerY = forwardY;
+            double rightPerX = destinationRight.x * rightViewX + destinationRight.z * rightViewZ;
+            double upPerX = destinationRight.x * upX + destinationRight.y * upY + destinationRight.z * upZ;
+            double depthPerX = destinationRight.x * forwardX + destinationRight.y * forwardY + destinationRight.z * forwardZ;
+            double rightPerY = destinationUp.x * rightViewX + destinationUp.z * rightViewZ;
+            double upPerY = destinationUp.x * upX + destinationUp.y * upY + destinationUp.z * upZ;
+            double depthPerY = destinationUp.x * forwardX + destinationUp.y * forwardY + destinationUp.z * forwardZ;
 
             double texScaleX = viewportWidth * near / (framebufferWidth * (right - left));
             double texOffsetX = viewportX / (double) framebufferWidth

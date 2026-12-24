@@ -56,6 +56,11 @@ public class PacketMagic {
         registerMessage(PacketPortalViewBlockUpdate.Handler.class, PacketPortalViewBlockUpdate.class, false);
         registerMessage(PacketPortalViewEntitySync.Handler.class, PacketPortalViewEntitySync.class, false);
         registerMessage(PacketPortalViewState.Handler.class, PacketPortalViewState.class, false);
+        registerMessage(PacketMagicalFlightInput.Handler.class, PacketMagicalFlightInput.class, true);
+        registerMessage(PacketMagicalFlightState.Handler.class, PacketMagicalFlightState.class, false);
+        registerMessage(PacketSleepState.Handler.class, PacketSleepState.class, false);
+        registerMessage(PacketBlendInState.Handler.class, PacketBlendInState.class, false);
+        registerMessage(PacketChantColor.Handler.class, PacketChantColor.class, true);
     }
 
     /*

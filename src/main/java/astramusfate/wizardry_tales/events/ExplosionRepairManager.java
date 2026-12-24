@@ -289,20 +289,20 @@ public final class ExplosionRepairManager {
         ExplosionRepairData.get(world).fortify(pos, world.getTotalWorldTime() + Math.max(1, seconds) * 20L);
     }
 
-    public static void queueRestore(EntityPlayer caster, SpellParams spell) {
-        if (caster == null || caster.world.isRemote || spell.world != caster.world) return;
+    public static boolean queueRestore(EntityPlayer caster, SpellParams spell) {
+        if (caster == null || caster.world.isRemote || spell.world != caster.world) return false;
         if (!Tales.chanting.restoreEnabled) {
             caster.sendMessage(new TextComponentString("The Restore chant is disabled in the config."));
-            return;
+            return false;
         }
         if (!spell.conditionTriggered && MagicalLoad.isRestoreStrainFull(caster)) {
             caster.sendMessage(new TextComponentString("Restore stopped because your magical strain is full."));
-            return;
+            return false;
         }
-        if (spell.processingTargetedBlocks) return;
+        if (spell.processingTargetedBlocks) return false;
         if (spell.focal instanceof astramusfate.wizardry_tales.entity.construct.sigils.chanting.EntityCircleAreaOnceCast) {
             Entity area = spell.focal;
-            if (area.getEntityData().getBoolean("wizardry_tales_restore_queued")) return;
+            if (area.getEntityData().getBoolean("wizardry_tales_restore_queued")) return false;
             area.getEntityData().setBoolean("wizardry_tales_restore_queued", true);
         }
 
@@ -325,13 +325,14 @@ public final class ExplosionRepairManager {
                 sessions.add(session);
             }
             if (spell.hasEffects) spawnRestoreSigil(caster, durationTicks);
-            queueRestoreBatch(world, data, caster, session);
+            return queueRestoreBatch(world, data, caster, session) > 0;
         } else {
             RestoreSession area = new RestoreSession(caster.getUniqueID(), center, radius, verticalRange,
                     world.getTotalWorldTime(), Long.MAX_VALUE, false, strainCost, spell.conditionTriggered, spell.hasEffects);
             int queued = queueRestoreBatch(world, data, caster, area);
             if (queued == 0) caster.sendMessage(new TextComponentString(
                     "No recorded repairable block damage was found in the targeted area."));
+            return queued > 0;
         }
     }
 
@@ -520,6 +521,7 @@ public final class ExplosionRepairManager {
     private static boolean restoreOne(World world, ExplosionRepairData data, NBTTagCompound record) {
         BlockPos pos = BlockPos.fromLong(record.getLong("Position"));
         if (!world.isBlockLoaded(pos) || !data.hasSnapshot(pos, record)) return false;
+        if (astramusfate.wizardry_tales.chanting.BarricadeManager.isManagedPosition(world, pos)) return false;
         if (!matchesExpected(world.getBlockState(pos), record)) {
             data.removeSnapshot(pos);
             return false;

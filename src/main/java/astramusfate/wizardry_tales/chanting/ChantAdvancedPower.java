@@ -6,6 +6,7 @@ import astramusfate.wizardry_tales.api.Solver;
 import astramusfate.wizardry_tales.chanting.ChantTheme;
 import astramusfate.wizardry_tales.data.ChantWorker;
 import astramusfate.wizardry_tales.data.PacketMagic;
+import astramusfate.wizardry_tales.data.Tales;
 import astramusfate.wizardry_tales.data.packets.PacketSenseMarkers;
 import astramusfate.wizardry_tales.data.chanting.SpellParams;
 import astramusfate.wizardry_tales.data.packets.PacketTransform;
@@ -81,14 +82,17 @@ import java.lang.reflect.Method;
 
 /** Additional world and entity actions exposed by the chant grammar. */
 public final class ChantAdvancedPower {
-    private static final String REFLECT_UNTIL = "wizardry_tales_reflect_until";
-    private static final String REFLECT_RADIUS = "wizardry_tales_reflect_radius";
-    private static final String REFLECT_FX = "wizardry_tales_reflect_fx";
-    private static final String SHIELD_UNTIL = "wizardry_tales_shield_until";
-    private static final String SHIELD_RADIUS = "wizardry_tales_shield_radius";
-    private static final String SHIELD_FX = "wizardry_tales_shield_fx";
-    private static final String SHIELD_ALLOW_ALLIES = "wizardry_tales_shield_allow_allies";
-    private static final String SHIELD_CASTER = "wizardry_tales_shield_caster";
+    static final String REFLECT_UNTIL = "wizardry_tales_reflect_until";
+    static final String REFLECT_RADIUS = "wizardry_tales_reflect_radius";
+    static final String REFLECT_POWER = "wizardry_tales_reflect_power";
+    static final String REFLECT_FX = "wizardry_tales_reflect_fx";
+    static final String REFLECT_CASTER = "wizardry_tales_reflect_caster";
+    static final String SHIELD_UNTIL = "wizardry_tales_shield_until";
+    static final String SHIELD_RADIUS = "wizardry_tales_shield_radius";
+    static final String SHIELD_POWER = "wizardry_tales_shield_power";
+    static final String SHIELD_FX = "wizardry_tales_shield_fx";
+    static final String SHIELD_ALLOW_ALLIES = "wizardry_tales_shield_allow_allies";
+    static final String SHIELD_CASTER = "wizardry_tales_shield_caster";
     private static final String TRANSFORM_UNTIL = "wizardry_tales_transform_until";
     private static final String TRANSFORM_STATE = "wizardry_tales_transform_state";
     private static final String TRANSFORM_SLOW_FALL = "wizardry_tales_transform_slow_fall";
@@ -106,7 +110,6 @@ public final class ChantAdvancedPower {
     private static final String STASIS_Z = "wizardry_tales_stasis_z";
     private static final String STASIS_NO_AI_SAVED = "wizardry_tales_stasis_no_ai_saved";
     private static final String STASIS_OLD_NO_AI = "wizardry_tales_stasis_old_no_ai";
-    private static final Map<World, List<TimedCage>> CAGES = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<World, Map<Integer, WeakReference<Entity>>> STASIS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Class<?>, Boolean> INTERACTIVE_BLOCKS = new HashMap<>();
     private static final int MAX_SENSE_RADIUS = 24;
@@ -115,9 +118,9 @@ public final class ChantAdvancedPower {
 
     public static boolean handles(String word) {
         switch (word) {
-            case "harvest": case "grow": case "illuminate": case "reflect": case "extinguish":
+            case "harvest": case "grow": case "light": case "illuminate": case "reflect": case "extinguish":
             case "shield": case "barricade": case "fortify": case "restore": case "resurrect": case "disarm":
-            case "transform": case "locate": case "stash": case "sense":
+            case "transform": case "locate": case "stash": case "sense": case "sleep":
             case "telepathy": case "telekinesis": case "stasis":
                 return true;
             default: return false;
@@ -154,68 +157,98 @@ public final class ChantAdvancedPower {
             case "stasis":
                 if (!(target instanceof EntityPlayer) && target != null && pay(spell, power)) {
                     beginStasis(target, seconds);
+                    spell.actionSucceeded = true;
                 }
                 break;
-            case "illuminate":
-                if (pay(spell, power)) illuminate(world, pos, spell.ray, seconds,
-                        ChantTheme.useSecondVoiceEnhancements(caster, spell), ChantTheme.isSecondVoiceCastActive(caster));
+            case "sleep":
+                if (target instanceof EntityLivingBase
+                        && astramusfate.wizardry_tales.chanting.SleepManager.canSleep((EntityLivingBase) target)
+                        && pay(spell, power * 1.5D)) {
+                    spell.actionSucceeded = astramusfate.wizardry_tales.chanting.SleepManager.sleep(
+                            (EntityLivingBase) target, caster, seconds);
+                }
+                break;
+            case "light":
+            case "illuminate": // Saved chants from before the Light rename remain valid.
+                if (pay(spell, power) && placeLight(world, caster, pos, spell.ray, seconds, power,
+                        ChantTheme.useSecondVoiceEnhancements(caster, spell), ChantTheme.isSecondVoiceCastActive(caster))) {
+                    spell.actionSucceeded = true;
+                }
                 break;
             case "extinguish":
-                if (pay(spell, power)) extinguish(world, target, pos, Math.max(1, Math.min(8, Math.round(spell.size.num()))));
+                if (pay(spell, power) && extinguish(world, target, pos,
+                        Math.max(1, Math.min(8, Math.round(spell.size.num()))))) spell.actionSucceeded = true;
                 break;
             case "reflect": {
                 EntityLivingBase subject = target instanceof EntityLivingBase ? (EntityLivingBase) target : caster;
-                if (subject != null && pay(spell, power)) activateField(subject, false,
-                        Math.max(1, Math.min(16, Math.round(spell.size.num()))), seconds,
-                        spell.hasEffects, false, caster);
+                if (subject != null && pay(spell, power)) {
+                    activateField(subject, false, Math.max(1, Math.min(16, Math.round(spell.size.num()))), power, seconds,
+                            spell.hasEffects, false, caster);
+                    spell.actionSucceeded = true;
+                }
                 break;
             }
             case "shield": {
                 EntityLivingBase subject = target instanceof EntityLivingBase ? (EntityLivingBase) target : caster;
-                if (subject != null && pay(spell, power * 2.0)) activateField(subject, true,
-                        Math.max(1, Math.min(16, Math.round(spell.size.num()))),
-                        Math.max(1, Math.round(spell.lifetime.num())), spell.hasEffects,
-                        spell.allowAllies, caster);
+                if (subject != null && pay(spell, power * 1.5D)) {
+                    activateField(subject, true, Math.max(1, Math.min(16, Math.round(spell.size.num()))), power,
+                            seconds, spell.hasEffects,
+                            spell.allowAllies, caster);
+                    spell.actionSucceeded = true;
+                }
                 break;
             }
             case "barricade":
-                if (pay(spell, power * 2.0)) {
-                    int radius = Math.max(1, Math.min(4, Math.round(spell.size.num())));
-                    boolean secondVoiceEnhancements = ChantTheme.useSecondVoiceEnhancements(caster, spell);
-                    boolean customDuration = spell.set != null && spell.set.stream()
-                            .anyMatch(wordPart -> "duration".equalsIgnoreCase(wordPart)
-                                    || "durations".equalsIgnoreCase(wordPart));
-                    int lifetime = Math.max(1, Math.round(customDuration
-                            ? spell.duration.num() : spell.lifetime.num()));
-                    if (spell.castingTargeting == 2 && target != null) {
-                        cageEntity(world, target, radius, lifetime, secondVoiceEnhancements);
-                    } else {
-                        barricadeBlock(world, caster, pos, spell.ray, radius, lifetime, secondVoiceEnhancements);
-                    }
+                boolean customDuration = spell.wasParameterSpecified("duration");
+                boolean customLifetime = spell.wasParameterSpecified("lifetime");
+                int lifetime = customDuration ? Math.max(1, Math.round(spell.duration.num()))
+                        : customLifetime ? Math.max(1, Math.round(spell.lifetime.num())) : 30;
+                if (spell.castingTargeting == 2 && target != null) {
+                    spell.actionSucceeded = astramusfate.wizardry_tales.chanting.BarricadeManager.buildCage(
+                            world, caster, target, Math.max(1, Math.round(spell.size.num())),
+                            Math.max(1, Math.round(spell.range.num())), power, lifetime,
+                            () -> pay(spell, power * 2.0D));
+                } else {
+                    spell.actionSucceeded = astramusfate.wizardry_tales.chanting.BarricadeManager.buildBlock(
+                            world, caster, pos, spell.ray, Math.max(1, Math.round(spell.size.num())),
+                            Math.max(1, Math.round(spell.range.num())), power, lifetime,
+                            () -> pay(spell, power * 2.0D));
                 }
                 break;
             case "fortify":
                 if (spell.castingTargeting == 1 && pay(spell, power * 1.5D)) {
-                    ExplosionRepairManager.fortifyBlock(world, pos, seconds);
+                    if (!world.isAirBlock(pos)) {
+                        ExplosionRepairManager.fortifyBlock(world, pos, seconds);
+                        spell.actionSucceeded = true;
+                    }
                 }
                 break;
             case "restore":
-                if (caster instanceof EntityPlayer) ExplosionRepairManager.queueRestore((EntityPlayer) caster, spell);
+                if (caster instanceof EntityPlayer) {
+                    spell.actionSucceeded = ExplosionRepairManager.queueRestore((EntityPlayer) caster, spell);
+                }
                 break;
             case "resurrect":
-                if (caster instanceof EntityPlayer) ResurrectionManager.resurrect((EntityPlayer) caster, spell);
+                if (caster instanceof EntityPlayer) spell.actionSucceeded =
+                        ResurrectionManager.resurrect((EntityPlayer) caster, spell);
                 break;
             case "disarm":
                 if (spell.castingTargeting == 2 && target instanceof EntityTNTPrimed && pay(spell, power)) {
                     defuseTnt((EntityTNTPrimed) target);
-                } else if (spell.castingTargeting == 2 && target instanceof EntityLivingBase && pay(spell, power)) disarm((EntityLivingBase) target, seconds);
-                else if (pay(spell, power)) disarmSpawner(world, pos, seconds);
+                    spell.actionSucceeded = true;
+                } else if (spell.castingTargeting == 2 && target instanceof EntityLivingBase && pay(spell, power)) {
+                    spell.actionSucceeded = disarm((EntityLivingBase) target, seconds);
+                } else if (world.getTileEntity(pos) instanceof TileEntityMobSpawner
+                        && pay(spell, power)) spell.actionSucceeded = disarmSpawner(world, pos, seconds);
                 break;
             case "transform":
                 transform(caster, target, spell, power, seconds);
+                Entity transformSubject = target instanceof EntityLivingBase ? target : caster;
+                spell.actionSucceeded |= transformSubject != null
+                        && transformSubject.getEntityData().getLong(TRANSFORM_UNTIL) > world.getTotalWorldTime();
                 break;
             case "locate":
-                locate(caster, spell);
+                spell.actionSucceeded |= locate(caster, spell);
                 break;
             case "stash": {
                 boolean openStash = spell.keys != null && "open".equals(spell.keys.get("previous"))
@@ -224,6 +257,7 @@ public final class ChantAdvancedPower {
                         && pay(spell, 5)) {
                     ((EntityPlayer) caster).openGui(WizardryTales.instance, StashGuiHandler.GUI_ID,
                             world, 0, 0, 0);
+                    spell.actionSucceeded = true;
                 }
                 break;
             }
@@ -232,10 +266,14 @@ public final class ChantAdvancedPower {
     }
 
     private static boolean pay(SpellParams spell, double amount) {
-        if (!spell.processingTargetedBlocks) return ChantWorker.useMana(spell.focal, amount, true);
+        if (!spell.processingTargetedBlocks) {
+            return ChantWorker.useMana(spell.focal, amount, true);
+        }
         if (spell.targetedBlocksPaid) return true;
         boolean paid = ChantWorker.useMana(spell.focal, amount, true);
-        if (paid) spell.targetedBlocksPaid = true;
+        if (paid) {
+            spell.targetedBlocksPaid = true;
+        }
         return paid;
     }
 
@@ -247,6 +285,7 @@ public final class ChantAdvancedPower {
         IBlockState state = world.getBlockState(cropPos);
         state.getBlock().dropBlockAsItem(world, cropPos, state, 0);
         world.setBlockState(cropPos, state.getBlock().getDefaultState(), 3);
+        spell.actionSucceeded = true;
     }
 
     private static void grow(World world, EntityLivingBase caster, BlockPos pos, SpellParams spell) {
@@ -269,6 +308,7 @@ public final class ChantAdvancedPower {
                         growthPasses++;
                     } while (growCropFully && growthPasses < 32);
                     world.playEvent(2005, growPos, 0);
+                    spell.actionSucceeded |= growthPasses > 0;
                 }
             }
         }
@@ -285,6 +325,7 @@ public final class ChantAdvancedPower {
                 EntangledEffect.applyAndSyncToTrackers((EntityLivingBase) target,
                         Solver.asTicks(Math.max(1, Math.round(spell.duration.num()))), 2,
                         spell.hasEffects);
+                spell.actionSucceeded = true;
             }
         }
     }
@@ -448,35 +489,67 @@ public final class ChantAdvancedPower {
         return state != null && isMature(state);
     }
 
-    private static void illuminate(World world, BlockPos hit, net.minecraft.util.math.RayTraceResult ray,
-                                   int seconds, boolean enhanced, boolean secondVoiceTheme) {
+    private static boolean placeLight(World world, EntityLivingBase caster, BlockPos hit,
+                                      net.minecraft.util.math.RayTraceResult ray, int seconds, int power,
+                                      boolean enhanced, boolean secondVoiceTheme) {
         BlockPos lightPos = ray != null && ray.typeOfHit == net.minecraft.util.math.RayTraceResult.Type.BLOCK
                 ? hit.offset(ray.sideHit) : hit;
-        BlockPos[] positions = enhanced
-                ? new BlockPos[]{lightPos, lightPos.east(), lightPos.west(), lightPos.north(), lightPos.south()}
-                : new BlockPos[]{lightPos};
-        for (BlockPos pos : positions) {
-            IBlockState state = world.getBlockState(pos);
-            if (!state.getMaterial().isReplaceable() && state.getBlock() != WizardryBlocks.magic_light) continue;
-            if (state.getBlock() != WizardryBlocks.magic_light
-                    && !world.setBlockState(pos, WizardryBlocks.magic_light.getDefaultState(), 3)) continue;
-            TileEntity tile = world.getTileEntity(pos);
-            if (tile instanceof TileEntityTimer) ((TileEntityTimer) tile).setLifetime(Solver.asTicks(seconds));
-            if (secondVoiceTheme) {
-                SecondVoiceWorldRules.markThemedLight(world, pos, seconds);
+        if (!world.isBlockLoaded(lightPos)) return false;
+        IBlockState state = world.getBlockState(lightPos);
+        if (!state.getMaterial().isReplaceable() && state.getBlock() != WizardryBlocks.magic_light) return false;
+        if (state.getBlock() != WizardryBlocks.magic_light
+                && !world.setBlockState(lightPos, WizardryBlocks.magic_light.getDefaultState(), 3)) return false;
+
+        TileEntity tile = world.getTileEntity(lightPos);
+        if (tile instanceof TileEntityTimer) ((TileEntityTimer) tile).setLifetime(Solver.asTicks(seconds));
+        if (secondVoiceTheme) SecondVoiceWorldRules.markThemedLight(world, lightPos, seconds);
+
+        // A single Wizardry Magic Light already emits Minecraft's maximum light
+        // value. Higher power extends its actual lit reach with invisible air
+        // light points; only the one source block gets Wizardry's visible flare.
+        int radius = Math.max(0, Math.min(8, Math.max(1, power) - 1 + (enhanced ? 1 : 0)));
+        if (radius > 0) {
+            int lifetimeTicks = Solver.asTicks(seconds);
+            for (BlockPos offset : lightFieldOffsets(radius)) {
+                BlockPos supportPos = lightPos.add(offset);
+                if (supportPos.equals(lightPos) || !world.isBlockLoaded(supportPos)
+                        || !world.isAirBlock(supportPos) || world.getTileEntity(supportPos) != null) continue;
+                astramusfate.wizardry_tales.api.classes.ITemporaryBlock.placeTemporaryBlock(
+                        caster, world, astramusfate.wizardry_tales.registry.TalesBlocks.chant_light_support,
+                        supportPos, lifetimeTicks, true);
             }
         }
+        return true;
     }
 
-    private static void extinguish(World world, Entity target, BlockPos center, int radius) {
+    /** Returns 26 evenly distributed points on a power-scaled shell. */
+    private static java.util.Set<BlockPos> lightFieldOffsets(int radius) {
+        java.util.Set<BlockPos> offsets = new java.util.LinkedHashSet<>();
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (x == 0 && y == 0 && z == 0) continue;
+                    double length = Math.sqrt(x * x + y * y + z * z);
+                    offsets.add(new BlockPos(Math.round((float) (x * radius / length)),
+                            Math.round((float) (y * radius / length)),
+                            Math.round((float) (z * radius / length))));
+                }
+            }
+        }
+        return offsets;
+    }
+
+    private static boolean extinguish(World world, Entity target, BlockPos center, int radius) {
+        boolean affected = false;
         AxisAlignedBB area = new AxisAlignedBB(center).grow(radius, Math.max(2, radius / 2), radius);
         for (EntityLivingBase entity : world.getEntitiesWithinAABB(EntityLivingBase.class, area)) {
-            if (entity.isBurning()) entity.extinguish();
+            if (entity.isBurning()) { entity.extinguish(); affected = true; }
         }
         if (target instanceof EntityLivingBase && ((EntityLivingBase) target).isBurning()) {
             ((EntityLivingBase) target).extinguish();
+            affected = true;
         }
-        BlockPos.getAllInBox(center.add(-radius, -2, -radius), center.add(radius, 2, radius)).forEach(blockPos -> {
+        for (BlockPos blockPos : BlockPos.getAllInBox(center.add(-radius, -2, -radius), center.add(radius, 2, radius))) {
             IBlockState state = world.getBlockState(blockPos);
             if (state.getBlock() == Blocks.FIRE || BlockChantFire.isChantFire(state)) {
                 if (world.setBlockToAir(blockPos)) {
@@ -487,12 +560,14 @@ public final class ChantAdvancedPower {
                     // boundaries or be overwhelmed by a dense removal batch.
                     IgniteVisualManager.requestBlockLightRefresh(world, blockPos);
                     SecondVoiceWorldRules.releasePersistentFire(world, blockPos);
+                    affected = true;
                 }
             }
-        });
+        }
+        return affected;
     }
 
-    private static void activateField(EntityLivingBase subject, boolean shield, int radius, int seconds,
+    private static void activateField(EntityLivingBase subject, boolean shield, int radius, int power, int seconds,
                                       boolean particles, boolean allowAllies, EntityLivingBase caster) {
         NBTTagCompound data = subject.getEntityData();
         String until = shield ? SHIELD_UNTIL : REFLECT_UNTIL;
@@ -500,20 +575,23 @@ public final class ChantAdvancedPower {
         String fx = shield ? SHIELD_FX : REFLECT_FX;
         data.setLong(until, subject.world.getTotalWorldTime() + seconds * 20L);
         data.setInteger(size, radius);
+        data.setInteger(shield ? SHIELD_POWER : REFLECT_POWER, power);
         data.setBoolean(fx, particles);
+        if (caster != null) data.setUniqueId(shield ? SHIELD_CASTER : REFLECT_CASTER, caster.getUniqueID());
+        else data.removeTag(shield ? SHIELD_CASTER : REFLECT_CASTER);
         if (shield) {
             data.setBoolean(SHIELD_ALLOW_ALLIES, allowAllies);
-            if (allowAllies && caster != null) data.setUniqueId(SHIELD_CASTER, caster.getUniqueID());
-            else data.removeTag(SHIELD_CASTER);
         }
         // The shield and reflect meshes are part of the power itself, not optional FX.
         // `off fx` suppresses the chant's sound and transient cast particles only.
-        updateFieldVisual(subject, radius, seconds, true, !shield, caster);
+        int color = astramusfate.wizardry_tales.chanting.FlyManager.getChantColor(
+                caster instanceof EntityPlayer ? (EntityPlayer) caster : null);
+        updateFieldVisual(subject, radius, seconds, true, !shield, caster, color);
     }
 
     private static void updateFieldVisual(EntityLivingBase subject, int radius, int seconds,
                                           boolean visible, boolean reflectVisual,
-                                          EntityLivingBase caster) {
+                                          EntityLivingBase caster, int color) {
         List<EntityChantShieldVisual> matching = subject.world.getEntitiesWithinAABB(
                 EntityChantShieldVisual.class, subject.getEntityBoundingBox().grow(40.0D));
         EntityChantShieldVisual active = null;
@@ -534,6 +612,7 @@ public final class ChantAdvancedPower {
             active.setShieldOwner(subject);
             active.setRadius(radius);
             active.setCaster(caster);
+            active.setChantColor(color);
             active.setLifetimeTicks(seconds * 20);
             subject.world.spawnEntity(active);
         } else {
@@ -541,6 +620,7 @@ public final class ChantAdvancedPower {
             active.setShieldOwner(subject);
             active.setRadius(radius);
             active.setCaster(caster);
+            active.setChantColor(color);
             active.setLifetimeTicks(seconds * 20);
         }
     }
@@ -558,12 +638,25 @@ public final class ChantAdvancedPower {
         return removed;
     }
 
+    static void showFieldImpact(EntityLivingBase subject, boolean reflectVisual, Vec3d impact) {
+        if (subject == null || subject.world.isRemote || impact == null) return;
+        List<EntityChantShieldVisual> matching = subject.world.getEntitiesWithinAABB(
+                EntityChantShieldVisual.class, subject.getEntityBoundingBox().grow(40.0D));
+        for (EntityChantShieldVisual visual : matching) {
+            if (visual.getShieldOwner() == subject && visual.isReflectVisual() == reflectVisual) {
+                visual.setImpact(impact);
+                return;
+            }
+        }
+    }
+
     public static void tickEntity(EntityLivingBase subject) {
         if (subject.world.isRemote) return;
         NBTTagCompound data = subject.getEntityData();
         long now = subject.world.getTotalWorldTime();
         tickField(subject, data, now, false);
         tickField(subject, data, now, true);
+        astramusfate.wizardry_tales.chanting.LocateManager.tick(subject);
         if (data.hasKey(TRANSFORM_UNTIL)) {
             if (now >= data.getLong(TRANSFORM_UNTIL)) {
                 clearTransform(subject, data);
@@ -583,14 +676,18 @@ public final class ChantAdvancedPower {
         if (target == null || target.world.isRemote) return false;
         NBTTagCompound data = target.getEntityData();
         boolean changed = false;
-        for (String key : new String[]{REFLECT_UNTIL, REFLECT_RADIUS, REFLECT_FX,
-                SHIELD_UNTIL, SHIELD_RADIUS, SHIELD_FX, SHIELD_ALLOW_ALLIES, SHIELD_CASTER}) {
+        for (String key : new String[]{REFLECT_UNTIL, REFLECT_RADIUS, REFLECT_POWER, REFLECT_FX,
+                REFLECT_CASTER,
+                SHIELD_UNTIL, SHIELD_RADIUS, SHIELD_POWER, SHIELD_FX, SHIELD_ALLOW_ALLIES, SHIELD_CASTER}) {
             if (data.hasKey(key)) {
                 data.removeTag(key);
                 changed = true;
             }
         }
         changed |= removeFieldVisuals(target);
+        changed |= astramusfate.wizardry_tales.chanting.LocateManager.cancel(target);
+        changed |= astramusfate.wizardry_tales.chanting.SleepManager.cancel(target);
+        changed |= astramusfate.wizardry_tales.chanting.BlendInManager.cancel(target);
         if (data.hasKey(TRANSFORM_UNTIL)) {
             clearTransform(target, data);
             changed = true;
@@ -718,44 +815,57 @@ public final class ChantAdvancedPower {
         if (now >= data.getLong(untilKey)) {
             data.removeTag(untilKey);
             data.removeTag(shield ? SHIELD_RADIUS : REFLECT_RADIUS);
+            data.removeTag(shield ? SHIELD_POWER : REFLECT_POWER);
             data.removeTag(shield ? SHIELD_FX : REFLECT_FX);
             if (shield) {
                 data.removeTag(SHIELD_ALLOW_ALLIES);
                 data.removeTag(SHIELD_CASTER);
+            } else data.removeTag(REFLECT_CASTER);
+            removeFieldVisual(subject, !shield);
+            return;
+        }
+        String casterKey = shield ? SHIELD_CASTER : REFLECT_CASTER;
+        EntityLivingBase fieldCaster = null;
+        if (data.hasUniqueId(casterKey)) {
+            UUID casterId = data.getUniqueId(casterKey);
+            fieldCaster = subject.world.getPlayerEntityByUUID(casterId);
+            if (fieldCaster == null) {
+                for (Entity entity : subject.world.loadedEntityList) {
+                    if (casterId.equals(entity.getUniqueID()) && entity instanceof EntityLivingBase) {
+                        fieldCaster = (EntityLivingBase) entity;
+                        break;
+                    }
+                }
             }
+        }
+        String fieldPower = shield ? "shield" : "reflect";
+        if (ChantingCodex.isPowerDisabled(fieldPower)
+                || Tales.chanting.antiChantingEnabled
+                && (astramusfate.wizardry_tales.suppression.AntiMagicFieldRegistry.blocksChanting(
+                        subject.world, subject.getPosition())
+                || astramusfate.wizardry_tales.suppression.ChantingSuppression.blocksCast(subject.world,
+                        fieldCaster, subject, subject.getPosition(), java.util.Collections.singletonList(fieldPower)))) {
+            data.removeTag(untilKey);
+            data.removeTag(shield ? SHIELD_RADIUS : REFLECT_RADIUS);
+            data.removeTag(shield ? SHIELD_POWER : REFLECT_POWER);
+            data.removeTag(shield ? SHIELD_FX : REFLECT_FX);
+            if (shield) {
+                data.removeTag(SHIELD_ALLOW_ALLIES);
+                data.removeTag(SHIELD_CASTER);
+            } else data.removeTag(REFLECT_CASTER);
+            removeFieldVisual(subject, !shield);
             return;
         }
         int radius = Math.max(1, data.getInteger(shield ? SHIELD_RADIUS : REFLECT_RADIUS));
-        boolean allowAllies = shield && data.getBoolean(SHIELD_ALLOW_ALLIES);
-        EntityLivingBase allyReference = allowAllies ? findShieldCaster(subject.world, data) : null;
-        AxisAlignedBB area = subject.getEntityBoundingBox().grow(radius + 2.0D);
-        for (Entity moving : subject.world.getEntitiesWithinAABB(Entity.class, area)) {
-            if (moving == subject) continue;
-            if (isDeflectable(moving, shield)) {
-                deflectFromField(subject, moving);
-                continue;
-            }
-            if (!shield || !shouldBeStoppedByShield(moving, allyReference, allowAllies)) continue;
-            stopAtShieldBoundary(subject, moving, radius);
+        astramusfate.wizardry_tales.chanting.DefensiveMagicManager.interceptNearField(subject, radius, shield);
+    }
+
+    private static void removeFieldVisual(EntityLivingBase subject, boolean reflectVisual) {
+        List<EntityChantShieldVisual> matching = subject.world.getEntitiesWithinAABB(
+                EntityChantShieldVisual.class, subject.getEntityBoundingBox().grow(40.0D));
+        for (EntityChantShieldVisual visual : matching) {
+            if (visual.getShieldOwner() == subject && visual.isReflectVisual() == reflectVisual) visual.setDead();
         }
-    }
-
-    private static void deflectFromField(EntityLivingBase subject, Entity moving) {
-        Vec3d outward = moving.getPositionVector().subtract(subject.getPositionVector()).normalize();
-        if (outward.lengthSquared() < 0.001) outward = new Vec3d(0, 1, 0);
-        double speed = Math.max(0.6, Math.sqrt(moving.motionX * moving.motionX
-                + moving.motionY * moving.motionY + moving.motionZ * moving.motionZ));
-        moving.motionX = outward.x * speed;
-        moving.motionY = outward.y * speed + 0.15;
-        moving.motionZ = outward.z * speed;
-        moving.velocityChanged = true;
-    }
-
-    private static boolean shouldBeStoppedByShield(Entity entity, EntityLivingBase allyReference,
-                                                   boolean allowAllies) {
-        if (!allowAllies || !(entity instanceof EntityLivingBase) || allyReference == null) return true;
-        EntityLivingBase living = (EntityLivingBase) entity;
-        return living != allyReference && !AllyDesignationSystem.isAllied(allyReference, living);
     }
 
     private static EntityLivingBase findShieldCaster(World world, NBTTagCompound data) {
@@ -771,65 +881,7 @@ public final class ChantAdvancedPower {
         return null;
     }
 
-    private static void stopAtShieldBoundary(EntityLivingBase subject, Entity moving, int radius) {
-        double centerX = subject.posX;
-        double centerY = subject.posY + subject.height * 0.5D;
-        double centerZ = subject.posZ;
-        double movingCenterY = moving.posY + moving.height * 0.5D;
-        double dx = moving.posX - centerX;
-        double dy = movingCenterY - centerY;
-        double dz = moving.posZ - centerZ;
-        double distanceSq = dx * dx + dy * dy + dz * dz;
-        double collisionRadius = radius + Math.max(0.35D, moving.width * 0.5D);
-        double limitSq = collisionRadius * collisionRadius;
-
-        double nextX = moving.posX + moving.motionX;
-        double nextY = movingCenterY + moving.motionY;
-        double nextZ = moving.posZ + moving.motionZ;
-        double nextDx = nextX - centerX;
-        double nextDy = nextY - centerY;
-        double nextDz = nextZ - centerZ;
-        if (distanceSq > limitSq && nextDx * nextDx + nextDy * nextDy + nextDz * nextDz > limitSq) return;
-
-        double distance = Math.sqrt(distanceSq);
-        if (distance < 0.001D) {
-            dx = -moving.motionX;
-            dy = -moving.motionY;
-            dz = -moving.motionZ;
-            distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (distance < 0.001D) {
-                dx = 1.0D;
-                dy = 0.0D;
-                dz = 0.0D;
-                distance = 1.0D;
-            }
-        }
-
-        double nx = dx / distance;
-        double ny = dy / distance;
-        double nz = dz / distance;
-        double targetDistance = collisionRadius + 0.08D;
-        moving.setPosition(centerX + nx * targetDistance,
-                centerY + ny * targetDistance - moving.height * 0.5D,
-                centerZ + nz * targetDistance);
-
-        double radialMotion = moving.motionX * nx + moving.motionY * ny + moving.motionZ * nz;
-        if (radialMotion < 0.0D) {
-            moving.motionX -= 2.0D * radialMotion * nx;
-            moving.motionY -= 2.0D * radialMotion * ny;
-            moving.motionZ -= 2.0D * radialMotion * nz;
-        }
-        moving.velocityChanged = true;
-        if (moving instanceof EntityPlayerMP) {
-            ((EntityPlayerMP) moving).connection.sendPacket(new SPacketEntityVelocity(moving));
-        }
-    }
-
-    private static boolean isDeflectable(Entity entity, boolean shield) {
-        return entity instanceof IProjectile || (shield && (entity instanceof EntityTNTPrimed || entity instanceof EntityFallingBlock));
-    }
-
-    private static void disarm(EntityLivingBase target, int seconds) {
+    private static boolean disarm(EntityLivingBase target, int seconds) {
         NBTTagCompound data = target.getEntityData();
         if (!data.hasKey(DISARM_ITEMS)) {
             NBTTagList saved = new NBTTagList();
@@ -843,10 +895,11 @@ public final class ChantAdvancedPower {
                 saved.appendTag(item);
                 target.setItemStackToSlot(slot, net.minecraft.item.ItemStack.EMPTY);
             }
-            if (saved.tagCount() == 0) return;
+            if (saved.tagCount() == 0) return false;
             data.setTag(DISARM_ITEMS, saved);
         }
         data.setLong(DISARM_UNTIL, target.world.getTotalWorldTime() + seconds * 20L);
+        return true;
     }
 
     private static void restoreDisarm(EntityLivingBase target, NBTTagCompound data) {
@@ -863,9 +916,9 @@ public final class ChantAdvancedPower {
         data.removeTag(DISARM_UNTIL);
     }
 
-    private static void disarmSpawner(World world, BlockPos pos, int seconds) {
+    private static boolean disarmSpawner(World world, BlockPos pos, int seconds) {
         TileEntity tile = world.getTileEntity(pos);
-        if (!(tile instanceof TileEntityMobSpawner)) return;
+        if (!(tile instanceof TileEntityMobSpawner)) return false;
         TileEntityMobSpawner spawner = (TileEntityMobSpawner) tile;
         NBTTagCompound data = tile.getTileData();
         if (!data.hasKey(SPAWNER_DELAY)) {
@@ -877,6 +930,7 @@ public final class ChantAdvancedPower {
         state.setShort("Delay", (short) 32767);
         spawner.readFromNBT(state);
         tile.markDirty();
+        return true;
     }
 
     private static void defuseTnt(EntityTNTPrimed tnt) {
@@ -985,24 +1039,7 @@ public final class ChantAdvancedPower {
     public static void tickWorld(World world) {
         if (world.isRemote) return;
         tickStasis(world);
-        synchronized (CAGES) {
-            List<TimedCage> cages = CAGES.get(world);
-            if (cages != null) {
-                Iterator<TimedCage> iterator = cages.iterator();
-                while (iterator.hasNext()) {
-                    TimedCage cage = iterator.next();
-                    if (world.getTotalWorldTime() < cage.expires) continue;
-                    for (BlockPos pos : cage.positions) {
-                        Block block = world.getBlockState(pos).getBlock();
-                        if (block == Blocks.IRON_BARS || block == Blocks.STONEBRICK || block == Blocks.OBSIDIAN) {
-                            world.setBlockToAir(pos);
-                        }
-                    }
-                    iterator.remove();
-                }
-                if (cages.isEmpty()) CAGES.remove(world);
-            }
-        }
+        astramusfate.wizardry_tales.chanting.BarricadeManager.tickWorld(world);
         // Timed spawner restoration is not tick-sensitive. Scan once per second and walk
         // the server-owned list directly instead of allocating a copy every world tick.
         if (world.getTotalWorldTime() % 20L != 0L) return;
@@ -1018,62 +1055,6 @@ public final class ChantAdvancedPower {
             data.removeTag(SPAWNER_UNTIL);
             data.removeTag(SPAWNER_DELAY);
             tile.markDirty();
-        }
-    }
-
-    private static void cageEntity(World world, Entity target, int radius, int seconds, boolean obsidianFrame) {
-        BlockPos center = target.getPosition();
-        int half = Math.max(1, radius - 1);
-        BlockPos base = new BlockPos(center.getX() - half, center.getY(), center.getZ() - half);
-        List<BlockPos> placed = new ArrayList<>();
-        int width = half * 2;
-        for (int y = 0; y <= 3; y++) {
-            for (int x = 0; x <= width; x++) {
-                for (int z = 0; z <= width; z++) {
-                    boolean outer = x == 0 || x == width || z == 0 || z == width;
-                    if (y == 0 && !outer) continue;
-                    if (y > 0 && y < 3 && !outer) continue;
-                    BlockPos pos = base.add(x, y, z);
-                    if (!world.getBlockState(pos).getMaterial().isReplaceable()) continue;
-                    Block block = y == 3 || y == 0
-                            || outer && (x == 0 || x == width) && (z == 0 || z == width)
-                            ? (obsidianFrame ? Blocks.OBSIDIAN : Blocks.STONEBRICK) : Blocks.IRON_BARS;
-                    if (world.setBlockState(pos, block.getDefaultState(), 3)) placed.add(pos.toImmutable());
-                }
-            }
-        }
-        trackTemporaryBlocks(world, placed, seconds);
-    }
-
-    private static void barricadeBlock(World world, EntityLivingBase caster, BlockPos hit,
-                                       RayTraceResult ray, int size, int seconds, boolean obsidianFrame) {
-        EnumFacing towardsCaster = EnumFacing.fromAngle(caster == null ? 0 : caster.rotationYaw).getOpposite();
-        BlockPos plane = hit.offset(towardsCaster);
-        boolean widthAlongX = towardsCaster.getAxis() == EnumFacing.Axis.Z;
-        int halfWidth = size;
-        int height = size * 2 + 1;
-        int bottomY = ray != null && ray.sideHit == EnumFacing.UP ? hit.getY() + 1 : hit.getY() - size;
-        List<BlockPos> placed = new ArrayList<>();
-        for (int y = 0; y < height; y++) {
-            for (int offset = -halfWidth; offset <= halfWidth; offset++) {
-                boolean frame = y == 0 || y == height - 1 || offset == -halfWidth || offset == halfWidth;
-                BlockPos pos = widthAlongX
-                        ? new BlockPos(plane.getX() + offset, bottomY + y, plane.getZ())
-                        : new BlockPos(plane.getX(), bottomY + y, plane.getZ() + offset);
-                if (!world.getBlockState(pos).getMaterial().isReplaceable()) continue;
-                Block block = frame ? (obsidianFrame ? Blocks.OBSIDIAN : Blocks.STONEBRICK) : Blocks.IRON_BARS;
-                if (world.setBlockState(pos, block.getDefaultState(), 3)) placed.add(pos.toImmutable());
-            }
-        }
-        trackTemporaryBlocks(world, placed, seconds);
-    }
-
-    private static void trackTemporaryBlocks(World world, List<BlockPos> placed, int seconds) {
-        if (!placed.isEmpty()) {
-            synchronized (CAGES) {
-                CAGES.computeIfAbsent(world, key -> new ArrayList<>()).add(
-                        new TimedCage(placed, world.getTotalWorldTime() + seconds * 20L));
-            }
         }
     }
 
@@ -1284,8 +1265,8 @@ public final class ChantAdvancedPower {
         return null;
     }
 
-    private static void locate(EntityLivingBase caster, SpellParams spell) {
-        if (!(caster instanceof EntityPlayer) || spell.keys == null) return;
+    private static boolean locate(EntityLivingBase caster, SpellParams spell) {
+        if (!(caster instanceof EntityPlayer) || spell.keys == null) return false;
         String type = spell.keys.get("next");
         String query = spell.keys.get("next2");
         if (type == null) type = "";
@@ -1298,43 +1279,53 @@ public final class ChantAdvancedPower {
             query = type;
             type = "player";
         }
+        int range = Math.max(1, Math.min(512, Math.round(spell.range.num())));
+        int duration = Math.max(1, Math.min(3600, Math.round(spell.duration.num())));
+        int power = Math.max(1, Math.min(100, Math.round(spell.potency.num())));
 
         if (spell.focal instanceof EntityCircleAreaOnceCast
                 && ("player".equalsIgnoreCase(type) || "mob".equalsIgnoreCase(type))) {
             Entity found = spell.target;
             if ("player".equalsIgnoreCase(type) && found instanceof EntityPlayer
                     && found != caster && (query.isEmpty() || found.getName().equalsIgnoreCase(query))) {
-                if (pay(spell, 10)) sendLocatedEntity(caster, found);
+                if (found.getDistanceSq(caster) <= (double) range * range && pay(spell, 10)) {
+                    return astramusfate.wizardry_tales.chanting.LocateManager.track(caster, found,
+                            found.getName(), range, duration, power);
+                }
             } else if ("mob".equalsIgnoreCase(type) && found instanceof EntityLivingBase
                     && !(found instanceof EntityPlayer) && matchesMob(found, query)) {
-                if (pay(spell, 5)) sendLocatedEntity(caster, found);
+                if (found.getDistanceSq(caster) <= (double) range * range && pay(spell, 5)) {
+                    return astramusfate.wizardry_tales.chanting.LocateManager.track(caster, found,
+                            found.getName(), range, duration, power);
+                }
             }
-            return;
+            return false;
         }
 
         if (type.equalsIgnoreCase("player")) {
             if (query.isEmpty()) {
                 caster.sendMessage(new net.minecraft.util.text.TextComponentString(
                         "Use 'locate player <name>' or pair 'locate player' with shape area."));
-                return;
+                return false;
             }
-            if (!pay(spell, 50) || caster.world.getMinecraftServer() == null) return;
+            if (caster.world.getMinecraftServer() == null) return false;
             EntityPlayer found = caster.world.getMinecraftServer().getPlayerList().getPlayerByUsername(query);
-            if (found == null) {
-                caster.sendMessage(new net.minecraft.util.text.TextComponentString("Player is not online."));
-                return;
+            if (found == null || found.dimension != caster.dimension
+                    || found.getDistanceSq(caster) > (double) range * range) {
+                caster.sendMessage(new net.minecraft.util.text.TextComponentString(
+                        "No player named " + query + " is within Locate range in this dimension."));
+                return false;
             }
-            sendLocatedEntity(caster, found);
+            return pay(spell, 25) && astramusfate.wizardry_tales.chanting.LocateManager.track(
+                    caster, found, found.getName(), range, duration, power);
         } else if (type.equalsIgnoreCase("mob")) {
             if (query.isEmpty()) {
                 caster.sendMessage(new net.minecraft.util.text.TextComponentString(
                         "Use 'locate mob <name>' or pair 'locate mob' with shape area."));
-                return;
+                return false;
             }
-            if (!pay(spell, 30)) return;
             Entity nearest = null;
             double nearestDistance = Double.MAX_VALUE;
-            double range = Math.max(16, spell.range.num());
             AxisAlignedBB box = caster.getEntityBoundingBox().grow(range);
             for (Entity entity : caster.world.getEntitiesWithinAABB(Entity.class, box)) {
                 if (!(entity instanceof EntityLivingBase) || entity instanceof EntityPlayer) continue;
@@ -1343,13 +1334,14 @@ public final class ChantAdvancedPower {
                 if (distance < nearestDistance) { nearest = entity; nearestDistance = distance; }
             }
             if (nearest == null) caster.sendMessage(new net.minecraft.util.text.TextComponentString("No nearby mob named " + query + " was found."));
-            else sendLocatedEntity(caster, nearest);
+            else return pay(spell, 15) && astramusfate.wizardry_tales.chanting.LocateManager.track(
+                    caster, nearest, nearest.getName(), range, duration, power);
+            return false;
         } else if (type.equalsIgnoreCase("biome")) {
             if (query.isEmpty()) {
                 caster.sendMessage(new net.minecraft.util.text.TextComponentString("Specify a biome name to locate."));
-                return;
+                return false;
             }
-            if (!pay(spell, 40)) return;
             List<net.minecraft.world.biome.Biome> matches = new ArrayList<>();
             for (ResourceLocation key : net.minecraft.world.biome.Biome.REGISTRY.getKeys()) {
                 net.minecraft.world.biome.Biome biome = net.minecraft.world.biome.Biome.REGISTRY.getObject(key);
@@ -1358,11 +1350,15 @@ public final class ChantAdvancedPower {
             }
             BlockPos origin = caster.getPosition();
             BlockPos found = matches.isEmpty() ? null : caster.world.getBiomeProvider().findBiomePosition(
-                    origin.getX(), origin.getZ(), Math.max(64, (int) (spell.range.num() * 16)), matches, caster.world.rand);
+                    origin.getX(), origin.getZ(), range, matches, caster.world.rand);
             if (found == null) caster.sendMessage(new net.minecraft.util.text.TextComponentString("Could not find biome " + query + " nearby."));
-            else caster.sendMessage(new net.minecraft.util.text.TextComponentString("Located biome " + query + " near "
-                    + found.getX() + ", " + found.getY() + ", " + found.getZ() + " in dimension " + caster.dimension + "."));
+            else {
+                return pay(spell, 20) && astramusfate.wizardry_tales.chanting.LocateManager.trackPosition(
+                        caster, found, "biome " + query, range, duration, power);
+            }
+            return false;
         }
+        return false;
     }
 
     private static boolean matchesMob(Entity entity, String query) {
@@ -1374,15 +1370,4 @@ public final class ChantAdvancedPower {
                 || entity.getName().equalsIgnoreCase(query);
     }
 
-    private static void sendLocatedEntity(EntityLivingBase caster, Entity found) {
-        caster.sendMessage(new net.minecraft.util.text.TextComponentString("Located " + found.getName() + " at "
-                + (int) found.posX + ", " + (int) found.posY + ", " + (int) found.posZ + " in dimension "
-                + found.dimension + "."));
-    }
-
-    private static final class TimedCage {
-        final List<BlockPos> positions;
-        final long expires;
-        TimedCage(List<BlockPos> positions, long expires) { this.positions = positions; this.expires = expires; }
-    }
 }

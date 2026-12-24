@@ -51,7 +51,7 @@ public final class PacketSkillTreeAction implements IMessage {
                     }
                 } else if (message.action == RESET) {
                     if (!ChantSkillTree.reset(player)) {
-                        player.sendMessage(new TextComponentString("Your skill tree could not be reset. Check the reset setting and required XP levels."));
+                        player.sendMessage(new TextComponentString("Your skill tree could not be reset. Check the reset setting."));
                         ChantSkillTree.sync(player);
                     }
                 }

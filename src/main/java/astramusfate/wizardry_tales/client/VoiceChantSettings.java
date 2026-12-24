@@ -1,5 +1,6 @@
 package astramusfate.wizardry_tales.client;
 
+import astramusfate.wizardry_tales.chanting.ChantTheme;
 import net.minecraft.client.Minecraft;
 
 import java.io.File;
@@ -7,10 +8,9 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.Properties;
 
-/** Client-local voice preferences. No microphone setting is synchronized to a server. */
+/** Client-local voice preferences; only the selected Chanting color syncs for effect visuals. */
 public final class VoiceChantSettings {
     public static final String DEFAULT_MODEL_PATH = "config/vosk-model-small-en-us-0.15";
-
     private static final Properties VALUES = new Properties();
     private static boolean loaded;
 
@@ -29,8 +29,8 @@ public final class VoiceChantSettings {
     public static boolean thirdPersonAnimation = true;
     public static boolean magicCircle = true;
     /** Shared client-side tint for Chanting visuals that use the default magic color. */
-    public static int chantColor = 0xF1A400;
-    public static int circleColor = 0xF1A400;
+    public static int chantColor = ChantTheme.GOLD;
+    public static int circleColor = ChantTheme.GOLD;
     public static float circleDiameter = 0.78F;
     public static float circleDistance = 0.15F;
     public static float circleOpacity = 0.88F;
@@ -176,6 +176,10 @@ public final class VoiceChantSettings {
         load();
         chantColor = color & 0xFFFFFF;
         circleColor = chantColor;
+        if (Minecraft.getMinecraft().getConnection() != null) {
+            astramusfate.wizardry_tales.data.PacketMagic.net.sendToServer(
+                    new astramusfate.wizardry_tales.data.packets.PacketChantColor(chantColor));
+        }
     }
 
     private static float clamp(float value, float min, float max) {

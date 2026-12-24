@@ -51,6 +51,7 @@ public final class ChantPowerEvents {
         if (!entity.world.isRemote && entity instanceof EntityPlayer) {
             ChantPower.restoreExpiredEnchantments((EntityPlayer) entity);
         }
+        BlendInManager.tick(entity);
         if (!entity.world.isRemote && entity.getEntityData().hasKey(ChantPower.SILENCE_UNTIL)
                 && entity.getEntityData().getLong(ChantPower.SILENCE_UNTIL) <= entity.world.getTotalWorldTime()) {
             entity.setSilent(entity.getEntityData().getBoolean(ChantPower.SILENCE_WAS_SILENT));

@@ -283,7 +283,7 @@ public final class DisguiseManager {
         connection.setInstanceFollowRedirects(false);
         connection.setUseCaches(false);
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("User-Agent", "WizardryTales/3.1.2 Minecraft/1.12.2");
+        connection.setRequestProperty("User-Agent", "WizardryTales/3.1.3 Minecraft/1.12.2");
         try {
             int status = connection.getResponseCode();
             if (allowNoContent && status == HttpURLConnection.HTTP_NO_CONTENT) return null;

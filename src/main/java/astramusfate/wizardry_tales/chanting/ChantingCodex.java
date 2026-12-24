@@ -97,6 +97,7 @@ public final class ChantingCodex {
         add(Category.POWERS, "explode", "Explode", "Creates an explosion at the target.", "Damage enemies or clear a small area.", "mana, shape block, explode", Match.POWER, "explode");
         add(Category.POWERS, "thunder", "Thunder", "Summons lightning at the target.", "Strike a creature or a point in the world.", "mana, shape entity, thunder", Match.POWER, "thunder");
         add(Category.POWERS, "freeze", "Freeze", "Freezes living targets and compatible liquids. On solid blocks, it creates temporary crystalline frost that weakens the surface without changing the block's original properties.", "Freeze a target, reshape a liquid surface, or coat solid blocks in frost. Block coating scales with potency and duration; cobwebs, air, fire, portals, liquids and configured blacklist entries are excluded. Fortified blocks keep their mining protection. Undo Magic removes a coating; Telepathy reports its potency, time remaining and hardness change.", "mana, shape block, freeze, potency 3, duration 60", Match.POWER, "freeze");
+        add(Category.POWERS, "fly", "Fly", "Grants temporary magical flight to yourself or an aimed player. On the ground, W walks and Space takes off. In the air, Space ascends and Shift descends; W accelerates a glide, where looking up creates lift, looking level glides down, and looking down dives. A and D strafe; S brakes. Releasing W returns you toward a hover. Flight speed scales with power, while duration controls how long the wings remain.", "Walk normally after landing; press Space to take off again. Other players see your unfolding, moving and fading wings in your selected Chanting color. Undo Magic ends flight.", "mana, shape me, power 4, duration 30, fly", Match.POWER, "fly");
         add(Category.POWERS, "break", "Break", "Instantly breaks supported blocks. Bedrock and command blocks are protected; obsidian needs power 3.", "Remove a block without mining tools.", "mana, power 3, shape block, break", Match.POWER, "break");
         add(Category.POWERS, "repair", "Repair", "Restores durability to the held item.", "Keep valuable tools and equipment in use.", "mana, repair", Match.POWER, "repair");
         add(Category.POWERS, "rust", "Rust", "Removes durability from the target's held item.", "Disarm an opponent by wearing down their equipment.", "mana, shape entity, rust", Match.POWER, "rust");
@@ -108,27 +109,28 @@ public final class ChantingCodex {
         add(Category.POWERS, "spill", "Spill", "Places a source block of a registered fluid, including modded fluids.", "Create or redirect fluid at a selected location.", "mana, shape block, spill water", Match.POWER, "spill");
         add(Category.POWERS, "color", "Color", "Changes the color of sheep or vanilla blocks that support dye colors.", "Recolor sheep, wool, carpets, and other colorable blocks.", "mana, color blue, shape entity", Match.POWER, "color", "colour");
         add(Category.POWERS, "disguise", "Disguise", "Changes the caster's displayed identity and skin.", "Take on another player's appearance.", "mana, disguise as Notch", Match.POWER, "disguise");
+        add(Category.POWERS, "blend_in", "Blend In", "Disguises the caster as the visible block beneath them, updating as they walk across different blocks.", "Hide in the surroundings by taking on the appearance of the surface block you stand on.", "mana, blend in, duration 30", Match.POWER, "blend", "blend in");
         add(Category.POWERS, "enchant", "Enchant", "Temporarily enchants the held item.", "Add a short-lived enchantment when it is needed.", "mana, enchant sharpness", Match.POWER, "enchant");
         add(Category.POWERS, "harvest", "Harvest", "Automatically harvests mature crops in the target area.", "Gather ready crops efficiently.", "mana, shape zone, harvest", Match.POWER, "harvest");
         add(Category.POWERS, "grow", "Grow", "Advances the growth of targeted crops.", "Help one crop or a whole patch mature sooner.", "mana, shape zone, grow", Match.POWER, "grow");
-        add(Category.POWERS, "illuminate", "Illuminate", "Creates temporary magical light without placing a torch.", "Light a dark area without changing the blocks.", "mana, illuminate", Match.POWER, "illuminate");
-        add(Category.POWERS, "reflect", "Reflect", "Deflects incoming projectiles around the target.", "Protect yourself or an ally from ranged attacks.", "mana, duration 10, reflect", Match.POWER, "reflect");
+        add(Category.POWERS, "light", "Light", "Creates temporary magical light without placing a torch. Higher Power illuminates a larger sphere around the selected light source.", "Light a wider area by increasing Power.", "mana, power 4, shape block, light", Match.POWER, "light", "illuminate");
+        add(Category.POWERS, "reflect", "Reflect", "Changes the trajectory of compatible incoming projectiles. Hostile Chanting Beam pulses are disrupted at the field.", "Turn an incoming projectile back along a reflected path or interrupt a hostile beam.", "mana, shape me, power 4, duration 10, reflect", Match.POWER, "reflect");
         add(Category.POWERS, "extinguish", "Extinguish", "Puts out fires and removes nearby fire blocks.", "Stop burning and clear nearby flames.", "mana, shape block, extinguish", Match.POWER, "extinguish");
-        add(Category.POWERS, "shield", "Shield", "Creates a forcefield that deflects projectiles and falling blocks.", "Protect an area from incoming hazards.", "mana, size 4, lifetime 10, shield", Match.POWER, "shield");
-        add(Category.POWERS, "barricade", "Barricade", "Builds a compact barrier or cages a targeted creature. Duration or lifetime sets how long it remains.", "Block a passage or briefly contain a threat.", "mana, shape block, duration 15, barricade", Match.POWER, "barricade");
+        add(Category.POWERS, "shield", "Shield", "Creates a magical barrier that reduces or blocks supported incoming attacks while active.", "Protect yourself or an ally against projectiles and magical attacks.", "mana, shape me, power 4, duration 10, shield", Match.POWER, "shield");
+        add(Category.POWERS, "barricade", "Barricade", "Rearranges eligible surrounding physical blocks into a temporary wall or rounded dome enclosure and returns them when it expires where possible. Entity cages draw material from around the target.", "Raise a wall or enclose a creature using nearby environmental materials.", "mana, shape entity, barricade", Match.POWER, "barricade");
         add(Category.POWERS, "fortify", "Fortify", "Temporarily protects targeted blocks from explosions and player mining.", "Protect a structure before a blast or while under attack.", "mana, size 5, duration 60, shape zone, fortify", Match.POWER, "fortify");
         add(Category.POWERS, "restore", "Restore", "Repairs recorded environmental block damage over time, including explosions, modded destruction, fluids, crops, and fire. It never restores entities.", "Keep repairing recorded damage throughout a selected area while preserving unrelated player edits.", "Mana, duration 10, size 10, shape zone, restore", Match.POWER, "restore", "repair explosion");
         add(Category.POWERS, "resurrect", "Resurrect", "Revives the nearest recorded non-player mob death near the targeted position, regardless of its cause of death. Revived mobs do not drop items or XP when they die again. Also accepts 'ressurect' and 'revive'.", "Bring back a mob lost to combat or the environment.", "mana, set range 30, shape block, resurrect", Match.POWER, "resurrect", "ressurect", "revive");
         add(Category.POWERS, "disarm", "Disarm", "Temporarily disables a mob spawner or disarms an enemy.", "Stop a spawner or prevent an enemy from using a weapon.", "mana, shape entity, duration 10, disarm", Match.POWER, "disarm");
         add(Category.POWERS, "transform", "Transform", "Temporarily changes the target's appearance to another creature. Flying forms also grant flight.", "Take on another creature's appearance; use a flying form to fly.", "mana, shape entity, transform cow", Match.POWER, "transform");
-        add(Category.POWERS, "locate", "Locate", "Finds a player, biome, or creature and reports its position.", "Track a destination or nearby creature.", "mana, locate biome forest", Match.POWER, "locate", "locateplayer", "findplayer");
+        add(Category.POWERS, "locate", "Locate", "Finds a player, biome, or creature within the chosen range and gives approximate direction and distance while the tracking duration remains active.", "Follow a directional clue to a nearby destination or creature.", "mana, range 128, duration 30, power 4, locate mob zombie", Match.POWER, "locate", "locateplayer", "findplayer");
         add(Category.POWERS, "stash", "Open Stash", "Opens your private extra inventory.", "Carry additional items without placing a chest.", "mana, open stash", Match.POWER, "stash");
         add(Category.POWERS, "sense", "Sense", "Marks nearby ores, containers, and blocks with a right-click action through walls for a short time.", "Find useful resources and interactive blocks without breaking or activating them.", "mana, set range 20, duration 10, sense", Match.POWER, "sense");
         add(Category.POWERS, "telepathy", "Telepathy", "Inspects a visible entity or block and opens a sanitized snapshot of its available gameplay information.", "Use shape entity or shape block. Details may include attributes, effects, equipment, permitted inventories, mod capabilities and recorded block history. Player details require consent or operator access.", "mana, shape entity, telepathy; mana, shape block, telepathy", Match.POWER, "telepathy");
         add(Category.POWERS, "telekinesis", "Telekinesis", "Maintains magical control over one visible entity or a movable non-TileEntity block. H releases; J places a held block.", "Use shape entity or shape block. Move the target through space; the mouse wheel adjusts distance and sneaking enables slower positioning. TileEntity blocks are currently rejected for safe inventory handling.", "mana, shape entity, duration 30, telekinesis", Match.POWER, "telekinesis");
         add(Category.POWERS, "stasis", "Stasis", "Temporarily arrests the movement of targeted non-player entities. Players are unaffected.", "Use shape entity for one target or shape area for nearby mobs, dropped items, boats, projectiles, and other entities. Duration sets the effect length.", "mana, shape entity, duration 10, stasis", Match.POWER, "stasis");
         add(Category.POWERS, "tool", "Tool", "Uses a virtual vanilla tool to perform its normal action on the selected block or creature; your held item is left alone. Name the tool after the power, such as hoe, shears, diamond_pickaxe, or flint_and_steel.", "Till dirt, shear sheep, or use a supported tool action at range.", "mana, shape block, tool hoe", Match.POWER, "tool", "use tool");
-        add(Category.POWERS, "portal", "Portal", "Creates a temporary paired portal at the aimed block. Use portal X Y Z for a chosen destination, or portal dim <id> for a random safe destination near that dimension's spawn. With coordinates, add change dim <id> to select another dimension. Unsafe destinations move to a nearby safe floor or the dimension spawn. Destinations in the End always use a safe floor on the central island, even when coordinates are supplied.", "Move entities and projectiles through a temporary paired portal.", "mana, shape block, portal dim -1", Match.POWER, "portal");
+        add(Category.POWERS, "portal", "Portal", "Cast portal twice to connect two endpoints. Without an explicit target shape, each endpoint follows your aim and can hang in open air; a block hit uses its surface. Range sets the aim distance (4 blocks by default, up to 128). Use shape block to require a block surface or shape entity to place it on an aimed entity. Add portal X Y Z for a chosen destination, or portal dim <id> for a random safe destination near that dimension's spawn. With coordinates, add change dim <id> to select another dimension. Unsafe destinations move to a nearby safe floor or the dimension spawn. Destinations in the End always use a safe floor on the central island, even when coordinates are supplied.", "Move entities and projectiles through a temporary paired portal.", "mana, range 40, portal dim -1", Match.POWER, "portal");
         add(Category.POWERS, "attack", "Attack", "Deals magical damage to the target; more power deals more damage.", "Damage an enemy from a distance.", "mana, shape entity, power 5, attack", Match.POWER, "attack");
         add(Category.POWERS, "heal", "Heal", "Restores health to the target.", "Recover from injuries.", "mana, shape entity, heal", Match.POWER, "heal", "healing");
         add(Category.POWERS, "saturate", "Saturate", "Restores hunger to the target.", "Recover food when supplies are low.", "mana, saturate", Match.POWER, "saturate");
@@ -148,7 +150,7 @@ public final class ChantingCodex {
         add(Category.POWERS, "create", "Create", "Creates an item by registry name.", "Conjure a permitted item directly.", "mana, create diamond_axe", Match.POWER, "create", "conjure");
         add(Category.POWERS, "replica", "Replica", "Replicates a known spell or permitted object.", "Repeat a known magical effect.", "mana, replica magic_missile", Match.POWER, "replica", "replicate");
         add(Category.POWERS, "summon", "Summon", "Calls a creature or magical construct to the target area.", "Create a temporary helper or companion.", "Mana, lifetime 10, health 20, power 2, summon zombie_minion", Match.POWER, "summon");
-        add(Category.POWERS, "show_potions", "Show Potions", "Lists the target's active potion effects in chat.", "Inspect active effects without opening a status screen.", "mana, shape entity, show potions", Match.POWER, "show potions");
+        add(Category.POWERS, "sleep", "Sleep", "Temporarily puts a creature to sleep. Right-click it with an empty hand to levitate and carry it until it wakes or its sleep expires.", "Quiet a creature and magically move it to another place.", "mana, shape entity, duration 30, sleep", Match.POWER, "sleep");
 
         add(Category.SHAPES, "entity", "Entity", "Targets the entity you are looking at.", "Aim a chant at one creature or player.", "mana, shape entity, ignite", Match.SHAPE, "entity", "entities");
         add(Category.SHAPES, "block", "Block", "Targets the block you are looking at.", "Use a chant on a single block.", "mana, shape block, freeze", Match.SHAPE, "block", "blocks");
@@ -216,13 +218,13 @@ public final class ChantingCodex {
     private static Difficulty difficultyFor(String featureId) {
         String id = featureId.substring(featureId.indexOf('.') + 1);
         if (featureId.startsWith("powers.")) {
-            if (isOneOfId(id, "restore", "resurrect", "change_dimension")) return Difficulty.MASTER;
+            if (isOneOfId(id, "restore", "resurrect", "change_dimension", "portal", "fly")) return Difficulty.MASTER;
             if (isOneOfId(id, "fortify", "replica", "create", "summon", "teleport", "shield", "reflect", "telekinesis", "stasis",
-                    "transform", "disguise", "sense", "barricade")) return Difficulty.EXPERT;
+                    "transform", "disguise", "blend_in", "sense", "barricade", "sleep")) return Difficulty.EXPERT;
             if (isOneOfId(id, "explode", "thunder", "freeze", "disarm", "apply", "accelerate", "move",
                     "place", "remove", "undo_magic", "vaporize", "spill", "color", "locate", "attack",
                     "pull", "knockback", "rust", "mute", "shrink", "growth", "enchant", "harvest", "telepathy")) return Difficulty.ADEPT;
-            if (isOneOfId(id, "ignite", "heal", "illuminate", "repair", "extinguish", "saturate", "grow")) return Difficulty.NOVICE;
+            if (isOneOfId(id, "ignite", "heal", "light", "illuminate", "repair", "extinguish", "saturate", "grow")) return Difficulty.NOVICE;
             return Difficulty.APPRENTICE;
         }
         if (featureId.startsWith("shapes.")) {
@@ -374,6 +376,21 @@ public final class ChantingCodex {
                 }
                 if (matches) return true;
             }
+        }
+        return false;
+    }
+
+    /** The old inspection power was removed; preserve saved chants and report the migration explicitly. */
+    public static boolean containsObsoleteShowPotions(List<String> words) {
+        if (words == null || words.isEmpty()) return false;
+        List<String> normalized = new ArrayList<>();
+        for (String word : words) {
+            if (word == null) continue;
+            String value = normalizeFeatureText(word);
+            if (!value.isEmpty()) Collections.addAll(normalized, value.split("\\s+"));
+        }
+        for (int i = 0; i + 1 < normalized.size(); i++) {
+            if ("show".equals(normalized.get(i)) && "potions".equals(normalized.get(i + 1))) return true;
         }
         return false;
     }
@@ -635,7 +652,9 @@ public final class ChantingCodex {
         data.setBoolean(SECOND_VOICE_EFFECTS_SNAPSHOT_KEY, Tales.chanting.secondVoiceEnhancedSpellEffects);
         PacketMagic.net.sendTo(new PacketSyncChantingCodex(join(normalizedDisabledFeatures()),
                 isBypassPlayer(player), Tales.chanting.chanting, ChantSkillTree.getEarned(player),
-                ChantSkillTree.getSpent(player), ChantSkillTree.getClientRanksForPlayer(player),
+                ChantSkillTree.getSpent(player), ChantSkillTree.getMagicalExperience(player),
+                ChantSkillTree.getMagicalExperienceProgress(player),
+                ChantSkillTree.getMagicalExperienceRequired(player), ChantSkillTree.getClientRanksForPlayer(player),
                 ChantSkillTree.bypassesTree(player), ChantSkillTree.getConfigSnapshot(),
                 Tales.chanting.enableSecondVoice, ChantingPermissions.hasSecondVoiceGrant(player),
                 Tales.chanting.secondVoiceInfiniteMana, Tales.chanting.secondVoiceIgnoreStrain,
@@ -664,6 +683,8 @@ public final class ChantingCodex {
 
     public static void updateClientSnapshot(String disabledFeatures,
                                            boolean bypass, boolean chantingEnabled, int skillPoints, int skillPointsSpent,
+                                           long magicalExperience, long magicalExperienceProgress,
+                                           long magicalExperienceRequired,
                                            String skillRanks, boolean skillBypass, String skillConfig,
                                            boolean secondVoiceEnabled, boolean secondVoiceGranted,
                                            boolean secondVoiceInfiniteMana, boolean secondVoiceIgnoreStrain,
@@ -678,7 +699,8 @@ public final class ChantingCodex {
         clientSecondVoiceIgnoreStrain = secondVoiceIgnoreStrain;
         clientSecondVoiceIgnoreSkillRequirements = secondVoiceIgnoreSkillRequirements;
         clientSecondVoiceEnhancedSpellEffects = secondVoiceEnhancedSpellEffects;
-        ChantSkillTree.updateClientSnapshot(skillPoints, skillPointsSpent, skillRanks, skillBypass, skillConfig);
+        ChantSkillTree.updateClientSnapshot(skillPoints, skillPointsSpent, magicalExperience,
+                magicalExperienceProgress, magicalExperienceRequired, skillRanks, skillBypass, skillConfig);
     }
 
     public static boolean canClientUseFeature(Feature feature) {

@@ -81,6 +81,10 @@ public final class ChantBeamManager {
         PendingBeam waiting = PENDING.get(player.getUniqueID());
 
         if (!Tales.chanting.beamEnabled) { fail(player, "The Beam shape is disabled by server configuration."); return; }
+        if (ChantingCodex.containsObsoleteShowPotions(words)) {
+            fail(player, "This saved Beam uses the removed Show Potions power. Edit the chant; it was not converted to Sleep.");
+            return;
+        }
         List<Power> powers = findPowers(words);
         if (powers.isEmpty()) {
             fail(player, "Beam needs at least one Chanting power.");
@@ -266,6 +270,14 @@ public final class ChantBeamManager {
                 : player.getPositionEyes(1.0F).add(player.getLookVec().scale(beam.range));
         boolean eligible = hit != null && targetMatchesPolicy(player, beam, hit)
                 && matchesFilterAndCondition(player, beam, hit);
+        if (eligible && hit.typeOfHit == RayTraceResult.Type.ENTITY
+                && hit.entityHit instanceof EntityLivingBase
+                && ChantingSuppression.isHostileChant(beam.words)
+                && astramusfate.wizardry_tales.chanting.DefensiveMagicManager.interceptHostileBeam(
+                        (EntityLivingBase) hit.entityHit, hit.hitVec)) {
+            // Reflect and Shield intercept a hostile pulse before normal Chanting dispatch.
+            eligible = false;
+        }
         beam.targetValid = eligible;
         updateContactBuildup(beam, hit, eligible, now);
 
@@ -833,6 +845,7 @@ public final class ChantBeamManager {
         add(map, "grow", true, true, false);
         add(map, "fortify", true, false, false);
         add(map, "rust", false, true, false);
+        add(map, "light", true, false, false);
         add(map, "illuminate", true, false, false);
         add(map, "extinguish", true, true, false);
         add(map, "harvest", true, false, false);

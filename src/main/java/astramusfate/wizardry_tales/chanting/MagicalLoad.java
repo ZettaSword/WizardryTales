@@ -363,6 +363,26 @@ public final class MagicalLoad {
         return assessTotals(player, amount, exertion, false);
     }
 
+    /** One bounded upkeep pulse for sustained Chanting powers such as magical flight. */
+    public static Assessment assessSustainedUpkeep(EntityPlayer player, String power,
+                                                   double baseStrain, boolean secondVoice) {
+        if (player == null || player.world.isRemote) return allowed();
+        if (!RacialMechanics.canCastMagic(player)) return racialRejection(player);
+        if (ChantingPermissions.secondVoiceIgnoreStrain(player) && secondVoice
+                && ChantingPermissions.canUseSecondVoice(player)) return allowed();
+        if (!strainSystemActive(player)) return allowed();
+        if (getStrain(player) >= Tales.chanting.criticalStrainThreshold && isAdvancedPower(power)) {
+            return new Assessment(false, 0.0D,
+                    "Critical magical exhaustion prevents you from sustaining this Chanting power.");
+        }
+        double exertion = getExertionMultiplier(player);
+        double amount = Math.max(0.0D, baseStrain)
+                * RacialMechanics.strainMultiplier(player, power)
+                * (Tales.chanting.skillTreeEnabled ? ChantSkillTree.getChantStrainMultiplier(player) : 1.0D)
+                * exertion;
+        return assessTotals(player, amount, exertion, false);
+    }
+
     /** Preflights an area as one indivisible cast using only its eligible targets. */
     public static Assessment assessArea(EntityLivingBase caster, java.util.List<String> words,
                                        SpellParams spell, int eligibleTargets) {
@@ -542,7 +562,8 @@ public final class MagicalLoad {
                 || "reflect".equals(power) || "teleport".equals(power) || "change_dimension".equals(power)
                 || "disarm".equals(power) || "create".equals(power) || "replica".equals(power)
                 || "summon".equals(power) || "transform".equals(power) || "telekinesis".equals(power)
-                || "stasis".equals(power);
+                || "stasis".equals(power) || "fly".equals(power) || "sleep".equals(power)
+                || "barricade".equals(power) || "locate".equals(power) || "blend".equals(power);
     }
 
     private static boolean isLegacyWorkPower(String power) {
@@ -561,8 +582,8 @@ public final class MagicalLoad {
             case "shrink": case "growth": case "disguise": case "enchant": case "resurrect": case "ressurect":
             case "revive": case "disarm": case "transform": case "teleport": case "summon": case "replica":
             case "rust": case "saturate": case "satiate": case "accelerate": case "pull": case "locate": case "grow":
-            case "show_potions": case "repair": case "shield": case "reflect": case "ignite": case "explode":
-            case "freeze": case "color": case "colour": case "move": case "telepathy": case "telekinesis":
+            case "sleep": case "repair": case "shield": case "reflect": case "ignite": case "explode":
+            case "freeze": case "color": case "colour": case "move": case "telepathy": case "telekinesis": case "fly": case "blend":
             case "stasis":
                 return true;
             default: return false;
@@ -572,7 +593,7 @@ public final class MagicalLoad {
     private static boolean isBlockPower(String power) {
         switch (power) {
             case "restore": case "fortify": case "break": case "place": case "create": case "grow":
-            case "harvest": case "illuminate": case "extinguish": case "barricade": case "spill":
+            case "harvest": case "light": case "illuminate": case "extinguish": case "barricade": case "spill":
             case "color": case "sense": case "ignite": case "freeze": case "vaporize": case "remove": case "move":
             case "telepathy": case "telekinesis":
                 return true;
@@ -593,12 +614,15 @@ public final class MagicalLoad {
                 : Math.max(1.0D, spell.potency.num());
         double multiplier = 1.0D + Math.max(0.0D, potency - 1.0D)
                 * Math.max(0.0D, Tales.chanting.strainPotencyScaling);
-        if ("barricade".equals(power) || "illuminate".equals(power)) {
+        if ("barricade".equals(power) || "light".equals(power) || "illuminate".equals(power)
+                || "shield".equals(power) || "reflect".equals(power)) {
             multiplier *= 1.0D + Math.max(0.0D, spell.size.num() - 2.0D)
                     * Math.max(0.0D, Tales.chanting.strainSizeScaling);
         }
         if ("apply".equals(power) || "enchant".equals(power) || "mute".equals(power)
-                || "transform".equals(power) || "freeze".equals(power) || "stasis".equals(power)) {
+                || "transform".equals(power) || "freeze".equals(power) || "stasis".equals(power)
+                || "sleep".equals(power) || "shield".equals(power) || "reflect".equals(power)
+                || "barricade".equals(power) || "locate".equals(power)) {
             multiplier *= 1.0D + Math.max(0.0D, spell.duration.num() - 10.0D)
                     * Math.max(0.0D, Tales.chanting.strainDurationScaling);
         }
@@ -608,7 +632,8 @@ public final class MagicalLoad {
                     + Math.max(0.0D, spell.lifetime.num() - 60.0D)
                     * Math.max(0.0D, Tales.chanting.strainSummonLifetimeScaling);
         }
-        if ("teleport".equals(power) || "locate".equals(power) || "sense".equals(power)) {
+        if ("teleport".equals(power) || "locate".equals(power) || "sense".equals(power)
+                || "barricade".equals(power)) {
             multiplier *= 1.0D + Math.max(0.0D, spell.range.num() - 12.0D)
                     * Math.max(0.0D, Tales.chanting.strainRangeScaling);
         }
@@ -617,6 +642,10 @@ public final class MagicalLoad {
                     * Math.max(0.0D, Tales.chanting.strainRangeScaling);
         }
         if ("telekinesis".equals(power)) {
+            multiplier *= 1.0D + Math.max(0.0D, spell.duration.num() - 5.0D)
+                    * Math.max(0.0D, Tales.chanting.strainDurationScaling);
+        }
+        if ("fly".equals(power)) {
             multiplier *= 1.0D + Math.max(0.0D, spell.duration.num() - 5.0D)
                     * Math.max(0.0D, Tales.chanting.strainDurationScaling);
         }
@@ -658,6 +687,14 @@ public final class MagicalLoad {
                     + fmt(Tales.chanting.chantStrainPerUnit) + " per workload unit per sustained strain check. "
                     + "Scales with target workload, range, duration, specialization, race and exertion; holding still still exerts control.";
         }
+        if ("fly".equals(power)) {
+            return "Activation costs " + fmt(Tales.chanting.flyActivationManaCost)
+                    + " mana and the normal cast Strain. Sustained flight adds "
+                    + fmt(Tales.chanting.flyStrainPerSecond) + " Strain per second at full speed; hovering uses "
+                    + fmt(Tales.chanting.flyHoverStrainMultiplier) + " of that amount. Workload scales up "
+                    + "by movement speed, race, specialization and exertion. Flight ends if the next upkeep "
+                    + "would exceed your permitted Strain.";
+        }
         if ("freeze".equals(power)) {
             return fmt(Tales.chanting.chantStrainPerAction) + " per cast + "
                     + fmt(Math.max(0.0D, override(Tales.chanting.strainPowerCosts, power,
@@ -694,11 +731,15 @@ public final class MagicalLoad {
     private static String getCodexLoadScaling(String power) {
         List<String> factors = new java.util.ArrayList<>();
         factors.add("potency");
-        if ("barricade".equals(power) || "illuminate".equals(power)) factors.add("size");
-        if ("apply".equals(power) || "enchant".equals(power) || "mute".equals(power)
-                || "transform".equals(power) || "freeze".equals(power) || "stasis".equals(power)) factors.add("duration");
+        if ("barricade".equals(power) || "light".equals(power) || "illuminate".equals(power)
+                || "shield".equals(power) || "reflect".equals(power)) factors.add("size");
+        if ("apply".equals(power) || "enchant".equals(power) || "mute".equals(power) || "fly".equals(power)
+                || "transform".equals(power) || "freeze".equals(power) || "stasis".equals(power)
+                || "sleep".equals(power) || "shield".equals(power) || "reflect".equals(power)
+                || "barricade".equals(power) || "locate".equals(power)) factors.add("duration");
         if ("summon".equals(power)) factors.add("summon health and lifetime");
-        if ("teleport".equals(power) || "locate".equals(power) || "sense".equals(power)) factors.add("range");
+        if ("teleport".equals(power) || "locate".equals(power) || "sense".equals(power)
+                || "barricade".equals(power)) factors.add("range");
         return "Scales with " + String.join(", ", factors) + ".";
     }
 
@@ -708,6 +749,7 @@ public final class MagicalLoad {
         String power = feature.id.substring(feature.id.indexOf('.') + 1);
         if ("freeze".equals(power)) return "entity and area for creatures; block and zone for liquids or solid frost coatings. Block zones count eligible, permitted targets up to the configured per-cast limit.";
         if ("stasis".equals(power)) return "entity and area; all non-player entities, including items, boats, and projectiles.";
+        if ("fly".equals(power)) return "me or entity; only players receive the controlled flight effect.";
         if ("telepathy".equals(power)) return "entity and block, each selected by direct line-of-sight ray trace.";
         if ("telekinesis".equals(power)) return "entity or block. TileEntities and protected or unbreakable blocks are rejected.";
         List<String> targets = new java.util.ArrayList<>();

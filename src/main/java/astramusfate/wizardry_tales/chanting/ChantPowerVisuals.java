@@ -20,6 +20,7 @@ import java.util.Map;
 /** Publishes a compact visual event; clients render geometry instead of a generic particle cloud. */
 public final class ChantPowerVisuals {
     private static final Map<String, Rate> RATE_LIMITS = new HashMap<>();
+    private static final Map<String, Long> STASIS_TARGET_TICKS = new HashMap<>();
     private static final int MAX_PER_CASTER_PER_TICK = 3;
 
     private ChantPowerVisuals() { }
@@ -33,6 +34,10 @@ public final class ChantPowerVisuals {
         ChantingCodex.Feature feature = resolvePower(word, spell);
         if (feature == null || ChantingCodex.isFeatureDisabled(feature)) return;
         String power = feature.id.substring(feature.id.indexOf('.') + 1);
+        // These powers already communicate their result through the affected
+        // block/entity. The generic glyphs are unrelated geometric decoration.
+        if ("break".equals(power) || "color".equals(power) || "disguise".equals(power)
+                || "disarm".equals(power)) return;
         if ("explode".equals(power)) return; // Minecraft's real world explosion supplies the impact visual.
         // Transform is represented by the creature model itself. The generic spatial
         // glyph around the target is unrelated decoration and obscures the form.
@@ -76,7 +81,15 @@ public final class ChantPowerVisuals {
         }
 
         if (ChantVisualDefinition.forPower(visualId) == null) return;
-        if (!allowThisTick(spell.world.provider.getDimension(), spell.focal, spell.world.getTotalWorldTime())) return;
+        long worldTick = spell.world.getTotalWorldTime();
+        if ("stasis".equals(power) && target != null) {
+            // Area casts execute once for every entity in the same server tick.
+            // Rate-limit stasis per target so the general caster cap does not
+            // silently omit chains from the fourth and later affected entities.
+            if (!allowStasisTargetThisTick(spell.world.provider.getDimension(), target, worldTick)) return;
+        } else if (!allowThisTick(spell.world.provider.getDimension(), spell.focal, worldTick)) {
+            return;
+        }
         PacketChantVisual packet = new PacketChantVisual(spell.world.provider.getDimension(), visualId,
                 target == null ? -1 : target.getEntityId(), blockTarget, x, y, z, durationTicks,
                 Math.round(spell.potency.num()));
@@ -137,7 +150,8 @@ public final class ChantPowerVisuals {
                 || "shrink".equals(power) || "growth".equals(power) || "fortify".equals(power)
                 || "barricade".equals(power) || "disarm".equals(power) || "undo_gravity".equals(power)
                 || "telekinesis".equals(power) || "transform".equals(power) || "disguise".equals(power)
-                || "illuminate".equals(power) || "array".equals(power) || "sigil".equals(power);
+                || "illuminate".equals(power) || "light".equals(power)
+                || "array".equals(power) || "sigil".equals(power);
     }
 
     private static String safeId(String input) {
@@ -160,6 +174,20 @@ public final class ChantPowerVisuals {
         }
         if (rate.count >= MAX_PER_CASTER_PER_TICK) return false;
         rate.count++;
+        return true;
+    }
+
+    private static synchronized boolean allowStasisTargetThisTick(int dimension, Entity target, long tick) {
+        String key = dimension + ":" + target.getUniqueID();
+        Long previousTick = STASIS_TARGET_TICKS.get(key);
+        if (previousTick != null && previousTick == tick) return false;
+        STASIS_TARGET_TICKS.put(key, tick);
+        if (STASIS_TARGET_TICKS.size() > 4096) {
+            Iterator<Map.Entry<String, Long>> iterator = STASIS_TARGET_TICKS.entrySet().iterator();
+            while (iterator.hasNext()) {
+                if (tick - iterator.next().getValue() > 2L) iterator.remove();
+            }
+        }
         return true;
     }
 

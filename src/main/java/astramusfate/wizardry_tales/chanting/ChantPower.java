@@ -82,10 +82,10 @@ import java.lang.reflect.Method;
  */
 public final class ChantPower {
     public static final List<String> POWERS = Collections.unmodifiableList(Arrays.asList(
-            "explode", "thunder", "freeze", "break", "repair", "rust", "knockback", "mute", "shrink", "growth", "vaporize", "disguise", "enchant",
-            "harvest", "grow", "illuminate", "reflect", "extinguish", "shield", "barricade", "fortify", "spill", "color",
+            "explode", "thunder", "freeze", "break", "repair", "rust", "knockback", "mute", "shrink", "growth", "vaporize", "disguise", "blend", "enchant",
+            "harvest", "grow", "light", "illuminate", "reflect", "extinguish", "shield", "barricade", "fortify", "spill", "color",
             "restore", "resurrect", "ressurect", "revive", "disarm", "transform", "locate", "stash", "sense",
-            "telepathy", "telekinesis", "stasis", "tool", "portal"));
+            "telepathy", "telekinesis", "stasis", "tool", "portal", "fly", "sleep"));
     public static final String SILENCE_UNTIL = "wizardry_tales_silence_until";
     public static final String SILENCE_WAS_SILENT = "wizardry_tales_silence_was_silent";
     public static final String SIZE_UNTIL = "wizardry_tales_size_until";
@@ -116,6 +116,50 @@ public final class ChantPower {
         if (ChantingCodex.isPowerDisabled(word)) return;
         Element circleElement = elementFor(word);
         if (spell.world.isRemote) {
+            spell.element = circleElement;
+            return;
+        }
+        // Portals are placed from their own aim/shape context. They are not
+        // ordinary block effects, so coordinate-free and open-air casts must
+        // still run when no block list or explicit block shape exists.
+        if ("portal".equals(word)) {
+            if (!spell.processingTargetedBlocks) {
+                spell.actionSucceeded |= ChantPortalManager.createPair(caster, spell,
+                        () -> useMana(spell, Math.max(10.0D, spell.potency.num() * 10.0D), true));
+            }
+            spell.element = circleElement;
+            return;
+        }
+        if ("fly".equals(word)) {
+            String shape = spell.shape == null ? "me" : spell.shape.val();
+            EntityPlayer recipient = "me".equalsIgnoreCase(shape) && caster instanceof EntityPlayer
+                    ? (EntityPlayer) caster
+                    : (("entity".equalsIgnoreCase(shape) || "area".equalsIgnoreCase(shape))
+                        && spell.target instanceof EntityPlayer ? (EntityPlayer) spell.target : null);
+            if (recipient != null && recipient instanceof EntityPlayerMP
+                    && FlyManager.canStart((EntityPlayerMP) recipient)
+                    && useMana(spell, Math.max(0.0D, Tales.chanting.flyActivationManaCost), true)) {
+                float power = Math.max(1.0F, spell.potency.num());
+                int durationTicks = Math.max(1, Math.min(
+                        Math.max(1, Tales.chanting.flyMaximumDurationSeconds),
+                        Math.max(1, (int) spell.duration.num()))) * 20;
+                int color = caster instanceof EntityPlayer
+                        ? FlyManager.getChantColor((EntityPlayer) caster) : ChantTheme.GOLD;
+                spell.actionSucceeded |= FlyManager.start((EntityPlayerMP) recipient, durationTicks,
+                        power, color, spell.secondVoice, spell.hasEffects);
+            }
+            spell.element = circleElement;
+            return;
+        }
+        if ("blend".equals(word)) {
+            String next = spell.keys == null ? "" : spell.keys.get("next");
+            if ("in".equalsIgnoreCase(next) && !spell.processingTargetedBlocks
+                    && caster instanceof EntityPlayerMP) {
+                int durationTicks = Math.max(1, Math.min(3600,
+                        Math.max(1, (int) Math.round(spell.duration.num())))) * 20;
+                spell.actionSucceeded |= BlendInManager.apply((EntityPlayerMP) caster, durationTicks,
+                        () -> useMana(spell, 10.0D, true));
+            }
             spell.element = circleElement;
             return;
         }
@@ -269,23 +313,16 @@ public final class ChantPower {
                     }
                 } else if (spell.castingTargeting == 2 && target instanceof EntityLiving
                         && useMana(spell, power, true)) {
-                    success = ((BlockStatue) WizardryBlocks.ice_statue).convertToStatue(
-                            (EntityLiving) target, caster, secondVoiceEnhancements ? Integer.MAX_VALUE : duration);
+                    int frostDuration = FrostCoatingManager.resolveDurationTicks(spell);
+                    float frostPotency = FrostCoatingManager.resolvePotency(spell, caster);
+                    success = FrozenEntityManager.freeze((EntityLivingBase) target, frostDuration,
+                            Math.max(0, (int) frostPotency - 1));
                 } else if (spell.castingTargeting == 2 && target instanceof EntityLivingBase
                         && useMana(spell, power, true)) {
-                    int frostDuration = secondVoiceEnhancements ? Integer.MAX_VALUE : duration;
-                    int frostAmplifier = Math.max(0, (int) power - 1);
-                    net.minecraft.potion.PotionEffect frost = new net.minecraft.potion.PotionEffect(
-                            WizardryPotions.frost, frostDuration, frostAmplifier, false,
-                            Tales.chanting.allowChantPotionParticles && spell.hasEffects);
-                    EntityLivingBase livingTarget = (EntityLivingBase) target;
-                    livingTarget.addPotionEffect(frost);
-                    if (spell.hasEffects && Tales.chanting.customChantPotionVisuals
-                            && WizardryPotions.frost.getRegistryName() != null) {
-                        PotionParticleControl.trackChantEffect(livingTarget, WizardryPotions.frost.getRegistryName(),
-                                frostDuration, frostAmplifier);
-                    }
-                    success = true;
+                    int frostDuration = FrostCoatingManager.resolveDurationTicks(spell);
+                    float frostPotency = FrostCoatingManager.resolvePotency(spell, caster);
+                    success = FrozenEntityManager.freeze((EntityLivingBase) target, frostDuration,
+                            Math.max(0, (int) frostPotency - 1));
                 }
                 break;
             case "break": {
@@ -301,12 +338,6 @@ public final class ChantPower {
             }
             case "tool":
                 applyTool(caster, spell, pos, target, power);
-                break;
-            case "portal":
-                if (spell.castingTargeting == astramusfate.wizardry_tales.data.Lexicon.TARGET_BLOCKS
-                        && useMana(spell, Math.max(10.0D, power * 10.0D), true)) {
-                    astramusfate.wizardry_tales.chanting.ChantPortalManager.createPair(caster, spell);
-                }
                 break;
             case "repair":
                 EntityLivingBase repairTarget = target instanceof EntityLivingBase
@@ -489,6 +520,7 @@ public final class ChantPower {
             default:
                 break;
         }
+        spell.actionSucceeded |= success;
         spell.element = circleElement;
     }
 
@@ -508,6 +540,7 @@ public final class ChantPower {
             case "knockback":
             case "shrink":
             case "growth":
+            case "light":
             case "illuminate":
             case "reflect":
             case "extinguish":
@@ -532,6 +565,7 @@ public final class ChantPower {
                 return Element.NECROMANCY;
             case "mute":
             case "disguise":
+            case "blend":
             default:
                 return Element.SORCERY;
         }

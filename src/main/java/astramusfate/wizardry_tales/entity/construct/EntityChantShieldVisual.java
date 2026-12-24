@@ -28,6 +28,18 @@ public class EntityChantShieldVisual extends Entity {
             EntityChantShieldVisual.class, DataSerializers.VARINT);
     private static final DataParameter<Boolean> SECOND_VOICE_THEME = EntityDataManager.createKey(
             EntityChantShieldVisual.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Integer> CHANT_COLOR = EntityDataManager.createKey(
+            EntityChantShieldVisual.class, DataSerializers.VARINT);
+    private static final DataParameter<Float> IMPACT_X = EntityDataManager.createKey(
+            EntityChantShieldVisual.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> IMPACT_Y = EntityDataManager.createKey(
+            EntityChantShieldVisual.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> IMPACT_Z = EntityDataManager.createKey(
+            EntityChantShieldVisual.class, DataSerializers.FLOAT);
+    private static final DataParameter<Integer> IMPACT_START = EntityDataManager.createKey(
+            EntityChantShieldVisual.class, DataSerializers.VARINT);
+    private static final DataParameter<Integer> IMPACT_END = EntityDataManager.createKey(
+            EntityChantShieldVisual.class, DataSerializers.VARINT);
     private static final String NBT_RADIUS = "ShieldRadius";
     private static final String NBT_LIFETIME = "ShieldLifetime";
     private static final String NBT_OWNER = "ShieldOwner";
@@ -54,6 +66,12 @@ public class EntityChantShieldVisual extends Entity {
         this.dataManager.register(LIFETIME_START, 0);
         this.dataManager.register(LIFETIME_END, 100);
         this.dataManager.register(SECOND_VOICE_THEME, false);
+        this.dataManager.register(CHANT_COLOR, ChantTheme.GOLD);
+        this.dataManager.register(IMPACT_X, 0.0F);
+        this.dataManager.register(IMPACT_Y, 0.0F);
+        this.dataManager.register(IMPACT_Z, 0.0F);
+        this.dataManager.register(IMPACT_START, 0);
+        this.dataManager.register(IMPACT_END, 0);
     }
 
     public void setShieldOwner(EntityLivingBase owner) {
@@ -69,6 +87,40 @@ public class EntityChantShieldVisual extends Entity {
     public boolean hasSecondVoiceTheme() {
         return this.dataManager.get(SECOND_VOICE_THEME);
     }
+
+    public void setChantColor(int color) {
+        this.dataManager.set(CHANT_COLOR, color & 0xFFFFFF);
+    }
+
+    public int getChantColor() {
+        return this.dataManager.get(CHANT_COLOR) & 0xFFFFFF;
+    }
+
+    /** Stores a short synchronized impact marker in owner-relative coordinates. */
+    public void setImpact(net.minecraft.util.math.Vec3d worldPoint) {
+        if (worldPoint == null) return;
+        if (ticksExisted >= dataManager.get(IMPACT_START) && ticksExisted < dataManager.get(IMPACT_END)) return;
+        double centerY = posY + (isReflectVisual() ? 1.3D : getRadius());
+        dataManager.set(IMPACT_X, (float) Math.max(-32.0D, Math.min(32.0D, worldPoint.x - posX)));
+        dataManager.set(IMPACT_Y, (float) Math.max(-32.0D, Math.min(32.0D, worldPoint.y - centerY)));
+        dataManager.set(IMPACT_Z, (float) Math.max(-32.0D, Math.min(32.0D, worldPoint.z - posZ)));
+        dataManager.set(IMPACT_START, ticksExisted);
+        dataManager.set(IMPACT_END, ticksExisted + 7);
+    }
+
+    public boolean hasImpact(float age) {
+        return age >= dataManager.get(IMPACT_START) && age <= dataManager.get(IMPACT_END);
+    }
+
+    public float getImpactProgress(float age) {
+        int start = dataManager.get(IMPACT_START);
+        int end = dataManager.get(IMPACT_END);
+        return end <= start ? 1.0F : Math.max(0.0F, Math.min(1.0F, (age - start) / (float) (end - start)));
+    }
+
+    public float getImpactX() { return dataManager.get(IMPACT_X); }
+    public float getImpactY() { return dataManager.get(IMPACT_Y); }
+    public float getImpactZ() { return dataManager.get(IMPACT_Z); }
 
     public EntityLivingBase getShieldOwner() {
         int ownerId = this.dataManager.get(OWNER_ID);
@@ -185,6 +237,7 @@ public class EntityChantShieldVisual extends Entity {
         if (compound.hasUniqueId(NBT_OWNER)) ownerUuid = compound.getUniqueId(NBT_OWNER);
         if (compound.hasUniqueId(NBT_CONTROLLER)) casterUuid = compound.getUniqueId(NBT_CONTROLLER);
         if (compound.hasKey(NBT_REFLECT)) setReflectVisual(compound.getBoolean(NBT_REFLECT));
+        if (compound.hasKey("ChantColor")) setChantColor(compound.getInteger("ChantColor"));
         if (compound.hasKey("secondVoiceTheme")) {
             this.dataManager.set(SECOND_VOICE_THEME, compound.getBoolean("secondVoiceTheme"));
         } else if (compound.hasKey("KonrasChantTheme")) {
@@ -197,6 +250,7 @@ public class EntityChantShieldVisual extends Entity {
         compound.setFloat(NBT_RADIUS, getRadius());
         compound.setInteger(NBT_LIFETIME, Math.max(1, getLifetimeEndTick() - ticksExisted));
         compound.setBoolean(NBT_REFLECT, isReflectVisual());
+        compound.setInteger("ChantColor", getChantColor());
         compound.setBoolean("secondVoiceTheme", hasSecondVoiceTheme());
         if (ownerUuid != null) compound.setUniqueId(NBT_OWNER, ownerUuid);
         if (casterUuid != null) compound.setUniqueId(NBT_CONTROLLER, casterUuid);

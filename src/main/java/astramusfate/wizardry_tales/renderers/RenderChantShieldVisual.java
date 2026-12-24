@@ -67,13 +67,14 @@ public class RenderChantShieldVisual extends Render<EntityChantShieldVisual> {
         float latitudeStep = (float) Math.PI / 20.0F;
         float longitudeStep = (float) Math.PI / 20.0F;
         boolean secondVoiceTheme = entity.hasSecondVoiceTheme();
-        float[] chantColor = ChantClientColor.components();
-        float red = secondVoiceTheme ? chantColor[0] : 0.55F;
-        float green = secondVoiceTheme ? chantColor[1] : 0.72F;
-        float blue = secondVoiceTheme ? chantColor[2] : 1.0F;
+        int tint = entity.getChantColor();
+        float red = ((tint >> 16) & 255) / 255.0F;
+        float green = ((tint >> 8) & 255) / 255.0F;
+        float blue = (tint & 255) / 255.0F;
         drawSphere(innerRadius, latitudeStep, longitudeStep, true, red, green, blue, alpha);
         drawSphere(innerRadius, latitudeStep, longitudeStep, false, 1.0F, 1.0F, 1.0F, alpha);
         drawSphere(radius, latitudeStep, longitudeStep, false, red, green, blue, 0.7F * alpha);
+        renderImpact(entity, age, red, green, blue);
 
         GlStateManager.enableTexture2D();
         GlStateManager.enableLighting();
@@ -122,7 +123,7 @@ public class RenderChantShieldVisual extends Render<EntityChantShieldVisual> {
 
         Minecraft.getMinecraft().getTextureManager().bindTexture(
                 new ResourceLocation("ebwizardry", "textures/entity/shield.png"));
-        drawShieldMesh(entity.hasSecondVoiceTheme());
+        drawShieldMesh(entity.getChantColor());
 
         GlStateManager.matrixMode(GL11.GL_TEXTURE);
         GlStateManager.popMatrix();
@@ -138,11 +139,10 @@ public class RenderChantShieldVisual extends Render<EntityChantShieldVisual> {
     }
 
     /** Same two triangle strips and UV layout as E.B. Wizardry's RenderShield. */
-    private static void drawShieldMesh(boolean secondVoiceTheme) {
-        float[] chantColor = ChantClientColor.components();
-        float red = secondVoiceTheme ? chantColor[0] : 1.0F;
-        float green = secondVoiceTheme ? chantColor[1] : 1.0F;
-        float blue = secondVoiceTheme ? chantColor[2] : 1.0F;
+    private static void drawShieldMesh(int color) {
+        float red = ((color >> 16) & 255) / 255.0F;
+        float green = ((color >> 8) & 255) / 255.0F;
+        float blue = (color & 255) / 255.0F;
         float outer = 0.6F;
         float inner = 0.3F;
         float top = 0.7F;
@@ -178,6 +178,44 @@ public class RenderChantShieldVisual extends Render<EntityChantShieldVisual> {
         shieldVertex(buffer, -inner, -inner, 0.0F, 0.2F, 0.8F, red, green, blue);
         shieldVertex(buffer, inner, -inner, 0.0F, 0.8F, 0.8F, red, green, blue);
         tessellator.draw();
+    }
+
+    private static void renderImpact(EntityChantShieldVisual entity, float age,
+                                     float red, float green, float blue) {
+        if (!entity.hasImpact(age)) return;
+        float progress = entity.getImpactProgress(age);
+        float radius = 0.12F + progress * 0.42F;
+        float alpha = 1.0F - progress;
+        float nx = entity.getImpactX();
+        float ny = entity.getImpactY();
+        float nz = entity.getImpactZ();
+        float length = MathHelper.sqrt(nx * nx + ny * ny + nz * nz);
+        if (length < 0.001F) { nx = 0.0F; ny = 0.0F; nz = 1.0F; }
+        else { nx /= length; ny /= length; nz /= length; }
+
+        GlStateManager.pushMatrix();
+        GlStateManager.disableLighting();
+        GlStateManager.disableTexture2D();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE);
+        GlStateManager.depthMask(false);
+        GlStateManager.translate(entity.getImpactX(), entity.getImpactY(), entity.getImpactZ());
+        GlStateManager.rotate((float) Math.toDegrees(Math.atan2(nx, nz)), 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate((float) -Math.toDegrees(Math.asin(MathHelper.clamp(ny, -1.0F, 1.0F))), 1.0F, 0.0F, 0.0F);
+        GlStateManager.color(red, green, blue, alpha);
+        GL11.glBegin(GL11.GL_LINE_LOOP);
+        for (int i = 0; i < 32; i++) {
+            double angle = Math.PI * 2.0D * i / 32.0D;
+            GL11.glVertex3d(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.0D);
+        }
+        GL11.glEnd();
+        GlStateManager.depthMask(true);
+        GlStateManager.enableTexture2D();
+        GlStateManager.enableLighting();
+        GlStateManager.disableBlend();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.popMatrix();
     }
 
     private static void shieldVertex(BufferBuilder buffer, float x, float y, float z,

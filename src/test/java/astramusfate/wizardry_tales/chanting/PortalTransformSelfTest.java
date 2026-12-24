@@ -31,6 +31,33 @@ public final class PortalTransformSelfTest {
             equal(b.mapZ(x, z), 22.20);
             equal(Math.hypot(a.rotateX(.4, .3), a.rotateZ(.4, .3)), .5);
         }
-        System.out.println("Passed portal geometry, momentum and 360 round-trip transforms.");
+        PortalTransform.Vector floorNormal = new PortalTransform.Vector(0, 1, 0);
+        PortalTransform.Vector floorUp = new PortalTransform.Vector(1, 0, 0);
+        PortalTransform.Vector wallNormal = new PortalTransform.Vector(0, 0, -1);
+        PortalTransform.Vector wallUp = new PortalTransform.Vector(0, 1, 0);
+        PortalTransform floorToWall = new PortalTransform(0, 64, 0, floorNormal, floorUp,
+                40, 90, -20, wallNormal, wallUp);
+        PortalTransform wallToFloor = new PortalTransform(40, 90, -20, wallNormal, wallUp,
+                0, 64, 0, floorNormal, floorUp);
+        PortalTransform.Vector sourcePoint = new PortalTransform.Vector(0, 64, 0)
+                .add(floorToWall.right.scale(0.35)).add(floorToWall.up.scale(0.6))
+                .add(floorToWall.normal.scale(1.2));
+        PortalTransform.Vector mappedPoint = floorToWall.mapPoint(sourcePoint.x, sourcePoint.y, sourcePoint.z);
+        PortalTransform.Vector expectedPoint = new PortalTransform.Vector(40, 90, -20)
+                .add(floorToWall.exitRight.scale(-0.35)).add(floorToWall.exitUp.scale(0.6))
+                .add(floorToWall.exitNormal.scale(-1.2));
+        equal(mappedPoint.x, expectedPoint.x); equal(mappedPoint.y, expectedPoint.y); equal(mappedPoint.z, expectedPoint.z);
+        PortalTransform.Vector roundTrip = wallToFloor.mapPoint(mappedPoint.x, mappedPoint.y, mappedPoint.z);
+        equal(roundTrip.x, sourcePoint.x); equal(roundTrip.y, sourcePoint.y); equal(roundTrip.z, sourcePoint.z);
+        equal(floorToWall.crossing(0, 64.1, 0, 0, 63.9, 0, 2.4, 3.2, 1), 1);
+        PortalTransform diagonal = new PortalTransform(3, 5, 7,
+                new PortalTransform.Vector(1, 1, 1), new PortalTransform.Vector(0, 1, 0),
+                -2, 8, 11, new PortalTransform.Vector(-1, 2, 0.5),
+                new PortalTransform.Vector(0, 1, 0));
+        PortalTransform.Vector motion = diagonal.mapVector(0.4, -0.8, 1.1);
+        equal(motion.length(), Math.sqrt(0.4 * 0.4 + 0.8 * 0.8 + 1.1 * 1.1));
+        float[] mappedLook = floorToWall.mapLook(0.0F, 0.0F);
+        if (!Float.isFinite(mappedLook[0]) || !Float.isFinite(mappedLook[1])) throw new AssertionError("Non-finite mapped look");
+        System.out.println("Passed portal geometry, momentum, floor-to-wall, diagonal and round-trip transforms.");
     }
 }

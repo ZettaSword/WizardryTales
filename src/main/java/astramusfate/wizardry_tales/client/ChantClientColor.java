@@ -1,7 +1,6 @@
 package astramusfate.wizardry_tales.client;
 
 import astramusfate.wizardry_tales.entity.construct.EntityMagicCircle;
-import astramusfate.wizardry_tales.entity.construct.sigils.chanting.EntityCircleArray;
 import astramusfate.wizardry_tales.entity.construct.sigils.chanting.EntityCircleAreaOnceCast;
 import astramusfate.wizardry_tales.entity.construct.sigils.chanting.EntityCircleWords;
 import astramusfate.wizardry_tales.entity.construct.sigils.chanting.EntityZoneArray;
@@ -48,7 +47,13 @@ public final class ChantClientColor {
     public static boolean shouldTintMagicCircle(EntityMagicCircle entity) {
         if (entity == null) return false;
         String location = entity.getLocation();
-        if (entity.hasSecondVoiceTheme() || entity instanceof EntityCircleWords) return true;
+        if (entity.hasSecondVoiceTheme()) return true;
+
+        // Chanting arrays and sigils may carry a real Wizardry element texture.
+        // Only recolor their neutral magic/construct textures.
+        if (entity instanceof EntityCircleWords) {
+            return "magic".equals(location) || "construct".equals(location);
+        }
 
         // A Chanting power such as Freeze can select a real elemental texture.
         // Keep that texture's own colors; only tint Chanting's neutral circles.
@@ -60,10 +65,6 @@ public final class ChantClientColor {
             return true;
         }
 
-        // A Chanting shape array uses the magic texture/location for its
-        // default element. Let the player's chosen Chanting tint color it,
-        // while preserving explicit elemental colors on elemental arrays.
-        return entity instanceof EntityCircleArray
-                && ("magic".equals(location) || "construct".equals(location));
+        return false;
     }
 }

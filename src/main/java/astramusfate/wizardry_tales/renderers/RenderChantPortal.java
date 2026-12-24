@@ -8,6 +8,8 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
 
 /** A clear portal aperture with a soft textured reveal, without decorative rings, marks, or particles. */
 public class RenderChantPortal extends Render<EntityChantPortal> {
@@ -38,7 +40,7 @@ public class RenderChantPortal extends Render<EntityChantPortal> {
                 GlStateManager.pushMatrix();
                 try {
                     GlStateManager.translate(x, y + portal.height * 0.5D, z);
-                    GlStateManager.rotate(-entityYaw, 0.0F, 1.0F, 0.0F);
+                    applyPortalBasis(portal);
                     PortalTransitionRenderer.render(portal, radiusX, radiusY, partialTicks);
                 } finally {
                     GlStateManager.popMatrix();
@@ -51,4 +53,16 @@ public class RenderChantPortal extends Render<EntityChantPortal> {
 
     @Override
     protected ResourceLocation getEntityTexture(EntityChantPortal entity) { return null; }
+
+    private static void applyPortalBasis(EntityChantPortal portal) {
+        astramusfate.wizardry_tales.chanting.PortalTransform.Vector right = portal.getPortalRight();
+        astramusfate.wizardry_tales.chanting.PortalTransform.Vector up = portal.getPortalUp();
+        astramusfate.wizardry_tales.chanting.PortalTransform.Vector normal = portal.getPortalNormal();
+        java.nio.FloatBuffer matrix = BufferUtils.createFloatBuffer(16);
+        matrix.put((float) right.x).put((float) right.y).put((float) right.z).put(0.0F);
+        matrix.put((float) up.x).put((float) up.y).put((float) up.z).put(0.0F);
+        matrix.put((float) normal.x).put((float) normal.y).put((float) normal.z).put(0.0F);
+        matrix.put(0.0F).put(0.0F).put(0.0F).put(1.0F).flip();
+        GL11.glMultMatrix(matrix);
+    }
 }

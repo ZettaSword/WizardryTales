@@ -20,6 +20,11 @@ eula.txt
 # IDE and operating system files
 .idea/
 .vscode/
+.settings/
+out/
+bin/
+.classpath
+.project
 *.iml
 *.ipr
 *.iws
@@ -30,6 +35,12 @@ Thumbs.db
 *.log
 *.tmp
 *.bak
+*.hprof
+*.jfr
+hs_err_pid*
+WizardryTales-*.jar
+WizardryTales-*-voice-pack.zip
+WizardryTales-*-voice-model.zip
 
 # Local secrets and credentials
 .env

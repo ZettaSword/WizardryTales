@@ -184,11 +184,11 @@ public final class ResurrectionManager {
     }
 
     /** Finds and revives the nearest valid death record around the chant's target point. */
-    public static void resurrect(EntityPlayer caster, SpellParams spell) {
-        if (caster == null || spell == null || caster.world.isRemote) return;
+    public static boolean resurrect(EntityPlayer caster, SpellParams spell) {
+        if (caster == null || spell == null || caster.world.isRemote) return false;
         if (!Tales.chanting.resurrectEnabled) {
             caster.sendMessage(new TextComponentString("The Resurrect chant is disabled in the config."));
-            return;
+            return false;
         }
 
         World world = caster.world;
@@ -196,17 +196,19 @@ public final class ResurrectionManager {
         for (NBTTagCompound record : getCandidates(caster, spell, data)) {
             EntityLivingBase living = prepareEntity(world, data, record);
             if (living == null) continue;
-            if (!ChantWorker.useMana(spell.focal, 15.0D, true)) return;
+            if (!ChantWorker.useMana(spell.focal, 15.0D, true)) return false;
             try {
-                if (!world.spawnEntity(living)) return;
+                if (!world.spawnEntity(living)) return false;
                 data.removeRecord(record.getString("RecordId"));
                 caster.sendMessage(new TextComponentString(living.getName() + " has been resurrected."));
+                return true;
             } catch (RuntimeException exception) {
                 WizardryTales.log.warn("Could not spawn a resurrected mob.", exception);
+                return false;
             }
-            return;
         }
         caster.sendMessage(new TextComponentString("No valid mob death record was found within range."));
+        return false;
     }
 
     /**

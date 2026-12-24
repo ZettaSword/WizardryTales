@@ -14,13 +14,15 @@ import java.util.List;
 
 /** Preferences for the optional, fully local microphone feature. */
 public final class GuiVoiceSettings extends GuiScreen {
-    private static final int AMBER = 0xFFF1A400;
+    private static final int AMBER = ChantingUiStyle.GOLD;
     private final GuiScreen parent;
     private GuiTextField modelPath;
     private GuiTextField confidence;
     private GuiTextField beamCancelPhrase;
     private int deviceCount;
     private int modelY;
+    private int panelX;
+    private int panelWidth;
 
     public GuiVoiceSettings(GuiScreen parent) { this.parent = parent; }
 
@@ -30,34 +32,36 @@ public final class GuiVoiceSettings extends GuiScreen {
         Keyboard.enableRepeatEvents(true);
         buttonList.clear();
         int center = width / 2;
+        panelWidth = Math.min(660, Math.max(360, width - 20));
+        panelX = (width - panelWidth) / 2;
         int y = 38;
-        buttonList.add(new GuiButton(1, center - 110, y, 220, 20, enabledLabel()));
-        buttonList.add(new GuiButton(2, center - 110, y += 25, 220, 20, confirmationLabel()));
-        buttonList.add(new GuiButton(3, center - 110, y += 25, 220, 20, shortcutsLabel()));
-        buttonList.add(new GuiButton(4, center - 110, y += 25, 220, 20, hudLabel()));
+        buttonList.add(new ChantingUiStyle.Button(1, center - 110, y, 220, 22, enabledLabel()));
+        buttonList.add(new ChantingUiStyle.Button(2, center - 110, y += 25, 220, 22, confirmationLabel()));
+        buttonList.add(new ChantingUiStyle.Button(3, center - 110, y += 25, 220, 22, shortcutsLabel()));
+        buttonList.add(new ChantingUiStyle.Button(4, center - 110, y += 25, 220, 22, hudLabel()));
         boolean runtimeAvailable = VoiceRuntimeBootstrap.isRuntimeAvailable();
         deviceCount = VoiceChantClient.getInputDeviceNames().size();
-        buttonList.add(new GuiButton(5, center - 110, y += 25, 220, 20, deviceLabel()));
-        buttonList.add(new GuiButton(6, center - 110, y += 25, 105, 20, "Test Microphone"));
-        buttonList.add(new GuiButton(7, center + 5, y, 105, 20, "Save"));
-        buttonList.add(new GuiButton(8, center - 110, y += 25, 220, 20, "Back to Codex"));
-        buttonList.add(new GuiButton(9, center - 110, y += 25, 220, 20, triggerOnlyLabel()));
-        buttonList.add(new GuiButton(10, center - 110, y += 25, 220, 20, "Manage Spoken Incantations"));
-        buttonList.add(new GuiButton(11, center - 110, y += 25, 105, 20, handAnimationLabel()));
-        buttonList.add(new GuiButton(12, center + 5, y, 105, 20, thirdPersonLabel()));
-        buttonList.add(new GuiButton(13, center - 110, y += 25, 105, 20, circleLabel()));
-        buttonList.add(new GuiButton(14, center + 5, y, 105, 20, reducedFlashingLabel()));
+        buttonList.add(new ChantingUiStyle.Button(5, center - 110, y += 25, 220, 22, deviceLabel()));
+        buttonList.add(new ChantingUiStyle.Button(6, center - 110, y += 25, 105, 22, "Test Microphone"));
+        buttonList.add(new ChantingUiStyle.Button(7, center + 5, y, 105, 22, "Save"));
+        buttonList.add(new ChantingUiStyle.Button(8, center - 110, y += 25, 220, 22, "Back to Codex"));
+        buttonList.add(new ChantingUiStyle.Button(9, center - 110, y += 25, 220, 22, triggerOnlyLabel()));
+        buttonList.add(new ChantingUiStyle.Button(10, center - 110, y += 25, 220, 22, "Manage Spoken Incantations"));
+        buttonList.add(new ChantingUiStyle.Button(11, center - 110, y += 25, 105, 22, handAnimationLabel()));
+        buttonList.add(new ChantingUiStyle.Button(12, center + 5, y, 105, 22, thirdPersonLabel()));
+        buttonList.add(new ChantingUiStyle.Button(13, center - 110, y += 25, 105, 22, circleLabel()));
+        buttonList.add(new ChantingUiStyle.Button(14, center + 5, y, 105, 22, reducedFlashingLabel()));
 
         modelY = y += 31;
-        modelPath = new GuiTextField(0, fontRenderer, center - 150, modelY, 300, 18);
+        modelPath = new ChantingUiStyle.TextField(0, fontRenderer, center - 150, modelY, 300, 20);
         modelPath.setMaxStringLength(240);
         modelPath.setText(VoiceChantSettings.modelPath);
         modelPath.setCanLoseFocus(true);
-        confidence = new GuiTextField(1, fontRenderer, center - 40, modelY + 23, 60, 18);
+        confidence = new ChantingUiStyle.TextField(1, fontRenderer, center - 40, modelY + 96, 80, 20);
         confidence.setMaxStringLength(5);
         confidence.setText(String.format(java.util.Locale.ROOT, "%.2f", VoiceChantSettings.confidence));
         confidence.setCanLoseFocus(true);
-        beamCancelPhrase = new GuiTextField(2, fontRenderer, center - 150, modelY + 105, 300, 18);
+        beamCancelPhrase = new ChantingUiStyle.TextField(2, fontRenderer, center - 150, modelY + 136, 300, 20);
         beamCancelPhrase.setMaxStringLength(64);
         beamCancelPhrase.setText(VoiceChantSettings.beamCancelPhrase);
         beamCancelPhrase.setCanLoseFocus(true);
@@ -140,34 +144,38 @@ public final class GuiVoiceSettings extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawDefaultBackground();
-        drawCenteredString(fontRenderer, "VOICE CHANTING", width / 2, 15, AMBER);
-        drawCenteredString(fontRenderer, "English-only offline speech recognition.",
-                width / 2, 27, 0xFFB8BCC4);
+        ChantingUiStyle.drawBackdrop(width, height);
+        ChantingUiStyle.drawPanel(panelX, 4, panelWidth, height - 8, ChantingUiStyle.BACKGROUND);
+        ChantingUiStyle.centered("VOICE CHANTING", width / 2, 10, AMBER);
+        ChantingUiStyle.centered("English-only offline speech recognition.",
+                width / 2, 28, ChantingUiStyle.MUTED);
         super.drawScreen(mouseX, mouseY, partialTicks);
-        drawString(fontRenderer, "Vosk model directory (English recognition):", width / 2 - 150, modelY - 12, 0xFFE5E7EA);
+        SmoothCodexFont.drawString("Vosk model directory (English recognition):", width / 2 - 150, modelY - 15, ChantingUiStyle.TEXT);
         modelPath.drawTextBox();
-        drawString(fontRenderer, "Confidence (0-1):", width / 2 - 150, modelY + 28, 0xFFE5E7EA);
-        confidence.drawTextBox();
-        drawString(fontRenderer, "Voice cancellation phrase:", width / 2 - 150, modelY + 91, 0xFFE5E7EA);
-        beamCancelPhrase.drawTextBox();
         String packStatus = VoiceRuntimeBootstrap.isRuntimeAvailable()
                 ? "Voice libraries are included; English model installs locally (~40 MB)."
                 : "Voice libraries are missing; reinstall Wizardry Tales.";
-        drawString(fontRenderer, packStatus, width / 2 - 150, modelY + 47, 0xFFB8BCC4);
-        drawString(fontRenderer, "Phrase file: config/wizardry_tales_voice_triggers.txt (English triggers)", width / 2 - 150,
-                modelY + 59, 0xFFB8BCC4);
-        drawString(fontRenderer, "Visual settings are also available in config/wizardry_tales_voice.properties.",
-                width / 2 - 150, modelY + 71, 0xFFB8BCC4);
+        SmoothCodexFont.drawString(packStatus, width / 2 - 150, modelY + 28,
+                VoiceRuntimeBootstrap.isRuntimeAvailable() ? ChantingUiStyle.MUTED : 0xFFE58E87);
+        SmoothCodexFont.drawString("Phrase file: config/wizardry_tales_voice_triggers.txt (English triggers)",
+                width / 2 - 150, modelY + 43, ChantingUiStyle.MUTED);
+        SmoothCodexFont.drawString("Visual settings are also available in config/wizardry_tales_voice.properties.",
+                width / 2 - 150, modelY + 58, ChantingUiStyle.MUTED);
+        SmoothCodexFont.drawString("Confidence (0-1):", width / 2 - 150, modelY + 80, ChantingUiStyle.TEXT);
+        confidence.drawTextBox();
+        SmoothCodexFont.drawString("Voice cancellation phrase:", width / 2 - 150, modelY + 120, ChantingUiStyle.TEXT);
+        beamCancelPhrase.drawTextBox();
         String micStatus = VoiceChantClient.getMicrophoneTest();
         if (micStatus == null || micStatus.isEmpty()) {
             micStatus = VoiceRuntimeBootstrap.getVoiceSetupStatus();
         }
-        if (micStatus != null && !micStatus.isEmpty()) drawCenteredString(fontRenderer, micStatus, width / 2, height - 47, 0xFFB8BCC4);
-        drawCenteredString(fontRenderer, "Hold " + ClientProxy.VOICE_CHANT.getDisplayName()
-                + " and speak a chant; 'Mana' is optional; release to send", width / 2, height - 31, 0xFFB8BCC4);
-        drawCenteredString(fontRenderer, "Confirm: " + ClientProxy.VOICE_CONFIRM.getDisplayName()
-                + "  cancel: " + ClientProxy.VOICE_CANCEL.getDisplayName(), width / 2, height - 19, 0xFFB8BCC4);
+        if (micStatus != null && !micStatus.isEmpty()) {
+            ChantingUiStyle.centered(micStatus, width / 2, height - 51, ChantingUiStyle.MUTED);
+        }
+        ChantingUiStyle.centered("Hold " + ClientProxy.VOICE_CHANT.getDisplayName()
+                + " and speak a chant; 'Mana' is optional; release to send", width / 2, height - 34, ChantingUiStyle.MUTED);
+        ChantingUiStyle.centered("Confirm: " + ClientProxy.VOICE_CONFIRM.getDisplayName()
+                + "  cancel: " + ClientProxy.VOICE_CANCEL.getDisplayName(), width / 2, height - 18, ChantingUiStyle.MUTED);
     }
 
     @Override

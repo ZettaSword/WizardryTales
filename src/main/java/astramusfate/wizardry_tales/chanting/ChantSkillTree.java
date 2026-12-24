@@ -48,15 +48,26 @@ public final class ChantSkillTree {
     private static final String XP_POINTS_KEY = "CurrentLevelSkillPoints";
     private static final String BONUS_POINTS_KEY = "NonExperienceSkillPoints";
     private static final String XP_PROGRESS_INITIALIZED_KEY = "CurrentLevelProgressInitialized";
+    private static final String MAGICAL_XP_KEY = "MagicalExperience";
+    private static final String MAGICAL_XP_FRACTION_KEY = "MagicalExperienceFraction";
+    private static final String MAGICAL_XP_MIGRATED_KEY = "MagicalExperienceMigrated";
+    private static final String XP_LAST_ACTION_KEY = "MagicalExperienceLastAction";
+    private static final String XP_LAST_ACTION_TICK_KEY = "MagicalExperienceLastActionTick";
+    private static final String XP_ACTION_STREAK_KEY = "MagicalExperienceActionStreak";
+    private static final String XP_AUTO_WINDOW_KEY = "AutomatedExperienceWindowMillis";
+    private static final String XP_AUTO_WINDOW_TOTAL_KEY = "AutomatedExperienceWindowTotal";
+    private static final String MAGICAL_XP_LAST_SYNC_KEY = "MagicalExperienceLastSyncTick";
     private static final String MIGRATED_KEY = "LegacyAffinityMigrated";
+    private static final int LEGACY_XP_LEVELS_PER_POINT_DEFAULT = 5;
     private static final Map<String, Node> NODES = new LinkedHashMap<>();
     private static int clientEarned;
     private static int clientSpent;
     private static int clientPointPool = 30;
-    private static int clientExperienceLevelsPerPoint = 5;
     private static boolean clientTreeEnabled = true;
     private static boolean clientResetEnabled = true;
-    private static int clientResetExperienceLevels = 5;
+    private static long clientMagicalExperience;
+    private static long clientMagicalExperienceProgress;
+    private static long clientMagicalExperienceRequired;
     private static String[] clientNodeCostOverrides = new String[0];
     private static String[] clientNodePrerequisiteOverrides = new String[0];
     private static String[] clientFeatureNodeOverrides = new String[0];
@@ -191,8 +202,8 @@ public final class ChantSkillTree {
     /** Server configuration snapshot sent with the player's Codex state. */
     public static String getConfigSnapshot() {
         Tales.Chanting config = Tales.chanting;
-        return "5\n" + getPointPool() + "\n" + bool(config.skillTreeEnabled) + "\n"
-                + bool(config.skillTreeResetEnabled) + "\n" + Math.max(0, config.skillTreeResetExperienceLevels) + "\n"
+        return "6\n" + getPointPool() + "\n" + bool(config.skillTreeEnabled) + "\n"
+                + bool(config.skillTreeResetEnabled) + "\n"
                 + joinConfig(config.skillNodeCostOverrides) + "\n"
                 + joinConfig(config.skillNodePrerequisiteOverrides) + "\n"
                 + joinConfig(config.chantingFeatureNodeRequirements) + "\n"
@@ -200,30 +211,27 @@ public final class ChantSkillTree {
                 + config.wandPotencyPerRank + "\n" + config.wandMasteryPotencyPerRank + "\n"
                 + config.wandCooldownReductionPerRank + "\n"
                 + config.chantManaReductionPerRank + "\n" + config.chantPotencyPerRank + "\n"
-                + config.strainReductionPerSkillRank + "\n"
-                + getExperienceLevelsPerSkillPoint();
+                + config.strainReductionPerSkillRank;
     }
 
     public static void applyClientConfigSnapshot(String snapshot) {
         if (snapshot == null || snapshot.isEmpty()) return;
         String[] values = snapshot.split("\\n", -1);
-        if (values.length < 17 || !"5".equals(values[0])) return;
+        if (values.length < 15 || !"6".equals(values[0])) return;
         clientPointPool = Math.max(20, Math.min(200, parseInt(values[1], clientPointPool)));
         clientTreeEnabled = parseBoolean(values[2], clientTreeEnabled);
         clientResetEnabled = parseBoolean(values[3], clientResetEnabled);
-        clientResetExperienceLevels = Math.max(0, Math.min(100, parseInt(values[4], clientResetExperienceLevels)));
-        clientNodeCostOverrides = splitConfig(values[5]);
-        clientNodePrerequisiteOverrides = splitConfig(values[6]);
-        clientFeatureNodeOverrides = splitConfig(values[7]);
-        clientWandManaReductionPerRank = parseDouble(values[8], clientWandManaReductionPerRank);
-        clientWandCastSpeedPerRank = parseDouble(values[9], clientWandCastSpeedPerRank);
-        clientWandPotencyPerRank = parseDouble(values[10], clientWandPotencyPerRank);
-        clientWandMasteryPotencyPerRank = parseDouble(values[11], clientWandMasteryPotencyPerRank);
-        clientWandCooldownReductionPerRank = parseDouble(values[12], clientWandCooldownReductionPerRank);
-        clientChantManaReductionPerRank = parseDouble(values[13], clientChantManaReductionPerRank);
-        clientChantPotencyPerRank = parseDouble(values[14], clientChantPotencyPerRank);
-        clientStrainReductionPerSkillRank = parseDouble(values[15], clientStrainReductionPerSkillRank);
-        clientExperienceLevelsPerPoint = Math.max(1, Math.min(100, parseInt(values[16], clientExperienceLevelsPerPoint)));
+        clientNodeCostOverrides = splitConfig(values[4]);
+        clientNodePrerequisiteOverrides = splitConfig(values[5]);
+        clientFeatureNodeOverrides = splitConfig(values[6]);
+        clientWandManaReductionPerRank = parseDouble(values[7], clientWandManaReductionPerRank);
+        clientWandCastSpeedPerRank = parseDouble(values[8], clientWandCastSpeedPerRank);
+        clientWandPotencyPerRank = parseDouble(values[9], clientWandPotencyPerRank);
+        clientWandMasteryPotencyPerRank = parseDouble(values[10], clientWandMasteryPotencyPerRank);
+        clientWandCooldownReductionPerRank = parseDouble(values[11], clientWandCooldownReductionPerRank);
+        clientChantManaReductionPerRank = parseDouble(values[12], clientChantManaReductionPerRank);
+        clientChantPotencyPerRank = parseDouble(values[13], clientChantPotencyPerRank);
+        clientStrainReductionPerSkillRank = parseDouble(values[14], clientStrainReductionPerSkillRank);
     }
 
     private static String joinConfig(String[] values) {
@@ -286,6 +294,15 @@ public final class ChantSkillTree {
 
         NBTTagCompound persisted = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
         NBTTagCompound codex = persisted.getCompoundTag(ChantingCodex.DATA_KEY);
+        boolean hasLegacyCodexProgress = codex.hasKey("Affinity") || codex.hasKey("Challenges")
+                || codex.hasKey("Unlocks");
+        boolean hasSavedSkillProgress = tree.hasKey(EARNED_KEY) || tree.hasKey(XP_POINTS_KEY)
+                || tree.hasKey(BONUS_POINTS_KEY) || tree.hasKey(HIGHEST_XP_LEVEL_KEY)
+                || !getRanks(player, false).hasNoTags();
+        if (!hasLegacyCodexProgress && !hasSavedSkillProgress) {
+            tree.setBoolean(MIGRATED_KEY, true);
+            return;
+        }
         float oldAffinity;
         if (codex.hasKey("Affinity")) {
             oldAffinity = codex.getFloat("Affinity");
@@ -301,7 +318,9 @@ public final class ChantSkillTree {
             oldAffinity = Math.max(challengeProgress, unlockProgress);
         }
         oldAffinity = Math.max(0.0F, Math.min(100.0F, oldAffinity));
-        tree.setInteger(EARNED_KEY, Math.round(getPointPool() * oldAffinity / 100.0F));
+        if (!tree.hasKey(EARNED_KEY)) {
+            tree.setInteger(EARNED_KEY, Math.round(getPointPool() * oldAffinity / 100.0F));
+        }
         // Convert the legacy percentage once, then retire only old affinity state.
         codex.removeTag("Affinity");
         codex.removeTag("AttunedPowers");
@@ -311,21 +330,160 @@ public final class ChantSkillTree {
         tree.setBoolean(MIGRATED_KEY, true);
     }
 
+    private static void migrateMagicalExperience(EntityPlayer player) {
+        if (player == null || player.world.isRemote) return;
+        NBTTagCompound tree = getTreeData(player, true);
+        if (tree.getBoolean(MAGICAL_XP_MIGRATED_KEY)) return;
+
+        boolean hadSavedSkillProgress = tree.hasKey(EARNED_KEY) || tree.hasKey(XP_POINTS_KEY)
+                || tree.hasKey(BONUS_POINTS_KEY) || tree.hasKey(HIGHEST_XP_LEVEL_KEY)
+                || !getRanks(player, false).hasNoTags();
+        if (!hadSavedSkillProgress) {
+            tree.setLong(MAGICAL_XP_KEY, 0L);
+            tree.setDouble(MAGICAL_XP_FRACTION_KEY, 0.0D);
+            tree.setInteger(EARNED_KEY, 0);
+            tree.setInteger(XP_POINTS_KEY, 0);
+            tree.setInteger(BONUS_POINTS_KEY, 0);
+            tree.setBoolean(MAGICAL_XP_MIGRATED_KEY, true);
+            tree.setBoolean(XP_PROGRESS_INITIALIZED_KEY, true);
+            return;
+        }
+
+        int pool = getPointPool();
+        int oldInterval = Math.max(1, Math.min(100,
+                Tales.chanting.legacySkillPointExperienceLevelsPerPoint));
+        int savedEarned = Math.max(0, tree.getInteger(EARNED_KEY));
+        int savedSpent = getStoredSpentForMigration(player);
+        boolean hadXpSnapshot = tree.hasKey(XP_POINTS_KEY);
+        int oldXpPoints = hadXpSnapshot
+                ? Math.max(0, Math.min(pool, tree.getInteger(XP_POINTS_KEY)))
+                : Math.max(0, Math.min(pool, Math.max(0, player.experienceLevel) / oldInterval));
+        // The last saved XP snapshot can lag behind vanilla XP if a player earned
+        // levels immediately before saving. Keep the larger defensible value.
+        oldXpPoints = Math.max(oldXpPoints,
+                Math.max(0, Math.min(pool, Math.max(0, player.experienceLevel) / oldInterval)));
+        int preserved = Math.max(Math.max(savedEarned, savedSpent), oldXpPoints);
+
+        int oldBonus = Math.max(0, tree.getInteger(BONUS_POINTS_KEY));
+        int bonusPoints = Math.max(oldBonus, Math.max(0, preserved - oldXpPoints));
+        if (oldXpPoints + bonusPoints > Math.max(pool, preserved)) {
+            bonusPoints = Math.max(0, Math.max(pool, preserved) - oldXpPoints);
+        }
+
+        int levelRemainder = Math.max(0, player.experienceLevel) % oldInterval;
+        double fractionalLevelProgress = levelRemainder / (double) oldInterval;
+        double initialXp = totalThresholdForPoints(oldXpPoints)
+                + fractionalLevelProgress * costForPoint(oldXpPoints);
+        long storedXp = Math.max(0L, (long) Math.floor(initialXp));
+        double fraction = Math.max(0.0D, initialXp - storedXp);
+
+        tree.setLong(MAGICAL_XP_KEY, storedXp);
+        tree.setDouble(MAGICAL_XP_FRACTION_KEY, fraction);
+        tree.setInteger(EARNED_KEY, preserved);
+        tree.setInteger(XP_POINTS_KEY, oldXpPoints);
+        tree.setInteger(BONUS_POINTS_KEY, bonusPoints);
+        tree.setInteger(HIGHEST_XP_LEVEL_KEY, Math.max(0, player.experienceLevel));
+        tree.setBoolean(XP_PROGRESS_INITIALIZED_KEY, true);
+        tree.setBoolean(MAGICAL_XP_MIGRATED_KEY, true);
+    }
+
+    private static int getStoredSpentForMigration(EntityPlayer player) {
+        NBTTagCompound ranks = getRanks(player, false);
+        int spent = 0;
+        for (Node node : NODES.values()) {
+            int rank = Math.max(0, Math.min(node.maxRanks, ranks.getInteger(node.id)));
+            spent += rank * getCostPerRank(node);
+        }
+        return spent;
+    }
+
     public static int getPointPool() { return Math.max(20, Math.min(200, Tales.chanting.skillPointPool)); }
 
     public static int getClientPointPool() { return clientPointPool; }
 
-    public static int getExperienceLevelsPerSkillPoint() {
-        return Math.max(1, Math.min(100, Tales.chanting.skillPointExperienceLevelsPerPoint));
+    private static long costForPoint(int pointsAlreadyEarned) {
+        return costForPoint(pointsAlreadyEarned, Tales.chanting.magicalExperienceBaseThreshold,
+                Tales.chanting.magicalExperienceGrowthPerPoint);
     }
 
-    public static int getClientExperienceLevelsPerPoint() { return clientExperienceLevelsPerPoint; }
+    static long costForPoint(int pointsAlreadyEarned, int configuredBase, double configuredGrowth) {
+        double base = Math.max(100.0D, Math.min(10000.0D, configuredBase));
+        double growth = Math.max(0.0D, Math.min(0.5D, configuredGrowth));
+        double cost = base * Math.pow(1.0D + growth * Math.max(0, pointsAlreadyEarned), 2.0D);
+        return Math.max(1L, Math.min(Long.MAX_VALUE / 4L, (long) Math.ceil(cost)));
+    }
+
+    private static long totalThresholdForPoints(int points) {
+        return totalThresholdForPoints(points, Tales.chanting.magicalExperienceBaseThreshold,
+                Tales.chanting.magicalExperienceGrowthPerPoint);
+    }
+
+    static long totalThresholdForPoints(int points, int configuredBase, double configuredGrowth) {
+        long total = 0L;
+        int bounded = Math.max(0, Math.min(200, points));
+        for (int i = 0; i < bounded; i++) {
+            long cost = costForPoint(i, configuredBase, configuredGrowth);
+            if (Long.MAX_VALUE - total < cost) return Long.MAX_VALUE;
+            total += cost;
+        }
+        return total;
+    }
+
+    private static int pointsFromMagicalExperience(long experience) {
+        return pointsFromMagicalExperience(experience, getPointPool(),
+                Tales.chanting.magicalExperienceBaseThreshold, Tales.chanting.magicalExperienceGrowthPerPoint);
+    }
+
+    static int pointsFromMagicalExperience(long experience, int maximumPoints,
+                                           int configuredBase, double configuredGrowth) {
+        long remaining = Math.max(0L, experience);
+        int points = 0;
+        int maximum = Math.max(0, Math.min(200, maximumPoints));
+        while (points < maximum) {
+            long next = costForPoint(points, configuredBase, configuredGrowth);
+            if (remaining < next) break;
+            remaining -= next;
+            points++;
+        }
+        return points;
+    }
+
+    private static double totalMagicalExperience(NBTTagCompound data) {
+        return Math.max(0L, data.getLong(MAGICAL_XP_KEY))
+                + Math.max(0.0D, Math.min(0.999999D, data.getDouble(MAGICAL_XP_FRACTION_KEY)));
+    }
+
+    public static long getMagicalExperience(EntityPlayer player) {
+        if (player == null) return 0L;
+        if (player.world.isRemote) return clientMagicalExperience;
+        migrateLegacyAffinity(player);
+        migrateMagicalExperience(player);
+        return Math.max(0L, getTreeData(player, true).getLong(MAGICAL_XP_KEY));
+    }
+
+    public static long getMagicalExperienceProgress(EntityPlayer player) {
+        if (player == null) return 0L;
+        if (player.world.isRemote) return clientMagicalExperienceProgress;
+        long experience = getMagicalExperience(player);
+        int points = pointsFromMagicalExperience(experience);
+        if (points >= getPointPool()) return 0L;
+        return Math.max(0L, experience - totalThresholdForPoints(points));
+    }
+
+    public static long getMagicalExperienceRequired(EntityPlayer player) {
+        if (player == null) return 0L;
+        if (player.world.isRemote) return clientMagicalExperienceRequired;
+        int points = pointsFromMagicalExperience(getMagicalExperience(player));
+        return points >= getPointPool() ? 0L : costForPoint(points);
+    }
 
     public static boolean isClientTreeEnabled() { return clientTreeEnabled; }
 
     public static boolean isClientResetEnabled() { return clientResetEnabled; }
 
-    public static int getClientResetExperienceLevels() { return clientResetExperienceLevels; }
+    public static long getClientMagicalExperience() { return clientMagicalExperience; }
+    public static long getClientMagicalExperienceProgress() { return clientMagicalExperienceProgress; }
+    public static long getClientMagicalExperienceRequired() { return clientMagicalExperienceRequired; }
 
     public static double getClientWandManaReductionPerRank() { return clientWandManaReductionPerRank; }
     public static double getClientWandCastSpeedPerRank() { return clientWandCastSpeedPerRank; }
@@ -340,6 +498,7 @@ public final class ChantSkillTree {
         if (player == null) return 0;
         if (player.world.isRemote) return clientEarned;
         migrateLegacyAffinity(player);
+        migrateMagicalExperience(player);
         int earned = Math.max(0, Math.min(getPointPool(), getTreeData(player, true).getInteger(EARNED_KEY)));
         // An administrator-granted full tree may exceed the ordinary point pool.
         // Count the granted ranks as spent so they cannot fund additional ranks.
@@ -352,6 +511,7 @@ public final class ChantSkillTree {
         if (player.world.isRemote) return clientRanks.containsKey(nodeId) ? clientRanks.get(nodeId) : 0;
         if (hasFullSkillTree(player)) return node.maxRanks;
         migrateLegacyAffinity(player);
+        migrateMagicalExperience(player);
         return Math.max(0, Math.min(node.maxRanks, getRanks(player, true).getInteger(nodeId)));
     }
 
@@ -422,9 +582,6 @@ public final class ChantSkillTree {
 
     public static boolean reset(EntityPlayerMP player) {
         if (player == null || !Tales.chanting.skillTreeResetEnabled) return false;
-        int cost = Math.max(0, Tales.chanting.skillTreeResetExperienceLevels);
-        if (player.experienceLevel < cost) return false;
-        player.addExperienceLevel(-cost);
         getTreeData(player, true).setTag(RANKS_KEY, new NBTTagCompound());
         sync(player);
         player.sendMessage(new TextComponentString("Your magical skill points have been refunded."));
@@ -433,53 +590,110 @@ public final class ChantSkillTree {
 
     public static boolean setEarned(EntityPlayerMP player, int points) {
         if (player == null) return false;
+        migrateLegacyAffinity(player);
+        migrateMagicalExperience(player);
         int spent = getSpent(player);
         int value = Math.max(spent, Math.min(getPointPool(), points));
         NBTTagCompound data = getTreeData(player, true);
-        int xpPoints = Math.min(getPointPool(), Math.max(0, player.experienceLevel)
-                / getExperienceLevelsPerSkillPoint());
+        int xpPoints = pointsFromMagicalExperience(data.getLong(MAGICAL_XP_KEY));
+        if (xpPoints > value) {
+            xpPoints = value;
+            data.setLong(MAGICAL_XP_KEY, totalThresholdForPoints(xpPoints));
+            data.setDouble(MAGICAL_XP_FRACTION_KEY, 0.0D);
+        }
+        int bonusPoints = Math.max(0, value - xpPoints);
         data.setInteger(EARNED_KEY, value);
-        data.setInteger(HIGHEST_XP_LEVEL_KEY, Math.max(0, player.experienceLevel));
         data.setInteger(XP_POINTS_KEY, xpPoints);
-        data.setInteger(BONUS_POINTS_KEY, Math.max(0, value - xpPoints));
-        data.setBoolean(XP_PROGRESS_INITIALIZED_KEY, true);
-        data.setBoolean(MIGRATED_KEY, true);
+        data.setInteger(BONUS_POINTS_KEY, bonusPoints);
         sync(player);
         return true;
     }
 
-    /** Keeps XP-earned points tied to current levels, so spending levels also spends those points. */
+    /** Retained as a migration hook for existing login/tick callers; vanilla XP is never read after migration. */
     public static void updateExperienceProgress(EntityPlayer player) {
         if (player == null || player.world.isRemote) return;
         migrateLegacyAffinity(player);
         NBTTagCompound data = getTreeData(player, true);
-        int old = data.getInteger(EARNED_KEY);
-        int level = Math.max(0, player.experienceLevel);
-        int xpEarned = Math.min(getPointPool(), level / getExperienceLevelsPerSkillPoint());
-        if (!data.getBoolean(XP_PROGRESS_INITIALIZED_KEY)) {
-            // Migrate old high-water progression without treating the old XP-derived points
-            // as permanent bonus points. Preserve any admin or legacy-granted excess.
-            int previousXpEarned = Math.min(getPointPool(), Math.max(0,
-                    data.getInteger(HIGHEST_XP_LEVEL_KEY)) / getExperienceLevelsPerSkillPoint());
-            data.setInteger(BONUS_POINTS_KEY, Math.max(0, old - previousXpEarned));
-            data.setBoolean(XP_PROGRESS_INITIALIZED_KEY, true);
+        migrateMagicalExperience(player);
+        if (player instanceof EntityPlayerMP && player.ticksExisted % 20 == 0) {
+            long tick = player.world.getTotalWorldTime();
+            if (data.getLong(MAGICAL_XP_LAST_SYNC_KEY) != tick) {
+                data.setLong(MAGICAL_XP_LAST_SYNC_KEY, tick);
+                ChantingCodex.sync((EntityPlayerMP) player);
+            }
         }
-        int bonusPoints = Math.max(0, data.getInteger(BONUS_POINTS_KEY));
-        int updated = Math.min(getPointPool(), bonusPoints + xpEarned);
-        boolean levelChanged = data.getInteger(HIGHEST_XP_LEVEL_KEY) != level;
-        boolean pointsChanged = old != updated || data.getInteger(XP_POINTS_KEY) != xpEarned;
-        if (!levelChanged && !pointsChanged) return;
-        data.setInteger(HIGHEST_XP_LEVEL_KEY, level);
-        data.setInteger(XP_POINTS_KEY, xpEarned);
-        data.setInteger(EARNED_KEY, updated);
-        if (player instanceof EntityPlayerMP && old != updated) {
-            int difference = updated - old;
-            player.sendMessage(new TextComponentString("Specialization: "
-                    + (difference > 0 ? "+" : "") + difference + " skill point"
-                    + (Math.abs(difference) == 1 ? "" : "s")
-                    + " (" + Math.max(0, updated - getSpent(player))
-                    + " available from your current XP level)."));
-            sync((EntityPlayerMP) player);
+    }
+
+    /** Awards progression only for successful, paid, non-creative magical actions. */
+    public static void recordMagicalAction(EntityPlayerMP player, double manaConsumed, double strainGenerated,
+                                           int complexity, boolean automated, String actionKey) {
+        if (player == null || player.world.isRemote || player.isCreative() || !Tales.chanting.skillTreeEnabled) return;
+        migrateLegacyAffinity(player);
+        migrateMagicalExperience(player);
+        NBTTagCompound data = getTreeData(player, true);
+        int before = Math.max(0, data.getInteger(EARNED_KEY));
+        int pointsFromXp = pointsFromMagicalExperience(data.getLong(MAGICAL_XP_KEY));
+        if (pointsFromXp >= getPointPool()) return;
+
+        double mana = Math.max(0.0D, manaConsumed);
+        if (!Double.isFinite(mana) || mana <= 0.0D) return;
+        double strain = Math.max(0.0D, Math.min(100.0D, strainGenerated));
+        int tier = Math.max(0, Math.min(4, complexity));
+        double reward = (2.0D * Math.sqrt(mana) + 2.0D * Math.log1p(mana)
+                + strain * Math.max(0.0D, Tales.chanting.magicalExperienceStrainMultiplier)
+                + tier * 1.5D);
+        reward *= Math.max(0.0D, automated
+                ? Tales.chanting.automatedMagicalExperienceMultiplier
+                : (actionKey != null && actionKey.startsWith("wand:")
+                    ? Tales.chanting.wandMagicalExperienceMultiplier
+                    : Tales.chanting.chantingMagicalExperienceMultiplier));
+
+        long nowTick = player.world.getTotalWorldTime();
+        String normalizedAction = actionKey == null ? "magic:unknown" : actionKey.toLowerCase(java.util.Locale.ROOT);
+        if (normalizedAction.equals(data.getString(XP_LAST_ACTION_KEY))
+                && nowTick - data.getLong(XP_LAST_ACTION_TICK_KEY) <= 40L) {
+            int streak = Math.min(1000, Math.max(0, data.getInteger(XP_ACTION_STREAK_KEY)) + 1);
+            data.setInteger(XP_ACTION_STREAK_KEY, streak);
+            reward *= Math.max(0.25D, 1.0D / Math.sqrt(streak));
+        } else {
+            data.setInteger(XP_ACTION_STREAK_KEY, 0);
+        }
+        data.setString(XP_LAST_ACTION_KEY, normalizedAction);
+        data.setLong(XP_LAST_ACTION_TICK_KEY, nowTick);
+        reward = Math.min(Math.max(1.0D, Tales.chanting.magicalExperienceMaximumPerAction), reward);
+
+        if (automated) {
+            long now = player.world.getTotalWorldTime();
+            long window = data.getLong(XP_AUTO_WINDOW_KEY);
+            if (window <= 0L || now - window >= 1200L || now < window) {
+                window = now;
+                data.setLong(XP_AUTO_WINDOW_KEY, window);
+                data.setInteger(XP_AUTO_WINDOW_TOTAL_KEY, 0);
+            }
+            int capPerMinute = Math.max(0, Tales.chanting.automatedMagicalExperiencePerMinuteCap);
+            int already = Math.max(0, data.getInteger(XP_AUTO_WINDOW_TOTAL_KEY));
+            reward = Math.min(reward, Math.max(0, capPerMinute - already));
+            data.setInteger(XP_AUTO_WINDOW_TOTAL_KEY,
+                    Math.min(capPerMinute, already + (int) Math.ceil(reward)));
+        }
+        if (reward <= 0.0D) return;
+
+        double accumulated = totalMagicalExperience(data) + reward;
+        long stored = Math.max(0L, (long) Math.floor(accumulated));
+        double fraction = Math.max(0.0D, accumulated - stored);
+        data.setLong(MAGICAL_XP_KEY, stored);
+        data.setDouble(MAGICAL_XP_FRACTION_KEY, fraction);
+
+        int newXpPoints = pointsFromMagicalExperience(stored);
+        int bonus = Math.max(0, data.getInteger(BONUS_POINTS_KEY));
+        int earned = Math.max(before, Math.min(getPointPool(), newXpPoints + bonus));
+        data.setInteger(XP_POINTS_KEY, newXpPoints);
+        data.setInteger(EARNED_KEY, Math.max(earned,
+                Math.min(getPointPool(), getStoredSpentForMigration(player))));
+        if (earned > before) {
+            player.sendMessage(new TextComponentString("Magical Experience earned a Skill Point. Available: "
+                    + Math.max(0, earned - getSpent(player)) + "."));
+            sync(player);
         }
     }
 
@@ -601,13 +815,17 @@ public final class ChantSkillTree {
         return value.toString();
     }
 
-    public static void updateClientSnapshot(int earned, int spent, String serializedRanks, boolean bypass,
-                                            String configSnapshot) {
+    public static void updateClientSnapshot(int earned, int spent, long magicalExperience,
+                                            long magicalExperienceProgress, long magicalExperienceRequired,
+                                            String serializedRanks, boolean bypass, String configSnapshot) {
         applyClientConfigSnapshot(configSnapshot);
         // An administrator-granted full tree may cost more than the configured pool.
         clientPointPool = Math.max(clientPointPool, Math.max(0, earned));
         clientEarned = Math.max(0, Math.min(getClientPointPool(), earned));
         clientSpent = Math.max(0, spent);
+        clientMagicalExperience = Math.max(0L, magicalExperience);
+        clientMagicalExperienceProgress = Math.max(0L, magicalExperienceProgress);
+        clientMagicalExperienceRequired = Math.max(0L, magicalExperienceRequired);
         clientRanks = new LinkedHashMap<>();
         if (serializedRanks != null && !serializedRanks.isEmpty()) {
             for (String entry : serializedRanks.split(",")) {

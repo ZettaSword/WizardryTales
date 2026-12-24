@@ -15,11 +15,11 @@ import java.util.List;
 
 /** Separate specialization screen. Purchases are requests; the server validates every rank. */
 public final class GuiChantSkillTree extends GuiScreen {
-    private static final int AMBER = 0xFFF1A400;
-    private static final int BACKGROUND = 0xFF17191D;
-    private static final int PANEL = 0xFF24272C;
-    private static final int ROW = 0xFF2B2E33;
-    private static final int MUTED = 0xFF96999F;
+    private static final int AMBER = ChantingUiStyle.GOLD;
+    private static final int BACKGROUND = ChantingUiStyle.BACKGROUND;
+    private static final int PANEL = ChantingUiStyle.PANEL;
+    private static final int ROW = ChantingUiStyle.ROW;
+    private static final int MUTED = ChantingUiStyle.MUTED;
 
     private ChantSkillTree.Branch branch = ChantSkillTree.Branch.CHANTING;
     private final GuiScreen parent;
@@ -51,9 +51,9 @@ public final class GuiChantSkillTree extends GuiScreen {
         panelHeight = Math.min(430, Math.max(300, height - 24));
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        tabsY = top + 55;
+        tabsY = top + 62;
         rowX = left + 14;
-        rowY = top + 95;
+        rowY = top + 99;
         rowWidth = panelWidth - 28;
         if (highlightNode != null) {
             List<ChantSkillTree.Node> nodes = ChantSkillTree.getNodes(branch);
@@ -67,33 +67,44 @@ public final class GuiChantSkillTree extends GuiScreen {
         }
         buttonList.clear();
         int buttonY = top + panelHeight - 32;
-        GuiButton reset = new GuiButton(1, left + 14, buttonY, 142, 20, "Reset build ("
-                + ChantSkillTree.getClientResetExperienceLevels() + " XP levels)");
+        GuiButton reset = new ChantingUiStyle.Button(1, left + 14, buttonY, 175, 22, "Reset build");
         reset.enabled = ChantSkillTree.isClientTreeEnabled() && ChantSkillTree.isClientResetEnabled();
         buttonList.add(reset);
-        buttonList.add(new GuiButton(2, left + panelWidth - 104, buttonY, 90, 20, "Close"));
+        buttonList.add(new ChantingUiStyle.Button(2, left + panelWidth - 104, buttonY, 90, 22, "Close"));
     }
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawDefaultBackground();
-        drawRect(left, top, left + panelWidth, top + panelHeight, BACKGROUND);
-        drawRect(left + 1, top + 1, left + panelWidth - 1, top + 3, AMBER);
-        fontRenderer.drawStringWithShadow("MAGICAL SPECIALIZATION", left + 16, top + 13, AMBER);
+        ChantingUiStyle.drawBackdrop(width, height);
+        ChantingUiStyle.drawPanel(left, top, panelWidth, panelHeight, BACKGROUND);
+        SmoothCodexFont.drawStringWithShadow("MAGICAL SPECIALIZATION", left + 20, top + 10, AMBER);
 
         int available = Math.max(0, ChantSkillTree.getClientEarned() - ChantSkillTree.getClientSpent());
         String points = "Available " + available + "   |   Spent " + ChantSkillTree.getClientSpent()
                 + "   |   Earned " + ChantSkillTree.getClientEarned() + "/" + ChantSkillTree.getClientPointPool();
-        fontRenderer.drawString(points, left + 16, top + 31, 0xFFE1E1E1);
-        fontRenderer.drawString("Every " + ChantSkillTree.getClientExperienceLevelsPerPoint()
-                        + " current XP levels earns a point; Wand and Chanting share one pool.",
-                left + 16, top + 43, MUTED);
+        SmoothCodexFont.drawString(points, left + 20, top + 29, ChantingUiStyle.TEXT);
+        long xp = ChantSkillTree.getClientMagicalExperience();
+        long xpProgress = ChantSkillTree.getClientMagicalExperienceProgress();
+        long xpRequired = ChantSkillTree.getClientMagicalExperienceRequired();
+        String xpText = xpRequired > 0
+                ? "Magical Experience " + xp + "  |  " + xpProgress + " / " + xpRequired + " toward next Skill Point"
+                : "Magical Experience " + xp + "  |  Maximum progression reached";
+        SmoothCodexFont.drawString(xpText, left + 20, top + 45, MUTED);
+        int barX = left + 20;
+        int barY = top + 58;
+        int barWidth = panelWidth - 40;
+        drawRect(barX, barY, barX + barWidth, barY + 3, 0xFF100B15);
+        if (xpRequired > 0) {
+            int fill = (int) Math.min(barWidth,
+                    Math.floor(barWidth * (xpProgress / (double) xpRequired)));
+            if (fill > 0) drawRect(barX, barY, barX + fill, barY + 3, AMBER);
+        }
 
         int tabWidth = (panelWidth - 36) / 2;
         drawTab(left + 12, tabsY, tabWidth, "WAND CASTING", branch == ChantSkillTree.Branch.WAND, mouseX, mouseY);
         drawTab(left + 24 + tabWidth, tabsY, tabWidth, "CHANTING", branch == ChantSkillTree.Branch.CHANTING, mouseX, mouseY);
 
-        drawRect(left + 12, top + 86, left + panelWidth - 12, top + panelHeight - 40, PANEL);
+        ChantingUiStyle.drawPanel(left + 12, top + 92, panelWidth - 24, panelHeight - 132, PANEL);
         List<ChantSkillTree.Node> nodes = ChantSkillTree.getNodes(branch);
         int viewportTop = rowY;
         int viewportBottom = top + panelHeight - 45;
@@ -113,31 +124,62 @@ public final class GuiChantSkillTree extends GuiScreen {
                     && mouseX >= rowX + 8 && mouseX <= rowX + rowWidth - 8
                     && mouseY >= y && mouseY <= y + rowHeight - 3;
             if (hovered) hoveredNode = node;
-            int statusColor = rank >= node.maxRanks ? AMBER : canBuy ? 0xFF9BE07B : MUTED;
+            int statusColor = rank >= node.maxRanks ? AMBER : canBuy ? 0xFF9BE07B : 0xFF93899D;
             drawRect(rowX + 8, y, rowX + rowWidth - 8, y + rowHeight - 3,
-                    highlighted ? 0xFF41351F : hovered ? 0xFF34373D : ROW);
+                    highlighted ? 0xFF3B281F : hovered ? 0xFF34213F : ROW);
             if (hovered || canBuy || highlighted) drawRect(rowX + 8, y, rowX + 10, y + rowHeight - 3,
                     hovered || highlighted ? AMBER : 0xFF8E7131);
             if (highlighted) drawRect(rowX + 10, y, rowX + rowWidth - 8, y + 1, AMBER);
 
             String name = node.name + "  " + rank + "/" + node.maxRanks;
-            fontRenderer.drawStringWithShadow(name, rowX + 17, y + 5, rank > 0 ? AMBER : 0xFFE1C47A);
+            SmoothCodexFont.drawStringWithShadow(name, rowX + 17, y + 2, rank > 0 ? AMBER : 0xFFE1C47A);
             String state = rank >= node.maxRanks ? "MAX" : canBuy
                     ? "BUY " + ChantSkillTree.getClientCostPerRank(node) : "LOCKED";
-            fontRenderer.drawString(state, rowX + rowWidth - 18 - fontRenderer.getStringWidth(state), y + 6, statusColor);
-            fontRenderer.drawString(node.description, rowX + 17, y + 18, 0xFFE3E3E3);
+            int stateWidth = SmoothCodexFont.getStringWidth(state) + 10;
+            drawStatusPill(rowX + rowWidth - 18 - stateWidth, y + 2, stateWidth, 17, state, statusColor);
+            SmoothCodexFont.drawString(node.description, rowX + 17, y + 15, 0xFFE9E1EE);
             String benefit = benefit(node, rank);
-            fontRenderer.drawString(benefit, rowX + 17, y + 30, MUTED);
+            SmoothCodexFont.drawString(benefit, rowX + 17, y + 28, MUTED);
             y += rowHeight;
         }
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
         if (!ChantSkillTree.isClientTreeEnabled()) {
             String note = "Skill specialization is disabled by the server.";
-            fontRenderer.drawStringWithShadow(note, left + (panelWidth - fontRenderer.getStringWidth(note)) / 2,
+            SmoothCodexFont.drawStringWithShadow(note, left + (panelWidth - SmoothCodexFont.getStringWidth(note)) / 2,
                     top + panelHeight / 2, AMBER);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
-        if (hoveredNode != null) drawHoveringText(getNodeTooltip(hoveredNode), mouseX, mouseY);
+        if (hoveredNode != null) drawNodeTooltip(getNodeTooltip(hoveredNode), mouseX, mouseY);
+    }
+
+    private void drawStatusPill(int x, int y, int pillWidth, int pillHeight, String label, int tint) {
+        drawRect(x, y, x + pillWidth, y + pillHeight, 0xFF1E1826);
+        drawRect(x, y, x + pillWidth, y + 1, tint);
+        drawRect(x, y + pillHeight - 1, x + pillWidth, y + pillHeight, tint);
+        drawRect(x, y, x + 1, y + pillHeight, tint);
+        drawRect(x + pillWidth - 1, y, x + pillWidth, y + pillHeight, tint);
+        SmoothCodexFont.drawString(label, x + 5, y + 2, tint);
+    }
+
+    private void drawNodeTooltip(List<String> content, int mouseX, int mouseY) {
+        List<String> lines = new ArrayList<>();
+        int contentWidth = 0;
+        for (String line : content) {
+            List<String> wrapped = SmoothCodexFont.listFormattedStringToWidth(line, 260);
+            lines.addAll(wrapped);
+            for (String part : wrapped) contentWidth = Math.max(contentWidth, SmoothCodexFont.getStringWidth(part));
+        }
+        int tooltipWidth = Math.min(290, contentWidth + 18);
+        int tooltipHeight = lines.size() * SmoothCodexFont.FONT_HEIGHT + 14;
+        int x = Math.max(4, Math.min(width - tooltipWidth - 4, mouseX + 12));
+        int y = Math.max(4, Math.min(height - tooltipHeight - 4, mouseY + 12));
+        ChantingUiStyle.drawPanel(x, y, tooltipWidth, tooltipHeight, 0xFF160E1D);
+        int textY = y + 7;
+        for (int i = 0; i < lines.size(); i++) {
+            SmoothCodexFont.drawString(lines.get(i), x + 9, textY,
+                    i == 0 ? AMBER : ChantingUiStyle.TEXT);
+            textY += SmoothCodexFont.FONT_HEIGHT;
+        }
     }
 
     private List<String> getNodeTooltip(ChantSkillTree.Node node) {
@@ -272,10 +314,13 @@ public final class GuiChantSkillTree extends GuiScreen {
 
     private void drawTab(int x, int y, int w, String text, boolean selected, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 26;
-        drawRect(x, y, x + w, y + 26, selected ? 0xFF41351F : hover ? 0xFF34373D : PANEL);
-        if (selected) drawRect(x, y + 24, x + w, y + 26, AMBER);
-        fontRenderer.drawString(text, x + (w - fontRenderer.getStringWidth(text)) / 2,
-                y + 9, selected ? 0xFFFFFFFF : MUTED);
+        drawRect(x, y, x + w, y + 26, selected ? 0xFF3A2B1D : hover ? 0xFF34213F : PANEL);
+        drawRect(x, y, x + w, y + 1, selected ? AMBER : ChantingUiStyle.PANEL_EDGE);
+        drawRect(x, y + 25, x + w, y + 26, selected ? AMBER : ChantingUiStyle.PANEL_EDGE);
+        SmoothCodexFont.drawString(text,
+                x + (w - SmoothCodexFont.getStringWidth(text)) / 2,
+                y + (26 - SmoothCodexFont.FONT_HEIGHT) / 2,
+                selected ? 0xFFFFE6B7 : MUTED);
     }
 
     @Override

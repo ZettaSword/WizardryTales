@@ -3,6 +3,7 @@ package astramusfate.wizardry_tales.registry;
 import astramusfate.wizardry_tales.WizardryTales;
 import astramusfate.wizardry_tales.blocks.BlockCandle;
 import astramusfate.wizardry_tales.blocks.BlockChantFire;
+import astramusfate.wizardry_tales.blocks.BlockChantLightSupport;
 import astramusfate.wizardry_tales.blocks.BlockBloomingFlower;
 import astramusfate.wizardry_tales.blocks.BlockConjuredAir;
 import astramusfate.wizardry_tales.blocks.BlockChantRedstoneSource;
@@ -67,6 +68,9 @@ public final class TalesBlocks {
     @ObjectHolder("chant_fire")
     public static final Block chant_fire = placeholder();
 
+    @ObjectHolder("chant_light_support")
+    public static final Block chant_light_support = placeholder();
+
     @ObjectHolder("candle")
     public static final Block candle = placeholder();
 
@@ -106,6 +110,8 @@ public final class TalesBlocks {
         registerBlock(reg, "chant_redstone_source", new BlockChantRedstoneSource());
         // Internal fire state: no ItemBlock is registered for this block.
         registerBlock(reg, "chant_fire", new BlockChantFire());
+        // Invisible temporary light points extend one visible Chanting light source.
+        registerBlock(reg, "chant_light_support", new BlockChantLightSupport());
         registerBlock(reg, "candle", new BlockCandle());
         registerBlock(reg, "silentstone_ore", new BlockSilentstoneOre());
         registerBlock(reg, "silentstone_block", new BlockSilentstone().setCreativeTab(TalesTabs.Items));

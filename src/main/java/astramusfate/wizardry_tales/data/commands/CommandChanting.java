@@ -69,7 +69,7 @@ public final class CommandChanting extends CommandBase {
             if (!(sender instanceof EntityPlayerMP)) throw new CommandException("Run reset as a player.");
             EntityPlayerMP player = (EntityPlayerMP) sender;
             if (!ChantSkillTree.reset(player)) {
-                throw new CommandException("The skill tree could not be reset. Check the reset setting and your XP levels.");
+                throw new CommandException("The skill tree could not be reset. Check the reset setting.");
             }
             return;
         }
@@ -313,6 +313,11 @@ public final class CommandChanting extends CommandBase {
         sender.sendMessage(new TextComponentString(player.getName() + " skill points: "
                 + ChantSkillTree.getAvailable(player) + " available, " + ChantSkillTree.getSpent(player)
                 + " spent, " + ChantSkillTree.getEarned(player) + "/" + ChantSkillTree.getPointPool() + " earned."));
+        long required = ChantSkillTree.getMagicalExperienceRequired(player);
+        sender.sendMessage(new TextComponentString("Magical Experience: "
+                + ChantSkillTree.getMagicalExperience(player) + "; progress toward next Skill Point: "
+                + (required <= 0L ? "mastery reached" : ChantSkillTree.getMagicalExperienceProgress(player)
+                        + "/" + required) + "."));
         sender.sendMessage(new TextComponentString("Wand Casting: "
                 + ChantSkillTree.getBranchSpent(player, ChantSkillTree.Branch.WAND)
                 + " points; Chanting: " + ChantSkillTree.getBranchSpent(player, ChantSkillTree.Branch.CHANTING) + " points."));

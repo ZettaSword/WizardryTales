@@ -232,6 +232,7 @@ public final class TelekinesisManager {
         data.setDouble("LastX", held.posX);
         data.setDouble("LastY", held.posY);
         data.setDouble("LastZ", held.posZ);
+        spell.actionSucceeded = true;
         player.sendMessage(new TextComponentString("Telekinesis active. Mouse wheel adjusts distance; sneak for precision; H releases; J places a block."));
         sync(player, true);
     }

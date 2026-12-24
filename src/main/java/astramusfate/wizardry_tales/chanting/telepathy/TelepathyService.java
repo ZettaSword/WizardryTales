@@ -135,6 +135,7 @@ public final class TelepathyService {
             }
             if (!ChantWorker.useMana(player, 4.0D + informationUnits(spell) * 0.25D, true)) return;
             PacketMagic.net.sendTo(new PacketOpenTelepathy(snapshot), player);
+            spell.actionSucceeded = true;
             if (spell.hasEffects) scanEffect(player, new Vec3d(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D));
             return;
         }
@@ -155,6 +156,7 @@ public final class TelepathyService {
         }
         if (!ChantWorker.useMana(player, 4.0D + informationUnits(spell) * 0.25D, true)) return;
         PacketMagic.net.sendTo(new PacketOpenTelepathy(snapshot), player);
+        spell.actionSucceeded = true;
         if (spell.hasEffects) scanEffect(player, target.getPositionVector().addVector(0, target.height * 0.5D, 0));
     }
 

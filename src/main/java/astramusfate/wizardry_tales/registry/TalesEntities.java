@@ -7,6 +7,7 @@ import astramusfate.wizardry_tales.entity.EntityVoidbolt;
 import astramusfate.wizardry_tales.entity.mount.EntityFlyingCarpet;
 import astramusfate.wizardry_tales.entity.mount.EntityWitchBroom;
 import astramusfate.wizardry_tales.entity.construct.EntityChantShieldVisual;
+import astramusfate.wizardry_tales.entity.construct.EntityChantBlockMover;
 import astramusfate.wizardry_tales.entity.construct.EntityChantPortal;
 import astramusfate.wizardry_tales.entity.construct.EntityMagicCircle;
 import astramusfate.wizardry_tales.entity.construct.EntityPoisonousGas;
@@ -160,6 +161,7 @@ public class TalesEntities {
         reg.register(createEntry(EntityZoneArray.class, "zone_array", TrackingType.CONSTRUCT).build());
         reg.register(createEntry(EntityRestoreSigil.class, "restore_sigil", TrackingType.CASTER_FOLLOW).build());
         reg.register(createEntry(EntityChantShieldVisual.class, "chant_shield_visual", TrackingType.CASTER_FOLLOW).build());
+        reg.register(createEntry(EntityChantBlockMover.class, "chant_block_mover", TrackingType.CONSTRUCT).build());
 
         //reg.register(createEntry(EntityMagicCircle.class, "magic_circle", TrackingType.CONSTRUCT).build());
 
@@ -218,6 +220,8 @@ public class TalesEntities {
         registerRender(EntityEnvenomedBlade.class, RenderEnvenomedBlade::new);
         registerRender(EntityTenebria.class, RenderTenebria::new);
         registerRender(EntityChantShieldVisual.class, RenderChantShieldVisual::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityChantBlockMover.class,
+                net.minecraft.client.renderer.entity.RenderFallingBlock::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityFamiliarCat.class, RenderCatFamiliar::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityFamiliarSlime.class, RenderSlimeFamiliar::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityFamiliarPhoenix.class,

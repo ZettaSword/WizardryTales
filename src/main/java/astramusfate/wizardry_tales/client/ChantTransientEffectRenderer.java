@@ -281,7 +281,7 @@ public final class ChantTransientEffectRenderer {
         if ("fortify".equals(id)) return "overlays/blocks/fortify";
         if ("restore".equals(id) || "repair".equals(id)) return "overlays/blocks/restoration";
         if ("ignite".equals(id)) return "overlays/blocks/scorch";
-        if ("illuminate".equals(id) || "toggle".equals(id)) return "overlays/blocks/luminous";
+        if ("light".equals(id) || "illuminate".equals(id) || "toggle".equals(id)) return "overlays/blocks/luminous";
         if ("spill".equals(id)) return "overlays/blocks/saturated";
         if ("rust".equals(id)) return "overlays/blocks/corrosion";
         if ("create".equals(id) || "place".equals(id)) return "animations/materialization";
@@ -396,6 +396,9 @@ public final class ChantTransientEffectRenderer {
 
     private static void renderEntity(String id, int seed, double width, double height, double time,
                                      int quality, float[] c, float alpha) {
+        // Frozen entities are covered by LayerFrozenCoating. Keep the transient
+        // cast view free of the rings and wireframe crystal that used to surround them.
+        if ("freeze".equals(id)) return;
         double radius = Math.max(0.24D, width * 0.54D) + 0.035D;
         int segments = quality <= 1 ? 12 : quality == 2 ? 18 : quality == 3 ? 28 : 36;
         if (Tales.chanting.chantVisualReducedFlashing) segments = Math.min(18, segments);
@@ -419,11 +422,9 @@ public final class ChantTransientEffectRenderer {
         } else if ("telekinesis".equals(id)) {
             verticalDiamond(radius * 1.45D, height * 0.52D, phase);
             orbitingFragments(radius * 1.15D, height * 0.52D, phase, quality);
-        } else if ("telepathy".equals(id) || "sense".equals(id) || "show_potions".equals(id)) {
+        } else if ("telepathy".equals(id) || "sense".equals(id) || "locate".equals(id)) {
             scanWave(radius, height * 0.5D, phase, id);
             if ("telepathy".equals(id)) verticalDiamond(radius * 1.2D, height * 0.55D, phase);
-        } else if ("freeze".equals(id)) {
-            crystal(radius * 1.35D, height * 0.53D, phase);
         } else if ("stasis".equals(id)) {
             renderStasisChains(width, height, phase, time, quality, c, alpha);
         } else if ("shield".equals(id) || "reflect".equals(id) || "fortify".equals(id)) {
@@ -495,8 +496,8 @@ public final class ChantTransientEffectRenderer {
             morphingVeil(radius, height, phase, segments);
         } else if ("locate".equals(id) || "open_stash".equals(id) || "stash".equals(id)) {
             spatialBrackets(radius, height, phase);
-        } else if ("illuminate".equals(id) || "toggle".equals(id) || "extinguish".equals(id)) {
-            star(radius * 1.2D, height * 0.5D, phase, "illuminate".equals(id) ? 8 : 4);
+        } else if ("light".equals(id) || "illuminate".equals(id) || "toggle".equals(id) || "extinguish".equals(id)) {
+            star(radius * 1.2D, height * 0.5D, phase, ("light".equals(id) || "illuminate".equals(id)) ? 8 : 4);
             radialTicks(radius * 0.78D, height * 0.5D, segments);
         } else if ("replica".equals(id)) {
             runeSeal(radius, height * 0.52D, phase, 3);
@@ -738,10 +739,6 @@ public final class ChantTransientEffectRenderer {
         GL11.glBegin(GL11.GL_LINE_LOOP);
         GL11.glVertex3d(0,h,0); GL11.glVertex3d(Math.cos(phase)*r,h*0.52D,Math.sin(phase)*r);
         GL11.glVertex3d(0,0,0); GL11.glVertex3d(-Math.cos(phase)*r,h*0.52D,-Math.sin(phase)*r); GL11.glEnd();
-    }
-    private static void crystal(double r,double h,double phase) {
-        for(int i=0;i<4;i++) verticalDiamond(r*(0.5D+i*0.16D),h,phase+i*Math.PI/4);
-        ring(r*0.8D, h*0.25D, 12, phase);
     }
     private static void cage(double r,double h,double phase,int n) {
         ring(r,0.04D,n,phase); ring(r,h*0.5D,n,-phase); ring(r,h-0.04D,n,phase);

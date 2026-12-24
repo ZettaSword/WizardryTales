@@ -3,6 +3,7 @@ package astramusfate.wizardry_tales.data.packets;
 import astramusfate.wizardry_tales.WizardryTales;
 import astramusfate.wizardry_tales.data.PacketMagic;
 import astramusfate.wizardry_tales.data.Tales;
+import astramusfate.wizardry_tales.chanting.PortalTransform;
 import astramusfate.wizardry_tales.entity.construct.EntityChantPortal;
 import astramusfate.wizardry_tales.chanting.PortalTicketCleanup;
 import io.netty.buffer.ByteBuf;
@@ -290,8 +291,9 @@ public final class PacketPortalViewChunks implements IMessage {
         // Request chunks around the exact virtual camera used by the portal preview
         // and the post-transfer player orientation.
         astramusfate.wizardry_tales.chanting.PortalTransform transform = portal.travelTransform();
-        return new BlockPos(transform.mapX(player.posX, player.posZ), destination.getY(),
-                transform.mapZ(player.posX, player.posZ));
+        PortalTransform.Vector mapped = transform.mapPoint(player.posX,
+                player.posY + player.getEyeHeight(), player.posZ);
+        return new BlockPos(mapped.x, mapped.y, mapped.z);
     }
 
     private static List<ChunkPos> buildChunkList(WorldServer world, BlockPos destination, int radius) {
@@ -333,8 +335,17 @@ public final class PacketPortalViewChunks implements IMessage {
             releaseTickets(groups);
             return Collections.emptyList();
         }
-        // Forcing the entire square queues every column for WorldServer.tick,
-        // outside the stream budget. Only pin columns once acquired below.
+        // Pin the destination center immediately. A portal preview may be the only
+        // reason a dimension is loaded; without one forced chunk, Forge can queue
+        // that WorldServer for unload before streamNextChunks forces its first
+        // streamed column. Subsequent chunks are still forced only as they are sent.
+        if (!groups.isEmpty() && !chunks.isEmpty()) {
+            TicketGroup firstGroup = groups.get(0);
+            ChunkPos center = chunks.get(0);
+            if (firstGroup.chunks.contains(center) && firstGroup.forced.add(center)) {
+                ForgeChunkManager.forceChunk(firstGroup.ticket, center);
+            }
+        }
         return groups;
     }
 

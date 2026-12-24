@@ -44,7 +44,7 @@ public class WizardryTales {
     public static final String MODID = "wizardry_tales";
     public static final String CONFIG_FILE_NAME = "WizardryTales-2.0+";
     public static final String NAME = "Wizardry Tales";
-    public static final String VERSION = "3.1.2";
+    public static final String VERSION = "3.1.3";
 
     public static final String DEPENDENCIES = "required-after:ebwizardry@[4.3.11,);" +
             "required-after:forge@[14.23.5.2847,);" +
@@ -107,11 +107,26 @@ public class WizardryTales {
         ChantWorldTickHandler chantWorldTickHandler = new ChantWorldTickHandler();
         FMLCommonHandler.instance().bus().register(chantWorldTickHandler);
         MinecraftForge.EVENT_BUS.register(chantWorldTickHandler);
+        MinecraftForge.EVENT_BUS.register(new astramusfate.wizardry_tales.events.PortalCollisionHandler());
+        MinecraftForge.EVENT_BUS.register(new astramusfate.wizardry_tales.chanting.DefensiveMagicManager());
+        MinecraftForge.EVENT_BUS.register(new astramusfate.wizardry_tales.chanting.BarricadeManager());
+        astramusfate.wizardry_tales.chanting.SleepManager sleepManager =
+                new astramusfate.wizardry_tales.chanting.SleepManager();
+        MinecraftForge.EVENT_BUS.register(sleepManager);
+        FMLCommonHandler.instance().bus().register(sleepManager);
+        astramusfate.wizardry_tales.chanting.BlendInManager blendInManager =
+                new astramusfate.wizardry_tales.chanting.BlendInManager();
+        MinecraftForge.EVENT_BUS.register(blendInManager);
+        FMLCommonHandler.instance().bus().register(blendInManager);
         astramusfate.wizardry_tales.chanting.telekinesis.TelekinesisManager telekinesisManager =
                 new astramusfate.wizardry_tales.chanting.telekinesis.TelekinesisManager();
         MinecraftForge.EVENT_BUS.register(telekinesisManager);
         FMLCommonHandler.instance().bus().register(telekinesisManager);
         astramusfate.wizardry_tales.chanting.beam.ChantBeamManager.register();
+        astramusfate.wizardry_tales.chanting.FlyManager flightManager =
+                new astramusfate.wizardry_tales.chanting.FlyManager();
+        MinecraftForge.EVENT_BUS.register(flightManager);
+        FMLCommonHandler.instance().bus().register(flightManager);
         ChantingCodexEvents codexEvents = new ChantingCodexEvents();
         FMLCommonHandler.instance().bus().register(codexEvents);
         MinecraftForge.EVENT_BUS.register(codexEvents);
@@ -198,6 +213,7 @@ public class WizardryTales {
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         proxy.serverStarting(event);
+        astramusfate.wizardry_tales.chanting.ChantPortalManager.registerPendingHandler(event);
     }
 
     @Mod.EventHandler

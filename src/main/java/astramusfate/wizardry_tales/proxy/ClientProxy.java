@@ -131,6 +131,8 @@ public class ClientProxy extends CommonProxy {
                 packet.getDisabledFeatures(),
                 packet.isBypass(),
                 packet.isChantingEnabled(), packet.getSkillPoints(), packet.getSkillPointsSpent(),
+                packet.getMagicalExperience(), packet.getMagicalExperienceProgress(),
+                packet.getMagicalExperienceRequired(),
                 packet.getSkillRanks(), packet.isSkillBypass(), packet.getSkillConfig(),
                 packet.isSecondVoiceEnabled(), packet.hasSecondVoiceGrant(),
                 packet.hasSecondVoiceInfiniteMana(), packet.doesSecondVoiceIgnoreStrain(),
@@ -196,6 +198,24 @@ public class ClientProxy extends CommonProxy {
     public void handleBeamState(PacketBeamState packet) {
         Minecraft.getMinecraft().addScheduledTask(() ->
                 astramusfate.wizardry_tales.client.ChantBeamClientManager.receive(packet));
+    }
+
+    @Override
+    public void handleMagicalFlightState(PacketMagicalFlightState packet) {
+        Minecraft.getMinecraft().addScheduledTask(() ->
+                astramusfate.wizardry_tales.client.MagicalFlightClientHandler.receive(packet));
+    }
+
+    @Override
+    public void handleSleepState(PacketSleepState packet) {
+        Minecraft.getMinecraft().addScheduledTask(() ->
+                astramusfate.wizardry_tales.client.SleepClientVisuals.receive(packet));
+    }
+
+    @Override
+    public void handleBlendInState(astramusfate.wizardry_tales.data.packets.PacketBlendInState packet) {
+        Minecraft.getMinecraft().addScheduledTask(() ->
+                astramusfate.wizardry_tales.client.BlendInClientRenderer.receive(packet));
     }
 
     /** Enqueue on the same thread and in the same order as vanilla clientbound packets. */
@@ -428,6 +448,19 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(new astramusfate.wizardry_tales.client.ChantBeamRenderer());
         MinecraftForge.EVENT_BUS.register(new astramusfate.wizardry_tales.client.ChantBeamHud());
         MinecraftForge.EVENT_BUS.register(new astramusfate.wizardry_tales.client.ClientConfigChangedHandler());
+        astramusfate.wizardry_tales.client.MagicalFlightClientHandler flightClient =
+                new astramusfate.wizardry_tales.client.MagicalFlightClientHandler();
+        FMLCommonHandler.instance().bus().register(flightClient);
+        MinecraftForge.EVENT_BUS.register(flightClient);
+        MinecraftForge.EVENT_BUS.register(new astramusfate.wizardry_tales.client.MagicalFlightRenderer());
+        astramusfate.wizardry_tales.client.SleepClientVisuals sleepVisuals =
+                new astramusfate.wizardry_tales.client.SleepClientVisuals();
+        MinecraftForge.EVENT_BUS.register(sleepVisuals);
+        FMLCommonHandler.instance().bus().register(sleepVisuals);
+        astramusfate.wizardry_tales.client.BlendInClientRenderer blendInRenderer =
+                new astramusfate.wizardry_tales.client.BlendInClientRenderer();
+        MinecraftForge.EVENT_BUS.register(blendInRenderer);
+        FMLCommonHandler.instance().bus().register(blendInRenderer);
         TalesEntities.RegisterRenderers();
     }
 
@@ -531,6 +564,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void initialiseLayers() {
+        TalesLayerTiledOverlay.initialiseLayers(LayerFrozenCoating::new);
         TalesLayerTiledOverlay.initialiseLayers(LayerRacialSkinOverlay::new);
         TalesLayerTiledOverlay.initialiseLayers(astramusfate.wizardry_tales.renderers.layers.LayerRacialFeatures::new);
         TalesLayerTiledOverlay.initialiseLayers(astramusfate.wizardry_tales.renderers.layers.LayerSuccubusHorns::new);

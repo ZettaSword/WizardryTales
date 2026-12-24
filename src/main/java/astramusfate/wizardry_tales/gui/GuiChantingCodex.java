@@ -6,6 +6,8 @@ import astramusfate.wizardry_tales.chanting.ChantKeyword;
 import astramusfate.wizardry_tales.chanting.ChantTheme;
 import astramusfate.wizardry_tales.chanting.MagicalLoad;
 import astramusfate.wizardry_tales.data.Tales;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
@@ -17,11 +19,28 @@ import java.util.List;
 
 /** Scrollable Chanting encyclopedia and specialization guide. */
 public final class GuiChantingCodex extends GuiScreen {
-    private static final int AMBER = 0xFFF1A400;
-    private static final int BACKGROUND = 0xFF17191D;
-    private static final int PANEL = 0xFF24272C;
-    private static final int ROW = 0xFF2B2E33;
-    private static final int MUTED = 0xFF96999F;
+    private static final int AMBER = 0xFFFFC45B;
+    private static final int BACKGROUND = 0xFF160E1D;
+    private static final int PANEL = 0xFF1E1428;
+    private static final int PANEL_EDGE = 0xFF49305C;
+    private static final int ROW = 0xFF281B35;
+    private static final int ROW_HOVER = 0xFF34223F;
+    private static final int ROW_ACTIVE = 0xFF3B281F;
+    private static final int FIELD = 0xFF170F20;
+    private static final int DIVIDER = 0xFF49334B;
+    private static final int MUTED = 0xFFB4AABD;
+    private static final int ROW_HEIGHT = 29;
+    private static final int ROW_STEP = 35;
+    private static final int ICON_PALETTE = 0;
+    private static final int ICON_SKILL_TREE = 1;
+    private static final int ICON_STAR = 2;
+    private static final int ICON_MICROPHONE = 3;
+    private static final int ICON_LIST = 4;
+    private static final int ICON_POWER = 5;
+    private static final int ICON_CUBE = 6;
+    private static final int ICON_SLIDERS = 7;
+    private static final int ICON_LINKS = 8;
+    private static final int ICON_FILTER = 9;
 
     private final EntityPlayer player;
     private ChantingCodex.Category category = ChantingCodex.Category.POWERS;
@@ -73,7 +92,7 @@ public final class GuiChantingCodex extends GuiScreen {
         int tabHeight = compactTabs ? 22 : 28;
         int tabGapY = compactTabs ? 3 : 0;
         detailPanelY = panelY + (compactTabs ? 72 : 80) + tabRows * tabHeight + tabGapY + 10;
-        listY = detailPanelY + 21;
+        listY = detailPanelY + 36;
         listWidth = (panelWidth - 42) / 2;
         listHeight = panelY + panelHeight - 14 - listY;
         detailPanelX = listX + listWidth + 16;
@@ -86,18 +105,18 @@ public final class GuiChantingCodex extends GuiScreen {
         int controlGap = controlsWidth < 300 ? 3 : 5;
         int controlButtonWidth = (controlsWidth - controlGap * 3) / 4;
         int settingsX = panelX + 14;
-        int controlsY = panelY + 50;
+        int controlsY = panelY + 47;
         boolean compactControls = controlsWidth < 340;
-        buttonList.add(new net.minecraft.client.gui.GuiButton(505, settingsX,
-                controlsY, controlButtonWidth, 20, compactControls ? "Color" : "Color picker"));
-        buttonList.add(new net.minecraft.client.gui.GuiButton(503, settingsX + controlButtonWidth + controlGap,
-                controlsY, controlButtonWidth, 20, compactControls ? "Skills" : "Skill tree"));
-        buttonList.add(new net.minecraft.client.gui.GuiButton(501, settingsX + (controlButtonWidth + controlGap) * 2,
-                controlsY, controlButtonWidth, 20, compactControls ? "Word" : "Word: mana"));
-        buttonList.add(new net.minecraft.client.gui.GuiButton(502,
+        buttonList.add(new CodexButton(505, settingsX,
+                controlsY, controlButtonWidth, 22, compactControls ? "Color" : "Color picker"));
+        buttonList.add(new CodexButton(503, settingsX + controlButtonWidth + controlGap,
+                controlsY, controlButtonWidth, 22, compactControls ? "Skills" : "Skill tree"));
+        buttonList.add(new CodexButton(501, settingsX + (controlButtonWidth + controlGap) * 2,
+                controlsY, controlButtonWidth, 22, compactControls ? "Word" : "Word: mana"));
+        buttonList.add(new CodexButton(502,
                 settingsX + (controlButtonWidth + controlGap) * 3,
-                controlsY, controlButtonWidth, 20, compactControls ? "Voice" : "Voice settings"));
-        buttonList.add(new net.minecraft.client.gui.GuiButton(504, detailPanelX + 12,
+                controlsY, controlButtonWidth, 22, compactControls ? "Voice" : "Voice settings"));
+        buttonList.add(new CodexButton(504, detailPanelX + 12,
                 panelY + panelHeight - 42, detailPanelWidth - 24, 24,
                 panelWidth < 520 ? "Skill requirements" : "View specialization requirements"));
         selectFirstFeature();
@@ -115,7 +134,7 @@ public final class GuiChantingCodex extends GuiScreen {
     private void updateScrollbar(int itemCount, int visibleRows) {
         scrollbarX = listX + listWidth - 6;
         scrollbarY = listY;
-        scrollbarHeight = Math.max(24, Math.min(listHeight - 18, visibleRows * 41 - 5));
+        scrollbarHeight = Math.max(24, Math.min(listHeight - 18, visibleRows * ROW_STEP - 5));
         int maximum = Math.max(0, itemCount - visibleRows);
         scrollbarThumbHeight = itemCount <= 0 ? scrollbarHeight
                 : Math.max(16, scrollbarHeight * visibleRows / itemCount);
@@ -125,7 +144,7 @@ public final class GuiChantingCodex extends GuiScreen {
     }
 
     private void setScrollFromMouse(int mouseY) {
-        int visibleRows = Math.max(1, (listHeight - 17) / 41);
+        int visibleRows = Math.max(1, (listHeight - 17) / ROW_STEP);
         int count = ChantingCodex.getFeatures(category).size();
         int maximum = Math.max(0, count - visibleRows);
         int travel = Math.max(1, scrollbarHeight - scrollbarThumbHeight);
@@ -135,22 +154,223 @@ public final class GuiChantingCodex extends GuiScreen {
         scrollbarThumbY = thumbTop;
     }
 
+    private void drawFramedPanel(int x, int y, int panelW, int panelH, int fill, int edge) {
+        if (panelW < 2 || panelH < 2) return;
+        drawRect(x, y, x + panelW, y + panelH, fill);
+        drawRect(x, y, x + panelW, y + 1, edge);
+        drawRect(x, y + panelH - 1, x + panelW, y + panelH, edge);
+        drawRect(x, y, x + 1, y + panelH, edge);
+        drawRect(x + panelW - 1, y, x + panelW, y + panelH, edge);
+        int corner = Math.min(7, Math.min(panelW / 3, panelH / 3));
+        int gold = 0xFF79542F;
+        drawRect(x + 1, y + 1, x + corner, y + 2, gold);
+        drawRect(x + 1, y + 1, x + 2, y + corner, gold);
+        drawRect(x + panelW - corner, y + 1, x + panelW - 1, y + 2, gold);
+        drawRect(x + panelW - 2, y + 1, x + panelW - 1, y + corner, gold);
+        drawRect(x + 1, y + panelH - 2, x + corner, y + panelH - 1, gold);
+        drawRect(x + 1, y + panelH - corner, x + 2, y + panelH - 1, gold);
+        drawRect(x + panelW - corner, y + panelH - 2, x + panelW - 1, y + panelH - 1, gold);
+        drawRect(x + panelW - 2, y + panelH - corner, x + panelW - 1, y + panelH - 1, gold);
+    }
+
+    private void drawSectionDivider(int x, int y, int dividerWidth) {
+        if (dividerWidth < 8) return;
+        int center = x + dividerWidth / 2;
+        drawRect(x, y, center - 5, y + 1, DIVIDER);
+        drawRect(center + 5, y, x + dividerWidth, y + 1, DIVIDER);
+        drawRect(center - 2, y - 2, center + 2, y + 2, AMBER);
+        drawRect(center - 4, y - 1, center + 4, y + 1, 0xFF8A633C);
+    }
+
+    private void drawFeatureBadge(int x, int y, int badgeW, int badgeH) {
+        drawRect(x, y, x + badgeW, y + badgeH, FIELD);
+        drawRect(x + 4, y, x + badgeW - 4, y + 1, AMBER);
+        drawRect(x + 4, y + badgeH - 1, x + badgeW - 4, y + badgeH, AMBER);
+        drawRect(x, y + 4, x + 1, y + badgeH - 4, AMBER);
+        drawRect(x + badgeW - 1, y + 4, x + badgeW, y + badgeH - 4, AMBER);
+        drawRect(x + 1, y + 2, x + 4, y + 5, AMBER);
+        drawRect(x + badgeW - 4, y + 2, x + badgeW - 1, y + 5, AMBER);
+        drawRect(x + 1, y + badgeH - 5, x + 4, y + badgeH - 2, AMBER);
+        drawRect(x + badgeW - 4, y + badgeH - 5, x + badgeW - 1, y + badgeH - 2, AMBER);
+    }
+
+    private void drawCodexStar(int centerX, int centerY, int color) {
+        drawCodexIcon(ICON_STAR, centerX, centerY, 25.0F, color);
+    }
+
+    private void drawStatusPill(int x, int y, int pillW, int pillH, String label, int tint) {
+        int fill = tint == 0xFF6CBF86 ? 0xFF1C2A24 : tint == 0xFF8F8BC5 ? 0xFF252235 : 0xFF28232D;
+        drawRect(x, y, x + pillW, y + pillH, fill);
+        drawRect(x, y, x + pillW, y + 1, tint);
+        drawRect(x, y + pillH - 1, x + pillW, y + pillH, tint);
+        drawRect(x, y, x + 1, y + pillH, tint);
+        drawRect(x + pillW - 1, y, x + pillW, y + pillH, tint);
+        SmoothCodexFont.drawString(label, x + 5, y + Math.max(0, (pillH - SmoothCodexFont.FONT_HEIGHT) / 2), tint == 0xFF6CBF86 ? 0xFF9BE3AB : tint);
+    }
+
+    private void drawCategoryGlyph(int categoryIndex, int centerX, int centerY, int color) {
+        int icon;
+        switch (categoryIndex) {
+            case 0: icon = ICON_STAR; break;
+            case 1: icon = ICON_POWER; break;
+            case 2: icon = ICON_CUBE; break;
+            case 3: icon = ICON_SLIDERS; break;
+            case 4: icon = ICON_LINKS; break;
+            case 5: icon = ICON_PALETTE; break;
+            default: icon = ICON_FILTER; break;
+        }
+        drawCodexIcon(icon, centerX, centerY, 16.0F, color);
+    }
+
+    private static void drawCodexIcon(int icon, int centerX, int centerY, float size, int color) {
+        float scale = size / 16.0F;
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(centerX, centerY, 0.0F);
+        GlStateManager.scale(scale, scale, 1.0F);
+        GlStateManager.disableTexture2D();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glEnable(GL11.GL_LINE_SMOOTH);
+        GL11.glHint(GL11.GL_LINE_SMOOTH_HINT, GL11.GL_NICEST);
+        GL11.glLineWidth(1.25F);
+        GlStateManager.color(((color >> 16) & 255) / 255.0F,
+                ((color >> 8) & 255) / 255.0F, (color & 255) / 255.0F, 1.0F);
+
+        switch (icon) {
+            case ICON_PALETTE:
+                codexEllipse(0.0F, 0.0F, 6.0F, 5.5F);
+                codexCircle(-2.2F, -1.6F, 1.0F);
+                codexCircle(1.2F, -2.0F, 0.8F);
+                codexCircle(3.0F, 0.5F, 0.7F);
+                break;
+            case ICON_SKILL_TREE:
+                codexLine(0.0F, 5.0F, 0.0F, 0.0F);
+                codexLine(0.0F, 0.0F, -4.5F, -4.0F);
+                codexLine(0.0F, 0.0F, 4.5F, -4.0F);
+                codexCircle(0.0F, 5.0F, 1.4F);
+                codexCircle(0.0F, 0.0F, 1.4F);
+                codexCircle(-4.5F, -4.0F, 1.4F);
+                codexCircle(4.5F, -4.0F, 1.4F);
+                break;
+            case ICON_STAR:
+                codexPolyline(new float[]{0, -7, 1.7F, -1.7F, 7, 0, 1.7F, 1.7F,
+                        0, 7, -1.7F, 1.7F, -7, 0, -1.7F, -1.7F}, true);
+                break;
+            case ICON_MICROPHONE:
+                codexEllipse(0.0F, -1.7F, 2.4F, 4.2F);
+                codexLine(-4.0F, -1.0F, -4.0F, 0.0F);
+                codexLine(-4.0F, 0.0F, -2.8F, 2.6F);
+                codexLine(-2.8F, 2.6F, 0.0F, 3.8F);
+                codexLine(0.0F, 3.8F, 2.8F, 2.6F);
+                codexLine(2.8F, 2.6F, 4.0F, 0.0F);
+                codexLine(4.0F, 0.0F, 4.0F, -1.0F);
+                codexLine(0.0F, 3.8F, 0.0F, 6.0F);
+                codexLine(-2.5F, 6.0F, 2.5F, 6.0F);
+                break;
+            case ICON_LIST:
+                for (int line = -4; line <= 4; line += 4) {
+                    codexCircle(-4.2F, line, 0.7F);
+                    codexLine(-1.5F, line, 5.0F, line);
+                }
+                break;
+            case ICON_POWER:
+                codexPolyline(new float[]{0, -7, -1.2F, -3.2F, -4.0F, -0.5F,
+                        -4.5F, 2.5F, -2.3F, 5.5F, 0.8F, 6.2F, 4.0F, 3.2F,
+                        4.2F, 0.5F, 2.2F, -2.2F, 1.0F, -4.2F}, true);
+                codexPolyline(new float[]{0.2F, 4.0F, -0.8F, 1.5F, 1.0F, -1.0F,
+                        2.0F, 1.4F, 0.2F, 4.0F}, false);
+                break;
+            case ICON_CUBE:
+                codexPolyline(new float[]{0, -6, 5, -3, 5, 3, 0, 6,
+                        -5, 3, -5, -3, 0, -6}, false);
+                codexLine(0.0F, -6.0F, 0.0F, 0.0F);
+                codexLine(-5.0F, -3.0F, 0.0F, 0.0F);
+                codexLine(5.0F, -3.0F, 0.0F, 0.0F);
+                codexLine(0.0F, 0.0F, 0.0F, 6.0F);
+                break;
+            case ICON_SLIDERS:
+                codexLine(-6.0F, -4.0F, 6.0F, -4.0F);
+                codexLine(-6.0F, 0.0F, 6.0F, 0.0F);
+                codexLine(-6.0F, 4.0F, 6.0F, 4.0F);
+                codexCircle(-2.5F, -4.0F, 1.5F);
+                codexCircle(2.0F, 0.0F, 1.5F);
+                codexCircle(-1.0F, 4.0F, 1.5F);
+                break;
+            case ICON_LINKS:
+                codexEllipse(-2.5F, 0.0F, 3.7F, 2.4F);
+                codexEllipse(2.5F, 0.0F, 3.7F, 2.4F);
+                break;
+            case ICON_FILTER:
+                codexPolyline(new float[]{-6, -5, 6, -5, 2.0F, -0.5F,
+                        2.0F, 1.5F, 1.0F, 2.5F, 1.0F, 6.0F,
+                        -1.0F, 6.0F, -1.0F, 2.5F, -2.0F, 1.5F,
+                        -2.0F, -0.5F, -6, -5}, false);
+                break;
+            default:
+                break;
+        }
+
+        GL11.glLineWidth(1.0F);
+        GL11.glDisable(GL11.GL_LINE_SMOOTH);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.enableTexture2D();
+        GlStateManager.popMatrix();
+    }
+
+    private static void codexLine(float x1, float y1, float x2, float y2) {
+        GL11.glBegin(GL11.GL_LINES);
+        GL11.glVertex2f(x1, y1);
+        GL11.glVertex2f(x2, y2);
+        GL11.glEnd();
+    }
+
+    private static void codexCircle(float centerX, float centerY, float radius) {
+        GL11.glBegin(GL11.GL_LINE_LOOP);
+        for (int i = 0; i < 16; i++) {
+            double angle = i * Math.PI * 2.0D / 16.0D;
+            GL11.glVertex2d(centerX + Math.cos(angle) * radius,
+                    centerY + Math.sin(angle) * radius);
+        }
+        GL11.glEnd();
+    }
+
+    private static void codexEllipse(float centerX, float centerY, float radiusX, float radiusY) {
+        GL11.glBegin(GL11.GL_LINE_LOOP);
+        for (int i = 0; i < 20; i++) {
+            double angle = i * Math.PI * 2.0D / 20.0D;
+            GL11.glVertex2d(centerX + Math.cos(angle) * radiusX,
+                    centerY + Math.sin(angle) * radiusY);
+        }
+        GL11.glEnd();
+    }
+
+    private static void codexPolyline(float[] points, boolean closed) {
+        GL11.glBegin(closed ? GL11.GL_LINE_LOOP : GL11.GL_LINE_STRIP);
+        for (int i = 0; i + 1 < points.length; i += 2) {
+            GL11.glVertex2f(points[i], points[i + 1]);
+        }
+        GL11.glEnd();
+    }
+
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawDefaultBackground();
-        drawRect(panelX, panelY, panelX + panelWidth, panelY + panelHeight, BACKGROUND);
-        drawRect(panelX + 1, panelY + 1, panelX + panelWidth - 1, panelY + 2, AMBER);
+        drawGradientRect(0, 0, width, height, 0xFF0B0711, 0xFF1B1025);
+        drawFramedPanel(panelX, panelY, panelWidth, panelHeight, BACKGROUND, PANEL_EDGE);
 
         String heading = "CHANTING CODEX";
-        int headerX = panelWidth < 520 ? panelX + 12 : panelX + 38;
-        fontRenderer.drawStringWithShadow(heading, headerX, panelY + 14, AMBER);
+        int headerX = panelWidth < 520 ? panelX + 12 : panelX + 48;
+        drawCodexStar(headerX - 25, panelY + 19, AMBER);
+        SmoothCodexFont.drawStringWithShadow(heading, headerX, panelY + 7, AMBER);
         if (panelWidth >= 450) {
-            fontRenderer.drawString(panelWidth < 700 ? "Encyclopedia / specialization"
-                    : "All entries are documented; specialization controls casting access.", headerX, panelY + 30, MUTED);
+            SmoothCodexFont.drawString(panelWidth < 700 ? "Encyclopedia / specialization"
+                    : "All entries are documented; specialization controls casting access.", headerX, panelY + 25, MUTED);
         }
         String progress = ChantingCodex.featureCount() + " FEATURES";
-        fontRenderer.drawString(progress, panelX + panelWidth - fontRenderer.getStringWidth(progress) - 12,
-                panelY + 14, AMBER);
+        int badgeWidth = SmoothCodexFont.getStringWidth(progress) + 22;
+        int badgeX = panelX + panelWidth - badgeWidth - 12;
+        drawFeatureBadge(badgeX, panelY + 5, badgeWidth, 17);
+        SmoothCodexFont.drawString(progress, badgeX + (badgeWidth - SmoothCodexFont.getStringWidth(progress)) / 2,
+                panelY + 9, AMBER);
         boolean compactHeader = panelWidth < 450;
         String skills = compactHeader
                 ? "Pts " + ChantSkillTree.getClientEarned() + "/" + ChantSkillTree.getClientPointPool()
@@ -160,22 +380,14 @@ public final class GuiChantingCodex extends GuiScreen {
                     + "  |  Chanting " + ChantSkillTree.getClientBranchSpent(ChantSkillTree.Branch.CHANTING)
                     + "  |  Wand " + ChantSkillTree.getClientBranchSpent(ChantSkillTree.Branch.WAND);
         int skillsX = compactHeader ? panelX + 12 : Math.max(panelX + 12,
-                panelX + panelWidth - 260);
-        fontRenderer.drawString(skills, skillsX, panelY + 30, MUTED);
+                panelX + panelWidth - SmoothCodexFont.getStringWidth(skills) - 22);
+        SmoothCodexFont.drawString(skills, skillsX, panelY + 25, MUTED);
         for (net.minecraft.client.gui.GuiButton button : buttonList) {
             if (button.id == 501) {
                 button.displayString = panelWidth < 368 ? "Word" : "Word: " + shortKeyword(ChantKeyword.getClient());
                 break;
             }
         }
-        int progressX = panelX + 14;
-        int progressY = panelY + 44;
-        int progressW = panelWidth - 28;
-        drawRect(progressX, progressY, progressX + progressW, progressY + 5, 0xFF393C42);
-        int earnedFill = ChantSkillTree.getClientPointPool() <= 0 ? 0
-                : progressW * ChantSkillTree.getClientEarned() / ChantSkillTree.getClientPointPool();
-        drawRect(progressX, progressY, progressX + earnedFill, progressY + 5, 0xFFFFC24A);
-
         int tabGap = 4;
         boolean compactTabs = panelWidth < 580;
         int columns = compactTabs ? 4 : ChantingCodex.Category.values().length;
@@ -192,31 +404,43 @@ public final class GuiChantingCodex extends GuiScreen {
             boolean active = tab == category;
             boolean hover = mouseX >= tabX && mouseX <= tabX + tabWidth && mouseY >= tabY && mouseY <= tabY + tabHeight;
             drawRect(tabX, tabY, tabX + tabWidth, tabY + tabHeight,
-                    active ? 0xFF41351F : (hover ? 0xFF34373D : PANEL));
-            if (active) drawRect(tabX, tabY + tabHeight - 2, tabX + tabWidth, tabY + tabHeight, AMBER);
+                    active ? 0xFF3A2B1D : (hover ? ROW_HOVER : PANEL));
+            drawRect(tabX, tabY, tabX + tabWidth, tabY + 1, active ? AMBER : PANEL_EDGE);
+            drawRect(tabX, tabY + tabHeight - 1, tabX + tabWidth, tabY + tabHeight,
+                    active ? AMBER : 0xFF30213B);
+            int glyphX = tabX + Math.max(8, tabWidth / 2 - (SmoothCodexFont.getStringWidth(tab.title) + 9) / 2);
+            if (tabWidth >= 82) drawCategoryGlyph(index, glyphX + 3, tabY + tabHeight / 2,
+                    active ? AMBER : MUTED);
             String label = tab.title;
-            if (tabWidth < fontRenderer.getStringWidth(label) + 6) label = compactTabLabel(tab);
-            int textX = tabX + (tabWidth - fontRenderer.getStringWidth(label)) / 2;
-            fontRenderer.drawString(label, textX, tabY + (tabHeight - 8) / 2, active ? 0xFFFFFFFF : 0xFFD6D7DA);
+            if (tabWidth < SmoothCodexFont.getStringWidth(label) + 6) label = compactTabLabel(tab);
+            int textX = tabWidth >= 82 ? glyphX + 10 : tabX + (tabWidth - SmoothCodexFont.getStringWidth(label)) / 2;
+            if (textX + SmoothCodexFont.getStringWidth(label) > tabX + tabWidth - 5) {
+                textX = tabX + (tabWidth - SmoothCodexFont.getStringWidth(label)) / 2;
+            }
+            SmoothCodexFont.drawString(label, textX, tabY + (tabHeight - SmoothCodexFont.FONT_HEIGHT) / 2, active ? 0xFFFFE6B7 : 0xFFD4C8DC);
             index++;
         }
 
-        drawRect(listX, detailPanelY, listX + listWidth, panelY + panelHeight - 14, PANEL);
-        drawRect(detailPanelX, detailPanelY, detailPanelX + detailPanelWidth, detailPanelBottom, PANEL);
-        fontRenderer.drawString(category == ChantingCodex.Category.OVERVIEW
-                ? "INTRODUCTION" : category.title.toUpperCase() + "  -  ENTRIES", listX + 9, detailPanelY + 6, MUTED);
+        drawFramedPanel(listX, detailPanelY, listWidth, panelY + panelHeight - 14 - detailPanelY,
+                PANEL, PANEL_EDGE);
+        drawFramedPanel(detailPanelX, detailPanelY, detailPanelWidth, detailPanelBottom - detailPanelY,
+                PANEL, PANEL_EDGE);
+        SmoothCodexFont.drawString(category == ChantingCodex.Category.OVERVIEW
+                ? "INTRODUCTION" : category.title.toUpperCase() + "  -  ENTRIES", listX + 14, detailPanelY + 9, 0xFFE7D6EE);
+        drawSectionDivider(listX + 14, detailPanelY + 25, listWidth - 28);
+        drawSectionDivider(detailPanelX + 14, detailPanelY + 25, detailPanelWidth - 28);
 
         List<ChantingCodex.Feature> features = ChantingCodex.getFeatures(category);
         int rowY = listY;
-        int rowH = 36;
-        int visibleRows = Math.max(1, (listHeight - 8) / 41);
+        int rowH = ROW_HEIGHT;
+        int visibleRows = Math.max(1, (listHeight - 8) / ROW_STEP);
         scroll = Math.min(scroll, Math.max(0, features.size() - visibleRows));
         updateScrollbar(features.size(), visibleRows);
         if (category == ChantingCodex.Category.OVERVIEW) {
             String intro = "Skill tree and Magical Strain";
-            drawRect(listX + 8, rowY, listX + listWidth - 8, rowY + rowH, 0xFF3B3325);
+            drawRect(listX + 8, rowY, listX + listWidth - 8, rowY + rowH, ROW_ACTIVE);
             drawRect(listX + 8, rowY, listX + 10, rowY + rowH, AMBER);
-            fontRenderer.drawSplitString(intro, listX + 17, rowY + 7, listWidth - 34, 0xFFE1C47A);
+            SmoothCodexFont.drawSplitString(intro, listX + 17, rowY + 7, listWidth - 34, 0xFFFFD993);
             drawOverview(detailPanelX, detailPanelY + 8, detailPanelWidth, detailPanelBottom);
         }
         for (int i = scroll; i < features.size() && i < scroll + visibleRows; i++) {
@@ -231,25 +455,27 @@ public final class GuiChantingCodex extends GuiScreen {
             boolean available = ChantingCodex.canClientUseFeature(feature);
             boolean disabled = ChantingCodex.isClientFeatureDisabled(feature);
             drawRect(listX + 8, rowY, listX + listWidth - 8, rowY + rowH,
-                    active ? 0xFF3B3325 : (hover ? 0xFF33363C : ROW));
+                    active ? ROW_ACTIVE : (hover ? ROW_HOVER : ROW));
             if (active) {
                 drawRect(listX + 8, rowY, listX + 10, rowY + rowH, AMBER);
-                drawRect(listX + 10, rowY, listX + listWidth - 8, rowY + 1, AMBER);
+                drawRect(listX + 10, rowY, listX + listWidth - 8, rowY + 1, 0xFFE9A949);
             }
-            int color = disabled ? MUTED : available ? (active ? AMBER : 0xFFE1C47A) : 0xFFB8BBC0;
-            fontRenderer.drawStringWithShadow((disabled ? "x  " : available ? "+  " : "-  ") + feature.name,
-                    listX + 18, rowY + 13, color);
+            int color = disabled ? MUTED : available ? (active ? 0xFFFFD477 : 0xFFE6C47E) : 0xFFC1B6C7;
+            SmoothCodexFont.drawStringWithShadow((disabled ? "x  " : available ? "+  " : "-  ") + feature.name,
+                    listX + 16, rowY + (rowH - SmoothCodexFont.FONT_HEIGHT) / 2, color);
             String status = disabled ? "OFF" : available ? "READY" : "SKILL";
-            fontRenderer.drawString(status, listX + listWidth - 17 - fontRenderer.getStringWidth(status),
-                    rowY + 13, disabled ? MUTED : available ? AMBER : MUTED);
-            rowY += 41;
+            int statusWidth = SmoothCodexFont.getStringWidth(status) + 10;
+            int statusX = listX + listWidth - 17 - statusWidth;
+            drawStatusPill(statusX, rowY + 6, statusWidth, 16, status,
+                    disabled ? 0xFF6D6574 : available ? 0xFF6CBF86 : 0xFF8F8BC5);
+            rowY += ROW_STEP;
         }
         if (category != ChantingCodex.Category.OVERVIEW && features.size() > visibleRows) {
-            drawRect(scrollbarX, scrollbarY, scrollbarX + 4,
-                    scrollbarY + scrollbarHeight, 0xFF17191D);
-            drawRect(scrollbarX, scrollbarThumbY, scrollbarX + 4,
-                    scrollbarThumbY + scrollbarThumbHeight, draggingScrollbar ? AMBER : 0xFF9A9DA3);
-            fontRenderer.drawString("Mouse wheel or drag the bar", listX + 9, panelY + panelHeight - 25, MUTED);
+            drawRect(scrollbarX, scrollbarY, scrollbarX + 3,
+                    scrollbarY + scrollbarHeight, FIELD);
+            drawRect(scrollbarX, scrollbarThumbY, scrollbarX + 3,
+                    scrollbarThumbY + scrollbarThumbHeight, draggingScrollbar ? AMBER : 0xFF967BAA);
+            SmoothCodexFont.drawString("Mouse wheel or drag the bar", listX + 14, panelY + panelHeight - 28, MUTED);
         }
 
         net.minecraft.client.gui.GuiButton requirementsButton = null;
@@ -299,32 +525,36 @@ public final class GuiChantingCodex extends GuiScreen {
         GlStateManager.pushMatrix();
         GlStateManager.translate(0.0F, -detailScroll, 0.0F);
 
-        int iconSize = Math.min(76, Math.max(44, w - 30));
+        int iconSize = Math.min(60, Math.max(44, w - 30));
         int iconX = x + (w - iconSize) / 2;
-        drawRect(iconX, y + 4, iconX + iconSize, y + 4 + iconSize, 0xFF191B20);
+        drawFramedPanel(iconX, y + 4, iconSize, iconSize, FIELD, PANEL_EDGE);
+        drawRect(iconX + 3, y + 3 + iconSize, iconX + iconSize - 3, y + 4 + iconSize, AMBER);
         drawFeatureIcon(x + w / 2, y + 4 + iconSize / 2, feature);
 
         int textY = y + 4 + iconSize + 10;
-        fontRenderer.drawStringWithShadow(feature.name,
-                x + (w - fontRenderer.getStringWidth(feature.name)) / 2, textY, AMBER);
+        SmoothCodexFont.drawStringWithShadow(feature.name,
+                x + (w - SmoothCodexFont.getStringWidth(feature.name)) / 2, textY, AMBER);
         textY += 19;
         String subtitle = getDiscipline(feature) + " / " + feature.difficulty.numeral + " - " + feature.difficulty.title;
-        fontRenderer.drawString(subtitle,
-                x + (w - fontRenderer.getStringWidth(subtitle)) / 2, textY, MUTED);
+        SmoothCodexFont.drawString(subtitle,
+                x + (w - SmoothCodexFont.getStringWidth(subtitle)) / 2, textY, MUTED);
         textY += 20;
-        String state = disabled ? "Disabled by server configuration"
+        String state = disabled ? "Disabled by server"
                 : available ? "Available" : "Specialization required";
         int stateColor = disabled ? MUTED : available ? 0xFF78D191 : 0xFF83B8EF;
-        textY = drawWrappedText(state, x + 12, textY, w - 28, stateColor) + 8;
-        drawRect(x + 12, textY, x + w - 12, textY + 1, 0xFF44474D);
+        int stateWidth = Math.min(w - 24, SmoothCodexFont.getStringWidth(state) + 14);
+        drawStatusPill(x + 12, textY, stateWidth, 16, state,
+                disabled ? 0xFF8A778F : available ? 0xFF6CBF86 : 0xFF8F8BC5);
+        textY += 24;
+        drawRect(x + 12, textY, x + w - 12, textY + 1, DIVIDER);
         textY += 16;
 
-        fontRenderer.drawString("WHAT IT DOES", x + 12, textY, AMBER);
+        SmoothCodexFont.drawString("WHAT IT DOES", x + 12, textY, AMBER);
         textY = drawWrappedText(feature.description, x + 12, textY + 17, w - 28, 0xFFF0F0F0) + 12;
-        fontRenderer.drawString("PRACTICAL APPLICATIONS", x + 12, textY, AMBER);
+        SmoothCodexFont.drawString("PRACTICAL APPLICATIONS", x + 12, textY, AMBER);
         textY = drawWrappedText(feature.usefulness, x + 12, textY + 17, w - 28, 0xFFF0F0F0) + 12;
 
-        fontRenderer.drawString("MAGICAL REQUIREMENTS", x + 12, textY, AMBER);
+        SmoothCodexFont.drawString("MAGICAL REQUIREMENTS", x + 12, textY, AMBER);
         textY += 18;
         String nodeId = ChantSkillTree.getClientFeatureNodeRequirement(feature);
         ChantSkillTree.Node node = nodeId == null ? null : ChantSkillTree.getNode(nodeId);
@@ -343,20 +573,20 @@ public final class GuiChantingCodex extends GuiScreen {
         textY = drawLabeledText(x, textY, w, "Specialization", specialization, 0xFF78D191);
         textY = drawLabeledText(x, textY, w, "Magical strain", MagicalLoad.getCodexStrainInfo(feature), 0xFFFFA24A);
         textY = drawLabeledText(x, textY, w, "Control type", MagicalLoad.getCodexControlInfo(feature), 0xFFE6E6E6);
-        drawRect(x + 12, textY, x + w - 12, textY + 1, 0xFF44474D);
+        drawRect(x + 12, textY, x + w - 12, textY + 1, DIVIDER);
         textY += 16;
 
-        fontRenderer.drawString("SUPPORTED SHAPES & PARAMETERS", x + 12, textY, AMBER);
+        SmoothCodexFont.drawString("SUPPORTED SHAPES & PARAMETERS", x + 12, textY, AMBER);
         textY = drawWrappedText(MagicalLoad.getCodexSupportedShapes(feature), x + 12, textY + 17,
                 w - 28, 0xFFF0F0F0) + 5;
         textY = drawLabeledText(x, textY, w, "Example arguments", getExampleParameters(feature), 0xFFE3E3E3) + 5;
 
-        fontRenderer.drawString("EXAMPLE CHANT", x + 12, textY, AMBER);
+        SmoothCodexFont.drawString("EXAMPLE CHANT", x + 12, textY, AMBER);
         textY += 15;
-        int exampleLines = Math.max(1, fontRenderer.listFormattedStringToWidth(feature.example, Math.max(20, w - 40)).size());
-        int exampleHeight = Math.max(28, exampleLines * fontRenderer.FONT_HEIGHT + 12);
-        drawRect(x + 12, textY, x + w - 12, textY + exampleHeight, 0xFF191B20);
-        fontRenderer.drawSplitString(feature.example, x + 20, textY + 7, Math.max(20, w - 40), AMBER);
+        int exampleLines = Math.max(1, SmoothCodexFont.listFormattedStringToWidth(feature.example, Math.max(20, w - 40)).size());
+        int exampleHeight = Math.max(28, exampleLines * SmoothCodexFont.FONT_HEIGHT + 12);
+        drawRect(x + 12, textY, x + w - 12, textY + exampleHeight, FIELD);
+        SmoothCodexFont.drawSplitString(feature.example, x + 20, textY + 7, Math.max(20, w - 40), AMBER);
         textY += exampleHeight + 16;
 
         if (disabled) {
@@ -374,15 +604,15 @@ public final class GuiChantingCodex extends GuiScreen {
     }
 
     private int drawLabeledText(int x, int y, int w, String label, String value, int color) {
-        fontRenderer.drawString(label.toUpperCase(), x + 12, y, 0xFFE3E3E3);
+        SmoothCodexFont.drawString(label.toUpperCase(), x + 12, y, 0xFFE3E3E3);
         return drawWrappedText(value, x + 12, y + 13, w - 28, color) + 8;
     }
 
     private int drawWrappedText(String value, int x, int y, int maxWidth, int color) {
         int widthLimit = Math.max(20, maxWidth);
-        List<String> lines = fontRenderer.listFormattedStringToWidth(value, widthLimit);
-        fontRenderer.drawSplitString(value, x, y, widthLimit, color);
-        return y + Math.max(1, lines.size()) * fontRenderer.FONT_HEIGHT;
+        List<String> lines = SmoothCodexFont.listFormattedStringToWidth(value, widthLimit);
+        SmoothCodexFont.drawSplitString(value, x, y, widthLimit, color);
+        return y + Math.max(1, lines.size()) * SmoothCodexFont.FONT_HEIGHT;
     }
 
     private String formatPrerequisite(String value) {
@@ -432,9 +662,9 @@ public final class GuiChantingCodex extends GuiScreen {
         int travel = detailScrollbarHeight - detailScrollbarThumbHeight;
         detailScrollbarThumbY = y + (detailMaxScroll <= 0 ? 0 : travel * detailScroll / detailMaxScroll);
         if (detailMaxScroll <= 0) return;
-        drawRect(x, y, x + 4, y + detailScrollbarHeight, 0xFF17191D);
-        drawRect(x, detailScrollbarThumbY, x + 4, detailScrollbarThumbY + detailScrollbarThumbHeight,
-                draggingDetailScrollbar ? AMBER : 0xFF9A9DA3);
+        drawRect(x, y, x + 3, y + detailScrollbarHeight, FIELD);
+        drawRect(x, detailScrollbarThumbY, x + 3, detailScrollbarThumbY + detailScrollbarThumbHeight,
+                draggingDetailScrollbar ? AMBER : 0xFF967BAA);
     }
 
     private void setDetailScrollFromMouse(int mouseY) {
@@ -455,13 +685,13 @@ public final class GuiChantingCodex extends GuiScreen {
         GlStateManager.pushMatrix();
         GlStateManager.translate(0.0F, -detailScroll, 0.0F);
         int textY = y + 7;
-        fontRenderer.drawString("MAGIC SYSTEMS", x + 12, textY, AMBER);
+        SmoothCodexFont.drawString("MAGIC SYSTEMS", x + 12, textY, AMBER);
         textY = drawWrappedText("The Codex is an encyclopedia. All registered entries are readable; the skill tree controls casting capability.",
                 x + 12, textY + 16, w - 28, 0xFFF0F0F0) + 16;
-        fontRenderer.drawString("SPECIALIZATION", x + 12, textY, AMBER);
-        textY = drawWrappedText("Wand Casting and Chanting use one shared pool of skill points. Higher Chanting tiers require the matching specialization node. You earn a point for every configured group of current experience levels; spending levels can reduce those XP-earned points.",
+        SmoothCodexFont.drawString("SPECIALIZATION", x + 12, textY, AMBER);
+        textY = drawWrappedText("Wand Casting and Chanting share Magical Experience and one Skill Point pool. Successful, paid magic advances permanent progression; vanilla experience remains free to spend. Higher Skill Point thresholds lead toward mastery.",
                 x + 12, textY + 16, w - 28, 0xFFF0F0F0) + 16;
-        fontRenderer.drawString("MAGICAL STRAIN", x + 12, textY, AMBER);
+        SmoothCodexFont.drawString("MAGICAL STRAIN", x + 12, textY, AMBER);
         textY = drawWrappedText("Strain accumulates after successful Chants and recovers over time. Larger workloads and stronger parameters generate more strain. Wand casting does not generate strain.",
                 x + 12, textY + 16, w - 28, 0xFFF0F0F0) + 16;
         GlStateManager.popMatrix();
@@ -480,7 +710,7 @@ public final class GuiChantingCodex extends GuiScreen {
     private String getDiscipline(ChantingCodex.Feature feature) {
         if (feature.category != ChantingCodex.Category.POWERS) return feature.category.title + " technique";
         String id = feature.id.substring(feature.id.indexOf('.') + 1);
-        if (isOneOf(id, "ignite", "freeze", "thunder", "illuminate", "spill", "vaporize", "extinguish", "color")) {
+        if (isOneOf(id, "ignite", "freeze", "thunder", "light", "illuminate", "spill", "vaporize", "extinguish", "color")) {
             return "Elemental manipulation";
         }
         if (isOneOf(id, "heal", "restore", "repair", "resurrect", "saturate")) return "Healing and restoration";
@@ -523,7 +753,7 @@ public final class GuiChantingCodex extends GuiScreen {
         float time = (System.currentTimeMillis() % 6000L) / 6000.0F * (float) (Math.PI * 2.0D);
         float pulse = 1.0F + 0.08F * (float) Math.sin(time * 2.0F);
 
-        drawRect(centerX - 24, centerY - 24, centerX + 24, centerY + 24, 0xFF191B20);
+        drawRect(centerX - 24, centerY - 24, centerX + 24, centerY + 24, FIELD);
         drawRect(centerX - 24, centerY - 24, centerX + 24, centerY - 23, color);
         drawRect(centerX - 24, centerY + 23, centerX + 24, centerY + 24, color);
         drawRect(centerX - 24, centerY - 24, centerX - 23, centerY + 24, color);
@@ -603,7 +833,7 @@ public final class GuiChantingCodex extends GuiScreen {
             drawBurstGlyph(time, main, bright);
         } else if (isOneOf(id, "repair", "heal", "restore", "fortify", "undo_magic")) {
             drawCrossGlyph(bright);
-        } else if (isOneOf(id, "locate", "sense", "show_potions")) {
+        } else if (isOneOf(id, "locate", "sense", "sleep")) {
             drawRadarGlyph(time, main, bright);
         } else if (isOneOf(id, "shield", "reflect", "barricade")) {
             drawShieldGlyph(time, main, bright);
@@ -773,7 +1003,7 @@ public final class GuiChantingCodex extends GuiScreen {
         if (isOneOf(id, "break", "rust", "remove", "undo_gravity")) return 0xFFC69B67;
         if (isOneOf(id, "repair", "heal", "restore", "fortify", "growth", "grow", "harvest", "saturate")) return 0xFF75DD83;
         if (isOneOf(id, "reflect", "shield", "barricade", "disarm")) return 0xFFF1A400;
-        if (isOneOf(id, "locate", "sense", "show_potions", "illuminate")) return 0xFFFFE46E;
+        if (isOneOf(id, "locate", "sense", "sleep", "light", "illuminate")) return 0xFFFFE46E;
         if (isOneOf(id, "spill", "pull", "teleport", "move", "change_dimension")) return 0xFF66D8E8;
         if (isOneOf(id, "color", "disguise", "enchant", "replica", "create", "transform", "summon")) return 0xFFBE8BFF;
         if (isOneOf(id, "mute", "undo_magic")) return 0xFFB7A4DC;
@@ -792,6 +1022,42 @@ public final class GuiChantingCodex extends GuiScreen {
     private float[] rgb(int color) {
         return new float[]{((color >> 16) & 255) / 255.0F,
                 ((color >> 8) & 255) / 255.0F, (color & 255) / 255.0F};
+    }
+
+    private static final class CodexButton extends net.minecraft.client.gui.GuiButton {
+        private CodexButton(int buttonId, int x, int y, int width, int height, String label) {
+            super(buttonId, x, y, width, height, label);
+        }
+
+        @Override
+        public void drawButton(Minecraft minecraft, int mouseX, int mouseY, float partialTicks) {
+            if (!visible) return;
+            boolean hovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
+            int top = enabled ? (hovered ? 0xFF382544 : 0xFF281A35) : 0xFF211B27;
+            int bottom = enabled ? (hovered ? 0xFF25172F : 0xFF1E1428) : 0xFF19151D;
+            Gui.drawRect(x, y, x + width, y + height, bottom);
+            Gui.drawRect(x + 1, y + 1, x + width - 1,
+                    y + Math.max(2, height / 2), top);
+            int edge = !enabled ? 0xFF493F50 : hovered ? AMBER : 0xFF563968;
+            Gui.drawRect(x, y, x + width, y + 1, edge);
+            Gui.drawRect(x, y + height - 1, x + width, y + height, hovered ? AMBER : 0xFF382746);
+            Gui.drawRect(x, y, x + 1, y + height, edge);
+            Gui.drawRect(x + width - 1, y, x + width, y + height, edge);
+            if (width >= 92) drawButtonIcon(id, x + 13, y + height / 2, enabled ? AMBER : MUTED);
+            int textWidth = SmoothCodexFont.getStringWidth(displayString);
+            int textLeft = width >= 92 ? x + 23 : x + 4;
+            int available = Math.max(1, x + width - 5 - textLeft);
+            int textX = textLeft + Math.max(0, (available - textWidth) / 2);
+            if (textWidth > available) textX = x + Math.max(2, (width - textWidth) / 2);
+            SmoothCodexFont.drawStringWithShadow(displayString, textX,
+                    y + (height - SmoothCodexFont.FONT_HEIGHT) / 2, enabled ? 0xFFF0E8F4 : 0xFF9B929F);
+        }
+
+        private static void drawButtonIcon(int id, int cx, int cy, int color) {
+            int icon = id == 505 ? ICON_PALETTE : id == 503 ? ICON_SKILL_TREE : id == 501
+                    ? ICON_STAR : id == 502 ? ICON_MICROPHONE : ICON_LIST;
+            drawCodexIcon(icon, cx, cy, 15.0F, color);
+        }
     }
 
     private boolean isOneOf(String value, String... options) {
@@ -827,7 +1093,7 @@ public final class GuiChantingCodex extends GuiScreen {
             }
             List<ChantingCodex.Feature> features = ChantingCodex.getFeatures(category);
             int rowY = listY;
-            int visibleRows = Math.max(1, (listHeight - 8) / 41);
+            int visibleRows = Math.max(1, (listHeight - 8) / ROW_STEP);
             if (detailMaxScroll > 0 && mouseX >= detailScrollbarX - 3
                     && mouseX <= detailScrollbarX + 7 && mouseY >= detailScrollbarY
                     && mouseY <= detailScrollbarY + detailScrollbarHeight) {
@@ -851,12 +1117,13 @@ public final class GuiChantingCodex extends GuiScreen {
                 return;
             }
             for (int i = scroll; i < features.size() && i < scroll + visibleRows; i++) {
-                if (mouseX >= listX + 8 && mouseX <= listX + listWidth - 8 && mouseY >= rowY && mouseY <= rowY + 36) {
+                if (mouseX >= listX + 8 && mouseX <= listX + listWidth - 8
+                        && mouseY >= rowY && mouseY <= rowY + ROW_HEIGHT) {
                     selected = features.get(i);
                     detailScroll = 0;
                     return;
                 }
-                rowY += 41;
+                rowY += ROW_STEP;
             }
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
@@ -893,7 +1160,7 @@ public final class GuiChantingCodex extends GuiScreen {
                     && mouseY >= detailPanelY && mouseY <= detailPanelBottom - 38) {
                 detailScroll = Math.max(0, Math.min(detailMaxScroll, detailScroll + (wheel < 0 ? 16 : -16)));
             } else {
-                int visibleRows = Math.max(1, (listHeight - 8) / 41);
+                int visibleRows = Math.max(1, (listHeight - 8) / ROW_STEP);
                 int max = Math.max(0, ChantingCodex.getFeatures(category).size() - visibleRows);
                 scroll = Math.max(0, Math.min(max, scroll + (wheel < 0 ? 1 : -1)));
             }

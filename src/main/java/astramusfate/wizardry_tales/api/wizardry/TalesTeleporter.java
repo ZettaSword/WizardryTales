@@ -61,13 +61,14 @@ public class TalesTeleporter extends Teleporter {
 
     /** Marks only a validated Chanting Portal crossing for the client portal transition path. */
     public static void teleportPlayerThroughChantPortal(EntityPlayerMP player, int targetDim,
-                                                         double x, double y, double z, float yaw,
+                                                         double x, double y, double z, float yaw, float pitch,
                                                          int portalEntityId) {
         if (ForgeHooks.onTravelToDimension(player, targetDim)) {
             long transitionId = PORTAL_TRANSITION_IDS.incrementAndGet();
             int sourceDimension = player.dimension;
+            player.rotationPitch = player.prevRotationPitch = pitch;
             PacketMagic.net.sendTo(new PacketDimensionTransition(sourceDimension, targetDim,
-                    portalEntityId, transitionId, x, y, z, yaw, player.rotationPitch), player);
+                    portalEntityId, transitionId, x, y, z, yaw, pitch), player);
             teleportPlayerToDimension(player, targetDim, x, y, z, yaw, transitionId);
         }
     }

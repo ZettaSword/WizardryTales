@@ -22,8 +22,8 @@ import java.util.zip.ZipFile;
 
 /** Uses the voice libraries bundled in the mod and installs only local model data. */
 public final class VoiceRuntimeBootstrap {
-    public static final String VOICE_PACK_NAME = "WizardryTales-3.1.2-voice-pack.zip";
-    private static final String MODEL_NAME = "WizardryTales-3.1.2-voice-model.zip";
+    public static final String VOICE_PACK_NAME = "WizardryTales-3.1.3-voice-pack.zip";
+    private static final String MODEL_NAME = "WizardryTales-3.1.3-voice-model.zip";
     private static final String MODEL_FOLDER_ARCHIVE = "vosk-model-small-en-us-0.15.zip";
     private static final String MODEL_CACHE_NAME = "wizardry_tales_vosk-model-small-en-us-0.15.zip";
     private static final String MODEL_RESOURCE =
@@ -105,8 +105,10 @@ public final class VoiceRuntimeBootstrap {
 
         File[] standalone = new File[] {
                 configFile(MODEL_NAME),
+                findVersionedVoiceAsset(configDirectory, "-voice-model.zip"),
                 configFile(MODEL_FOLDER_ARCHIVE),
                 modFile(MODEL_NAME),
+                findVersionedVoiceAsset(modDirectory, "-voice-model.zip"),
                 modFile(MODEL_FOLDER_ARCHIVE)
         };
         for (File candidate : standalone) {
@@ -188,6 +190,17 @@ public final class VoiceRuntimeBootstrap {
         try (ZipFile zip = new ZipFile(pack)) {
             ZipEntry entry = zip.getEntry(MODEL_NAME);
             if (entry == null || entry.isDirectory()) {
+                java.util.Enumeration<? extends ZipEntry> entries = zip.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry candidate = entries.nextElement();
+                    if (!candidate.isDirectory() && candidate.getName().startsWith("WizardryTales-")
+                            && candidate.getName().endsWith("-voice-model.zip")) {
+                        entry = candidate;
+                        break;
+                    }
+                }
+            }
+            if (entry == null || entry.isDirectory()) {
                 entry = zip.getEntry(MODEL_FOLDER_ARCHIVE);
             }
             if (entry == null || entry.isDirectory()) {
@@ -261,6 +274,10 @@ public final class VoiceRuntimeBootstrap {
         if (besideMod != null && besideMod.isFile()) return besideMod;
         File inConfig = configFile(VOICE_PACK_NAME);
         if (inConfig != null && inConfig.isFile()) return inConfig;
+        File versionedBesideMod = findVersionedVoiceAsset(modDirectory, "-voice-pack.zip");
+        if (versionedBesideMod != null) return versionedBesideMod;
+        File versionedInConfig = findVersionedVoiceAsset(configDirectory, "-voice-pack.zip");
+        if (versionedInConfig != null) return versionedInConfig;
         File gameDirectory = configDirectory == null ? null : configDirectory.getParentFile();
         if (gameDirectory == null) return null;
         File modsDirectory = new File(gameDirectory, "mods");
@@ -268,13 +285,28 @@ public final class VoiceRuntimeBootstrap {
         for (File directory : searchDirectories) {
             File candidate = new File(directory, VOICE_PACK_NAME);
             if (candidate.isFile()) return candidate;
+            candidate = findVersionedVoiceAsset(directory, "-voice-pack.zip");
+            if (candidate != null) return candidate;
             File[] children = directory.listFiles();
             if (children == null) continue;
             for (File child : children) {
                 if (!child.isDirectory()) continue;
                 candidate = new File(child, VOICE_PACK_NAME);
                 if (candidate.isFile()) return candidate;
+                candidate = findVersionedVoiceAsset(child, "-voice-pack.zip");
+                if (candidate != null) return candidate;
             }
+        }
+        return null;
+    }
+
+    private static File findVersionedVoiceAsset(File directory, String suffix) {
+        if (directory == null || !directory.isDirectory()) return null;
+        File[] files = directory.listFiles();
+        if (files == null) return null;
+        for (File file : files) {
+            String name = file.getName();
+            if (file.isFile() && name.startsWith("WizardryTales-") && name.endsWith(suffix)) return file;
         }
         return null;
     }

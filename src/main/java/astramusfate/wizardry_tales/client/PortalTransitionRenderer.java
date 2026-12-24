@@ -32,6 +32,9 @@ public final class PortalTransitionRenderer {
         boolean reduced = astramusfate.wizardry_tales.data.Tales.chanting.chantVisualReducedFlashing;
         float alpha = (reduced ? 0.34F : 0.44F) + transition * (reduced ? 0.18F : 0.30F);
         if (alpha <= 0.005F) return;
+        float tintRed = portal.isPending() ? 0.58F : 1.0F;
+        float tintGreen = portal.isPending() ? 0.78F : 1.0F;
+        float tintBlue = 1.0F;
 
         // Render outside the aperture edge. The old full-surface fan tinted the
         // destination view and exposed its triangular UV seams as red wedges.
@@ -84,9 +87,9 @@ public final class PortalTransitionRenderer {
                 double ny = Math.sin(angle);
                 double u = (double) i / SEGMENTS * 8.0D;
                 buffer.pos(nx * outerRadiusX, ny * outerRadiusY, -0.018D).tex(u, 0.0D)
-                        .color(1.0F, 1.0F, 1.0F, alpha).endVertex();
+                        .color(tintRed, tintGreen, tintBlue, alpha).endVertex();
                 buffer.pos(nx * radiusX, ny * radiusY, -0.018D).tex(u, 1.0D)
-                        .color(1.0F, 1.0F, 1.0F, alpha).endVertex();
+                        .color(tintRed, tintGreen, tintBlue, alpha).endVertex();
             }
             Tessellator.getInstance().draw();
             drawing = false;

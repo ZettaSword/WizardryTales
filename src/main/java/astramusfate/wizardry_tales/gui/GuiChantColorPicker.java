@@ -2,6 +2,7 @@ package astramusfate.wizardry_tales.gui;
 
 import astramusfate.wizardry_tales.client.ChantClientColor;
 import astramusfate.wizardry_tales.client.VoiceChantSettings;
+import astramusfate.wizardry_tales.chanting.ChantTheme;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
@@ -19,10 +20,7 @@ import java.util.Locale;
 
 /** Local HSV color picker for Chanting's default visual tint. */
 public final class GuiChantColorPicker extends GuiScreen {
-    private static final int DEFAULT_COLOR = 0xF1A400;
-    private static final int BACKGROUND = 0xFF17191D;
-    private static final int PANEL = 0xFF24272C;
-    private static final int MUTED = 0xFF96999F;
+    private static final int DEFAULT_COLOR = ChantTheme.GOLD;
 
     private final GuiScreen parent;
     private int panelX, panelY, panelWidth, panelHeight;
@@ -59,45 +57,39 @@ public final class GuiChantColorPicker extends GuiScreen {
         hexY = hueY + 23;
         createSquareTexture();
 
-        hexField = new GuiTextField(0, fontRenderer, panelX + 16, hexY + 9,
+        hexField = new ChantingUiStyle.TextField(0, fontRenderer, panelX + 16, hexY + 9,
                 panelWidth - 32, 18);
         hexField.setMaxStringLength(7);
         hexField.setText(String.format(Locale.ROOT, "#%06X", color));
         hexField.setFocused(true);
-        hexField.setTextColor(0xFFE5E7E9);
-        hexField.setDisabledTextColour(0xFF96999F);
 
         buttonList.clear();
         int gap = 5;
         int buttonWidth = (panelWidth - 32 - gap * 2) / 3;
         int buttonY = panelY + panelHeight - 25;
-        buttonList.add(new GuiButton(1, panelX + 12, buttonY, buttonWidth, 20, "Reset"));
-        buttonList.add(new GuiButton(2, panelX + 16 + buttonWidth + gap, buttonY,
-                buttonWidth, 20, "Cancel"));
-        buttonList.add(new GuiButton(3, panelX + 20 + buttonWidth * 2 + gap * 2, buttonY,
-                buttonWidth, 20, "Save"));
+        buttonList.add(new ChantingUiStyle.Button(1, panelX + 12, buttonY, buttonWidth, 22, "Reset"));
+        buttonList.add(new ChantingUiStyle.Button(2, panelX + 16 + buttonWidth + gap, buttonY,
+                buttonWidth, 22, "Cancel"));
+        buttonList.add(new ChantingUiStyle.Button(3, panelX + 20 + buttonWidth * 2 + gap * 2, buttonY,
+                buttonWidth, 22, "Save"));
     }
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawDefaultBackground();
-        drawRect(panelX, panelY, panelX + panelWidth, panelY + panelHeight, BACKGROUND);
-        drawRect(panelX + 1, panelY + 1, panelX + panelWidth - 1, panelY + 3, 0xFFF1A400);
-        drawString(fontRenderer, "CHANT COLOR", panelX + 14, panelY + 13, 0xFFF1A400);
-        drawString(fontRenderer, "Default color for Chanting visuals", panelX + 14,
-                panelY + 25, MUTED);
+        ChantingUiStyle.drawBackdrop(width, height);
+        ChantingUiStyle.drawPanel(panelX, panelY, panelWidth, panelHeight, ChantingUiStyle.BACKGROUND);
+        ChantingUiStyle.heading("CHANT COLOR", "Default color for Chanting visuals", panelX + 14, panelY + 7);
 
-        drawRect(previewX - 2, svY - 2, previewX + 60, svY + svHeight + 2, 0xFF555960);
+        ChantingUiStyle.drawPanel(previewX - 2, svY - 2, 62, svHeight + 4, 0xFF100A17);
         drawRect(previewX, svY, previewX + 58, svY + svHeight, 0xFF000000 | color);
-        drawCenteredString(fontRenderer, "PREVIEW", previewX + 29, svY + svHeight + 7, MUTED);
+        ChantingUiStyle.centered("PREVIEW", previewX + 29, svY + svHeight + 7, ChantingUiStyle.MUTED);
 
         drawSaturationBrightnessSquare();
         drawHueSlider();
-        drawString(fontRenderer, "HEX", panelX + 16, hexY, 0xFFE5E7E9);
-        drawRect(panelX + 15, hexY + 8, panelX + panelWidth - 15, hexY + 28, 0xFF41444A);
+        SmoothCodexFont.drawString("HEX", panelX + 16, hexY, ChantingUiStyle.TEXT);
         hexField.drawTextBox();
-        drawCenteredString(fontRenderer, String.format(Locale.ROOT, "#%06X", color),
-                panelX + panelWidth / 2, hexY + 31, 0xFFE5E7E9);
+        ChantingUiStyle.centered(String.format(Locale.ROOT, "#%06X", color),
+                panelX + panelWidth / 2, hexY + 31, ChantingUiStyle.TEXT);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
@@ -108,10 +100,10 @@ public final class GuiChantColorPicker extends GuiScreen {
         drawModalRectWithCustomSizedTexture(svX, svY, 0, 0, svWidth, svHeight, svWidth, svHeight);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 
-        drawRect(svX - 1, svY - 1, svX + svWidth + 1, svY, 0xFF565A61);
-        drawRect(svX - 1, svY + svHeight, svX + svWidth + 1, svY + svHeight + 1, 0xFF565A61);
-        drawRect(svX - 1, svY, svX, svY + svHeight, 0xFF565A61);
-        drawRect(svX + svWidth, svY, svX + svWidth + 1, svY + svHeight, 0xFF565A61);
+        drawRect(svX - 1, svY - 1, svX + svWidth + 1, svY, ChantingUiStyle.PANEL_EDGE);
+        drawRect(svX - 1, svY + svHeight, svX + svWidth + 1, svY + svHeight + 1, ChantingUiStyle.PANEL_EDGE);
+        drawRect(svX - 1, svY, svX, svY + svHeight, ChantingUiStyle.PANEL_EDGE);
+        drawRect(svX + svWidth, svY, svX + svWidth + 1, svY + svHeight, ChantingUiStyle.PANEL_EDGE);
 
         int markerX = svX + Math.round(saturation * svWidth);
         int markerY = svY + Math.round((1.0F - brightness) * svHeight);
@@ -139,8 +131,8 @@ public final class GuiChantColorPicker extends GuiScreen {
         Tessellator.getInstance().draw();
         GlStateManager.shadeModel(GL11.GL_FLAT);
         GlStateManager.enableTexture2D();
-        drawRect(svX - 1, hueY - 1, svX + svWidth + 1, hueY, 0xFF565A61);
-        drawRect(svX - 1, hueY + 7, svX + svWidth + 1, hueY + 8, 0xFF565A61);
+        drawRect(svX - 1, hueY - 1, svX + svWidth + 1, hueY, ChantingUiStyle.PANEL_EDGE);
+        drawRect(svX - 1, hueY + 7, svX + svWidth + 1, hueY + 8, ChantingUiStyle.PANEL_EDGE);
 
         int markerX = svX + Math.round(hue * svWidth);
         drawRect(markerX - 3, hueY - 3, markerX + 4, hueY + 11, 0xFF111317);

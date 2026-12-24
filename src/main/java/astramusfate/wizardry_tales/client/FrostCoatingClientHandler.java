@@ -167,7 +167,6 @@ public final class FrostCoatingClientHandler {
         World world = mc.world;
         if (world == null || mc.getRenderViewEntity() == null) return;
         Map<Long, LinkedHashMap<Long, PacketFrostCoating.Entry>> byChunk = CHUNKS.get(world.provider.getDimension());
-        if (byChunk == null || byChunk.isEmpty()) return;
 
         double partialTicks = event.getPartialTicks();
         double camX = mc.getRenderViewEntity().lastTickPosX
@@ -186,7 +185,7 @@ public final class FrostCoatingClientHandler {
         int maxChunkX = (int) Math.floor((camX + maxDistance) / 16.0D);
         int minChunkZ = (int) Math.floor((camZ - maxDistance) / 16.0D);
         int maxChunkZ = (int) Math.floor((camZ + maxDistance) / 16.0D);
-        for (int cx = minChunkX; cx <= maxChunkX && visible.size() < renderBudget; cx++) {
+        for (int cx = minChunkX; byChunk != null && cx <= maxChunkX && visible.size() < renderBudget; cx++) {
             for (int cz = minChunkZ; cz <= maxChunkZ && visible.size() < renderBudget; cz++) {
                 long key = chunkKey(cx, cz);
                 LinkedHashMap<Long, PacketFrostCoating.Entry> entries = byChunk.get(key);

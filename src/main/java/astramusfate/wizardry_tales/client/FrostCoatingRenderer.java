@@ -72,7 +72,8 @@ public final class FrostCoatingRenderer {
                               double cameraX, double cameraY, double cameraZ, double partialTicks) {
         Minecraft mc = Minecraft.getMinecraft();
         TextureAtlasSprite sprite = frostSprite;
-        if (world == null || records == null || records.isEmpty() || sprite == null) return;
+        if (world == null || sprite == null) return;
+        if (records == null) records = java.util.Collections.emptyList();
 
         BufferBuilder buffer = BUFFER;
         // Recover defensively if a previous frame or renderer error left our
@@ -323,7 +324,10 @@ public final class FrostCoatingRenderer {
         if (byPosition.isEmpty()) GEOMETRY.remove(dimension);
     }
 
-    public static void clearDimension(int dimension) { GEOMETRY.remove(dimension); }
+    public static void clearDimension(int dimension) {
+        GEOMETRY.remove(dimension);
+        astramusfate.wizardry_tales.renderers.layers.LayerFrozenCoating.clearDimension(dimension);
+    }
 
     private static void clearAll() { GEOMETRY.clear(); }
 

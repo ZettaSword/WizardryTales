@@ -27,7 +27,7 @@ public final class ChantVisualDefinition {
         put(styles, Style.REFLECT, "reflect");
         put(styles, Style.VIOLET, "mute", "undo_magic", "blindness", "slowness", "mining_fatigue", "nausea", "bad_luck", "magic_exhaust", "charm");
         put(styles, Style.EARTH, "break", "attack", "remove", "vaporize", "disarm", "stasis");
-        put(styles, Style.MATERIALIZE, "place", "create", "summon", "replica", "enchant", "inscribe", "toggle", "open_stash", "stash");
+        put(styles, Style.MATERIALIZE, "place", "create", "summon", "replica", "enchant", "blend", "inscribe", "toggle", "open_stash", "stash");
         put(styles, Style.DISSOLVE, "remove", "vaporize");
         put(styles, Style.NATURE, "speed", "jump_boost", "haste", "luck");
         put(styles, Style.FIRE, "strength", "fire_resistance");
@@ -39,12 +39,12 @@ public final class ChantVisualDefinition {
         put(styles, Style.SHIELD, "glowing");
         String[] powers = {
                 "ignite", "explode", "thunder", "freeze", "break", "repair", "rust", "knockback", "mute",
-                "shrink", "growth", "vaporize", "spill", "color", "disguise", "enchant", "harvest", "grow",
-                "illuminate", "reflect", "extinguish", "shield", "barricade", "fortify", "restore", "resurrect",
+                "shrink", "growth", "vaporize", "spill", "color", "disguise", "blend", "enchant", "harvest", "grow",
+                "light", "illuminate", "reflect", "extinguish", "shield", "barricade", "fortify", "restore", "resurrect",
                 "disarm", "transform", "locate", "stash", "sense", "telepathy", "telekinesis", "stasis", "attack",
                 "heal", "saturate", "accelerate", "place", "remove", "toggle", "pull", "undo_gravity", "undo_magic",
                 "move", "teleport", "change_dimension", "make_weather", "set_time", "apply", "create", "replica",
-                "summon", "show_potions", "focus_tp", "array", "sigil", "barricade", "shield", "restore_wave", "ignite_fade"
+                "summon", "sleep", "focus_tp", "array", "sigil", "barricade", "shield", "restore_wave", "ignite_fade"
         };
         for (String power : powers) if (!styles.containsKey(power)) styles.put(power, Style.GOLD);
         STYLES = styles;

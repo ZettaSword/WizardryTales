@@ -33,9 +33,20 @@ Relevant Chanting configuration labels include:
 | --- | --- | --- |
 | Magical skill tree enabled (skillTreeEnabled) | true | Enables the shared Wand Casting/Chanting skill tree. |
 | Maximum skill point pool (skillPointPool) | 30 | Caps ordinary earned points; allowed range is 20–200. |
-| Experience levels per skill point (skillPointExperienceLevelsPerPoint) | 5 | One point per this many current XP levels. |
+| Magical Experience base threshold (magicalExperienceBaseThreshold) | 500 | Base cost of the first Skill Point. |
+| Magical Experience growth per point (magicalExperienceGrowthPerPoint) | 0.08 | Later thresholds use `base × (1 + growth × points)^2`. |
+| Wand Magical Experience multiplier (wandMagicalExperienceMultiplier) | 1.0 | Scales progression from successful wand casts. |
+| Chanting Magical Experience multiplier (chantingMagicalExperienceMultiplier) | 1.0 | Scales progression from successful Chants. |
+| Magical Experience strain multiplier (magicalExperienceStrainMultiplier) | 2.0 | Adds actual Chant strain to its experience reward. |
+| Magical Experience maximum per action (magicalExperienceMaximumPerAction) | 200 | Caps one successful action's reward. |
+| Automated Magical Experience multiplier (automatedMagicalExperienceMultiplier) | 0.2 | Scales rewards from automated or sustained magic. |
+| Automated Magical Experience per minute cap (automatedMagicalExperiencePerMinuteCap) | 150 | Limits aggregate automated progression per player. |
+| Experience levels per skill point (legacySkillPointExperienceLevelsPerPoint) | 5 | Migration-only setting for older saves without an XP-earned point snapshot. |
+| Unlinked portal lifetime (portalPendingLifetimeSeconds) | 300 | Seconds before an unfinished two-point portal is cancelled; clamped to 30–1800. |
+| Maximum pending magical operations (pendingMagicMaximumOperations) | 128 | Global cap on saved pending operations; clamped to 1–256. |
+| Portal endpoint chunk limit (portalEndpointChunkLimit) | 16 | Cap on linked portal endpoint chunks retained by the existing portal system. Pending endpoints do not request tickets. |
+| Frozen entity damage multiplier (frozenEntityDamageMultiplier) | 1.5 | Multiplies damage received while a Chanting Freeze effect is active; clamped to 1–5. |
 | Skill tree reset enabled (skillTreeResetEnabled) | true | Allows a player to refund purchased ranks. |
-| Skill tree reset XP levels (skillTreeResetExperienceLevels) | 5 | XP-level cost of a reset. |
 | Skill tree bypass enabled (skillTreeBypass) | true | Enables the separate creative-only bypass setting. |
 | Skill tree bypass for creative (skillTreeBypassCreative) | false | If also enabled, Creative players bypass skill-tree requirements. |
 | Skill node cost overrides (skillNodeCostOverrides) | empty | Optional node rank-cost overrides. |

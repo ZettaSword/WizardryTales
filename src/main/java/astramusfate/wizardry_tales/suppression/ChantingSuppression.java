@@ -20,7 +20,7 @@ import java.util.Set;
 public final class ChantingSuppression {
     private static final Set<String> HOSTILE_POWERS = new HashSet<>(Arrays.asList(
             "explode", "ignite", "thunder", "freeze", "break", "rust", "knockback", "shrink",
-            "mute", "disarm", "attack", "pull", "transform", "apply", "vaporize", "summon", "telekinesis"));
+            "mute", "disarm", "attack", "pull", "transform", "apply", "vaporize", "summon", "telekinesis", "sleep"));
 
     private ChantingSuppression() { }
 

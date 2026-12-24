@@ -8,16 +8,10 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraft.entity.player.EntityPlayerMP;
 
 /** Applies Wand Casting specialization to normal wand casts on the server and client. */
 public final class ChantSkillTreeEvents {
-    @SubscribeEvent
-    public void updateExperiencePoints(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && !event.player.world.isRemote) {
-            ChantSkillTree.updateExperienceProgress(event.player);
-        }
-    }
-
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void modifyWandCast(SpellCastEvent.Pre event) {
         if (event.getSource() != SpellCastEvent.Source.WAND || !(event.getCaster() instanceof EntityPlayer)) return;
@@ -31,5 +25,20 @@ public final class ChantSkillTreeEvents {
                 modifiers.get(SpellModifiers.POTENCY) * ChantSkillTree.getWandPotencyMultiplier(player), false);
         modifiers.set(WizardryItems.cooldown_upgrade,
                 modifiers.get(WizardryItems.cooldown_upgrade) * ChantSkillTree.getWandCooldownMultiplier(player), false);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void recordSuccessfulWandCast(SpellCastEvent.Post event) {
+        if (event.getSource() != SpellCastEvent.Source.WAND
+                || !(event.getCaster() instanceof EntityPlayerMP)
+                || event.getSpell() == null || ((EntityPlayer) event.getCaster()).isCreative()) return;
+        double mana = Math.max(0.0D, event.getSpell().getCost()
+                * event.getModifiers().get(SpellModifiers.COST));
+        if (!Double.isFinite(mana) || mana <= 0.0D) return;
+        int complexity = Math.max(0, Math.min(4, (int) Math.floor(Math.log(mana + 1.0D) / Math.log(3.0D))));
+        String spellId = event.getSpell().getRegistryName() == null
+                ? event.getSpell().getClass().getName() : event.getSpell().getRegistryName().toString();
+        ChantSkillTree.recordMagicalAction((EntityPlayerMP) event.getCaster(), mana, 0.0D,
+                complexity, false, "wand:" + spellId);
     }
 }

@@ -69,10 +69,11 @@ public final class PortalFrameTraversal {
                 || mc.player == null || mc.player.world != mc.world
                 || System.nanoTime() - crossedAt > AUTHORIZED_LIMIT) return null;
         EntityPlayerSP player = mc.player;
+        PortalTransform.Vector mapped = crossing.mapEntityCenter(player.posX, player.posY, player.posZ,
+                player.height, side).add(crossing.exitNormal.scale(side * (player.width * 0.5D + 0.25D)));
+        float[] look = crossing.mapLook(player.rotationYaw, player.rotationPitch);
         return new ExpectedPosition(
-                crossing.mapX(player.posX, player.posZ), crossing.mapY(player.posY),
-                crossing.mapZ(player.posX, player.posZ),
-                MathHelper.wrapDegrees(player.rotationYaw + crossing.turn), player.rotationPitch);
+                mapped.x, mapped.y - player.height * 0.5D, mapped.z, look[0], look[1]);
     }
 
     static final class ExpectedPosition {
@@ -87,16 +88,19 @@ public final class PortalFrameTraversal {
 
     private static boolean canRender(Minecraft mc, PortalRemoteView view, float partial) {
         Vec3d eye = mc.player.getPositionEyes(partial);
-        BlockPos position = new BlockPos(crossing.mapX(eye.x, eye.z), crossing.mapY(eye.y),
-                crossing.mapZ(eye.x, eye.z));
+        PortalTransform.Vector mappedEye = crossing.mapPoint(eye.x, eye.y, eye.z);
+        BlockPos position = new BlockPos(mappedEye.x, mappedEye.y, mappedEye.z);
         if (!view.hasReceived(position.getX() >> 4, position.getZ() >> 4)
                 || !PortalClientWorldManager.hasChunk(view.world, position)
                 || !view.world.getWorldBorder().contains(position)
                 || view.world.getBlockState(position).isOpaqueCube()) return false;
         EntityPlayerSP p = mc.player;
-        double x = crossing.mapX(p.posX, p.posZ), y = crossing.mapY(p.posY), z = crossing.mapZ(p.posX, p.posZ);
+        PortalTransform.Vector mappedCenter = crossing.mapEntityCenter(p.posX, p.posY, p.posZ, p.height, side)
+                .add(crossing.exitNormal.scale(side * (p.width * 0.5D + 0.25D)));
+        PortalTransform.Vector mappedFeet = new PortalTransform.Vector(mappedCenter.x,
+                mappedCenter.y - p.height * 0.5D, mappedCenter.z);
         return view.world.getCollisionBoxes(null, p.getEntityBoundingBox()
-                .offset(x - p.posX, y - p.posY, z - p.posZ)).isEmpty();
+                .offset(mappedFeet.x - p.posX, mappedFeet.y - p.posY, mappedFeet.z - p.posZ)).isEmpty();
     }
 
     private static void sample(Minecraft mc, PortalRemoteView view, float partial) {
@@ -136,12 +140,12 @@ public final class PortalFrameTraversal {
 
         PortalTransform transform = portal.travelTransform();
         if (side != 0) {
-            if (side * transform.side(eye.x, eye.z) > 0.0D) finish("reversed");
+            if (side * transform.side(eye.x, eye.y, eye.z) > 0.0D) finish("reversed");
             else if (now - crossedAt > LIMIT) finish("confirmation timeout");
             return;
         }
         if (blocked) {
-            if (Math.abs(transform.side(eye.x, eye.z)) > 1.0D) blocked = false;
+            if (Math.abs(transform.side(eye.x, eye.y, eye.z)) > 1.0D) blocked = false;
             return;
         }
         int entry = transform.playerCrossing(from.x, from.y, from.z, eye.x, eye.y, eye.z,

@@ -13,6 +13,7 @@ import java.util.HashMap;
 
 /** Shared Chanting theme helpers and synchronized Second Voice effect colors. */
 public final class ChantTheme {
+    /** Default gold used by Chanting visuals and reset-to-default color. */
     public static final int GOLD = 0xF1A400;
     public static final float GOLD_RED = 241.0F / 255.0F;
     public static final float GOLD_GREEN = 164.0F / 255.0F;

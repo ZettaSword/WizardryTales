@@ -129,6 +129,12 @@ public class SpellParams implements Lexicon {
     public boolean conditionTriggered = false;
     /** Beam applications are sustained work, not new independent spellcasts. */
     public boolean sustainedPulse = false;
+    /** Set only after the current chant token produces a valid magical effect. */
+    public boolean actionSucceeded = false;
+    /** False for preparatory operations that only become progression-worthy after later stages complete. */
+    public boolean progressionEligible = true;
+    /** A single cast can contribute at most one stage to a pending portal operation. */
+    public boolean pendingPortalStageUsed = false;
     /** True when a shape has already selected this exact entity (area/array pulse). */
     public boolean entityAreaTarget = false;
     /** A Surround shape resolves its ring of surface blocks once around its selected entity. */

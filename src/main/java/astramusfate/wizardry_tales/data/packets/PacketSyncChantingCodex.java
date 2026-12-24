@@ -13,6 +13,9 @@ public final class PacketSyncChantingCodex implements IMessage {
     private boolean chantingEnabled = true;
     private int skillPoints;
     private int skillPointsSpent;
+    private long magicalExperience;
+    private long magicalExperienceProgress;
+    private long magicalExperienceRequired;
     private String skillRanks = "";
     private boolean skillBypass;
     private String skillConfig = "";
@@ -27,6 +30,8 @@ public final class PacketSyncChantingCodex implements IMessage {
 
     public PacketSyncChantingCodex(String disabledFeatures, boolean bypass, boolean chantingEnabled,
                                    int skillPoints, int skillPointsSpent,
+                                   long magicalExperience, long magicalExperienceProgress,
+                                   long magicalExperienceRequired,
                                    String skillRanks, boolean skillBypass, String skillConfig,
                                    boolean secondVoiceEnabled, boolean secondVoiceGranted,
                                    boolean secondVoiceInfiniteMana, boolean secondVoiceIgnoreStrain,
@@ -37,6 +42,9 @@ public final class PacketSyncChantingCodex implements IMessage {
         this.chantingEnabled = chantingEnabled;
         this.skillPoints = skillPoints;
         this.skillPointsSpent = skillPointsSpent;
+        this.magicalExperience = magicalExperience;
+        this.magicalExperienceProgress = magicalExperienceProgress;
+        this.magicalExperienceRequired = magicalExperienceRequired;
         this.skillRanks = skillRanks;
         this.skillBypass = skillBypass;
         this.skillConfig = skillConfig;
@@ -53,6 +61,9 @@ public final class PacketSyncChantingCodex implements IMessage {
     public boolean isChantingEnabled() { return chantingEnabled; }
     public int getSkillPoints() { return skillPoints; }
     public int getSkillPointsSpent() { return skillPointsSpent; }
+    public long getMagicalExperience() { return magicalExperience; }
+    public long getMagicalExperienceProgress() { return magicalExperienceProgress; }
+    public long getMagicalExperienceRequired() { return magicalExperienceRequired; }
     public String getSkillRanks() { return skillRanks; }
     public boolean isSkillBypass() { return skillBypass; }
     public String getSkillConfig() { return skillConfig; }
@@ -70,6 +81,9 @@ public final class PacketSyncChantingCodex implements IMessage {
         buffer.writeBoolean(chantingEnabled);
         buffer.writeInt(skillPoints);
         buffer.writeInt(skillPointsSpent);
+        buffer.writeLong(magicalExperience);
+        buffer.writeLong(magicalExperienceProgress);
+        buffer.writeLong(magicalExperienceRequired);
         ByteBufUtils.writeUTF8String(buffer, skillRanks);
         buffer.writeBoolean(skillBypass);
         ByteBufUtils.writeUTF8String(buffer, skillConfig);
@@ -88,6 +102,9 @@ public final class PacketSyncChantingCodex implements IMessage {
         chantingEnabled = buffer.readBoolean();
         skillPoints = buffer.readInt();
         skillPointsSpent = buffer.readInt();
+        magicalExperience = buffer.readLong();
+        magicalExperienceProgress = buffer.readLong();
+        magicalExperienceRequired = buffer.readLong();
         skillRanks = ByteBufUtils.readUTF8String(buffer);
         skillBypass = buffer.readBoolean();
         skillConfig = ByteBufUtils.readUTF8String(buffer);

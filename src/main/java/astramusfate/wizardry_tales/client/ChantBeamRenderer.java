@@ -200,7 +200,7 @@ public final class ChantBeamRenderer {
         if ("rust".equals(power)) return new float[]{0.82F, 0.39F, 0.16F};
         if ("extinguish".equals(power)) return new float[]{0.42F, 0.93F, 1.0F};
         if ("undo_magic".equals(power) || "vaporize".equals(power)) return new float[]{0.77F, 0.66F, 1.0F};
-        if ("illuminate".equals(power) || "thunder".equals(power)) return new float[]{1.0F, 0.96F, 0.68F};
+        if ("light".equals(power) || "illuminate".equals(power) || "thunder".equals(power)) return new float[]{1.0F, 0.96F, 0.68F};
         return ChantClientColor.components();
     }
 

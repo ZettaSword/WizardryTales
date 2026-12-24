@@ -1,5 +1,6 @@
 package astramusfate.wizardry_tales.items;
 
+import astramusfate.wizardry_tales.chanting.ChantTheme;
 import net.minecraft.item.Item;
 import net.minecraftforge.common.util.EnumHelper;
 
@@ -7,7 +8,7 @@ import net.minecraftforge.common.util.EnumHelper;
 public final class ItemChanterToolMaterial {
     public static final Item.ToolMaterial MATERIAL = EnumHelper.addToolMaterial(
             "CHANTER", 3, 1600, 8.0F, 3.0F, 24);
-    public static final int COLOR = 0xF1A400;
+    public static final int COLOR = ChantTheme.GOLD;
 
     private ItemChanterToolMaterial() { }
 }

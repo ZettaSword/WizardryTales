@@ -2,6 +2,7 @@ package astramusfate.wizardry_tales.entity.construct;
 
 import astramusfate.wizardry_tales.api.wizardry.TalesTeleporter;
 import astramusfate.wizardry_tales.chanting.ChantPortalManager;
+import astramusfate.wizardry_tales.chanting.PendingMagicOperations;
 import astramusfate.wizardry_tales.chanting.PortalEndpointTickets;
 import astramusfate.wizardry_tales.chanting.PortalTransform;
 import astramusfate.wizardry_tales.data.packets.PacketPortalViewChunks;
@@ -9,6 +10,7 @@ import net.minecraft.util.math.Vec3d;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -49,6 +51,21 @@ public class EntityChantPortal extends Entity {
             EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
     private static final DataParameter<Float> PLANE_YAW =
             EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> NORMAL_X = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> NORMAL_Y = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> NORMAL_Z = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> UP_X = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> UP_Y = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> UP_Z = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> DEST_NORMAL_X = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> DEST_NORMAL_Y = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> DEST_NORMAL_Z = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> DEST_UP_X = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> DEST_UP_Y = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Float> DEST_UP_Z = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.FLOAT);
+    private static final DataParameter<Boolean> PENDING = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<String> PENDING_OPERATION_ID = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.STRING);
+    private static final DataParameter<String> PENDING_OWNER = EntityDataManager.createKey(EntityChantPortal.class, DataSerializers.STRING);
     private final Map<Integer, EyeSample> previousEyes = new HashMap<>();
     private static final int CLOSING_TICKS = 10;
 
@@ -59,6 +76,7 @@ public class EntityChantPortal extends Entity {
     private float destinationYaw;
     private long expiresAt;
     private long closingStartedAt = -1L;
+    private long pendingExpiresAtMillis;
     private int clientClosingStartedAt = -1;
 
     public EntityChantPortal(World world) {
@@ -88,6 +106,7 @@ public class EntityChantPortal extends Entity {
         dataManager.set(LIFETIME_TICKS, Math.max(20, lifetimeTicks));
         setPortalScale(scale);
         dataManager.set(LINK_ID, linkId == null ? "" : linkId);
+        setDestinationBasis(PortalTransform.normalForYaw(yaw), new PortalTransform.Vector(0.0D, 1.0D, 0.0D));
     }
  
     public void setLinkedExit(double x, double y, double z) {
@@ -103,11 +122,50 @@ public class EntityChantPortal extends Entity {
 
     public PortalTransform travelTransform() {
         BlockPos anchor = getDestinationPosition();
-        float yaw = dataManager.get(PLANE_YAW);
-        return new PortalTransform(posX, posY, posZ, Float.isFinite(yaw) ? yaw : rotationYaw,
+        PortalTransform.Vector normal = getPortalNormal();
+        PortalTransform.Vector up = getPortalUp();
+        return new PortalTransform(posX, getPortalCenterY(), posZ, normal, up,
                 anchor.getX() + 0.5D + dataManager.get(EXIT_OFFSET_X),
-                anchor.getY() + (double) dataManager.get(EXIT_OFFSET_Y),
-                anchor.getZ() + 0.5D + dataManager.get(EXIT_OFFSET_Z), getDestinationYaw());
+                anchor.getY() + (double) dataManager.get(EXIT_OFFSET_Y) + height * 0.5D,
+                anchor.getZ() + 0.5D + dataManager.get(EXIT_OFFSET_Z),
+                getDestinationNormal(), getDestinationUp());
+    }
+
+    public double getPortalCenterY() { return posY + height * 0.5D; }
+    public PortalTransform.Vector getPortalNormal() {
+        return new PortalTransform.Vector(dataManager.get(NORMAL_X), dataManager.get(NORMAL_Y), dataManager.get(NORMAL_Z)).normalize();
+    }
+    public PortalTransform.Vector getPortalUp() {
+        return PortalTransform.projectUp(new PortalTransform.Vector(dataManager.get(UP_X), dataManager.get(UP_Y), dataManager.get(UP_Z)), getPortalNormal());
+    }
+    public PortalTransform.Vector getPortalRight() { return getPortalUp().cross(getPortalNormal()).normalize(); }
+    public PortalTransform.Vector getDestinationNormal() {
+        return new PortalTransform.Vector(dataManager.get(DEST_NORMAL_X), dataManager.get(DEST_NORMAL_Y), dataManager.get(DEST_NORMAL_Z)).normalize();
+    }
+    public PortalTransform.Vector getDestinationUp() {
+        return PortalTransform.projectUp(new PortalTransform.Vector(dataManager.get(DEST_UP_X), dataManager.get(DEST_UP_Y), dataManager.get(DEST_UP_Z)), getDestinationNormal());
+    }
+    public PortalTransform.Vector getDestinationRight() { return getDestinationUp().cross(getDestinationNormal()).normalize(); }
+
+    public void setPortalBasis(PortalTransform.Vector normal, PortalTransform.Vector up) {
+        PortalTransform.Vector n = normal.normalize();
+        PortalTransform.Vector v = PortalTransform.projectUp(up, n);
+        dataManager.set(NORMAL_X, (float) n.x); dataManager.set(NORMAL_Y, (float) n.y); dataManager.set(NORMAL_Z, (float) n.z);
+        dataManager.set(UP_X, (float) v.x); dataManager.set(UP_Y, (float) v.y); dataManager.set(UP_Z, (float) v.z);
+        float yaw = (float) Math.toDegrees(Math.atan2(-n.x, n.z));
+        dataManager.set(PLANE_YAW, yaw);
+        rotationYaw = prevRotationYaw = yaw;
+    }
+
+    public void setDestinationBasis(PortalTransform.Vector normal, PortalTransform.Vector up) {
+        PortalTransform.Vector n = normal.normalize();
+        PortalTransform.Vector v = PortalTransform.projectUp(up, n);
+        dataManager.set(DEST_NORMAL_X, (float) n.x); dataManager.set(DEST_NORMAL_Y, (float) n.y); dataManager.set(DEST_NORMAL_Z, (float) n.z);
+        dataManager.set(DEST_UP_X, (float) v.x); dataManager.set(DEST_UP_Y, (float) v.y); dataManager.set(DEST_UP_Z, (float) v.z);
+    }
+
+    public boolean isLinked() {
+        return !isPending() && getLinkId() != null && !getLinkId().isEmpty();
     }
 
     @Override protected void entityInit() {
@@ -122,6 +180,13 @@ public class EntityChantPortal extends Entity {
         dataManager.register(EXIT_OFFSET_Y, 0.0F);
         dataManager.register(EXIT_OFFSET_Z, 0.0F);
         dataManager.register(PLANE_YAW, Float.NaN);
+        dataManager.register(NORMAL_X, 0.0F); dataManager.register(NORMAL_Y, 0.0F); dataManager.register(NORMAL_Z, 1.0F);
+        dataManager.register(UP_X, 0.0F); dataManager.register(UP_Y, 1.0F); dataManager.register(UP_Z, 0.0F);
+        dataManager.register(DEST_NORMAL_X, 0.0F); dataManager.register(DEST_NORMAL_Y, 0.0F); dataManager.register(DEST_NORMAL_Z, -1.0F);
+        dataManager.register(DEST_UP_X, 0.0F); dataManager.register(DEST_UP_Y, 1.0F); dataManager.register(DEST_UP_Z, 0.0F);
+        dataManager.register(PENDING, false);
+        dataManager.register(PENDING_OPERATION_ID, "");
+        dataManager.register(PENDING_OWNER, "");
     }
 
     public void setPortalScale(float scale) {
@@ -137,6 +202,29 @@ public class EntityChantPortal extends Entity {
     public BlockPos getDestinationPosition() { return dataManager.get(DESTINATION_POSITION); }
     public float getDestinationYaw() { return dataManager.get(DESTINATION_YAW); }
     public boolean isClosing() { return dataManager.get(CLOSING); }
+    public boolean isPending() { return dataManager.get(PENDING); }
+    public String getPendingOperationId() { return dataManager.get(PENDING_OPERATION_ID); }
+
+    public void setPendingOperation(UUID operationId, UUID owner, long expiresAtMillis) {
+        if (world.isRemote || operationId == null || owner == null) return;
+        dataManager.set(PENDING_OPERATION_ID, operationId.toString());
+        dataManager.set(PENDING_OWNER, owner.toString());
+        dataManager.set(PENDING, true);
+        pendingExpiresAtMillis = expiresAtMillis;
+    }
+
+    public void clearPendingOperation() {
+        if (world.isRemote) return;
+        dataManager.set(PENDING, false);
+        dataManager.set(PENDING_OWNER, "");
+        pendingExpiresAtMillis = 0L;
+    }
+
+    public void closePendingFromOperation() {
+        if (world.isRemote || isClosing()) return;
+        clearPendingOperation();
+        beginClosing(false);
+    }
 
     public float getOpenProgress(float partialTicks) {
         return Math.max(0.0F, Math.min(1.0F, (ticksExisted + partialTicks) / 15.0F));
@@ -156,6 +244,14 @@ public class EntityChantPortal extends Entity {
 
     public void closePortal() {
         if (world.isRemote || isClosing()) return;
+        if (isPending()) {
+            try {
+                UUID operation = UUID.fromString(getPendingOperationId());
+                if (PendingMagicOperations.cancel(world, operation, true)) return;
+            } catch (IllegalArgumentException ignored) { }
+            closePendingFromOperation();
+            return;
+        }
         beginClosing(false);
         ChantPortalManager.closeLinkedPortals(this);
     }
@@ -197,6 +293,11 @@ public class EntityChantPortal extends Entity {
             // Apply the stored close request as soon as that chunk/entity resumes ticking.
             beginClosing(false);
         }
+        if (!world.isRemote && isPending()
+                && ((pendingExpiresAtMillis > 0L && System.currentTimeMillis() >= pendingExpiresAtMillis)
+                || !PendingMagicOperations.isActive(world, getPendingOperationId()))) {
+            if (!isClosing()) closePendingFromOperation();
+        }
         if (isClosing()) {
             if (world.isRemote) {
                 if (clientClosingStartedAt < 0) clientClosingStartedAt = ticksExisted;
@@ -216,15 +317,24 @@ public class EntityChantPortal extends Entity {
         // The crossing test below still requires an actual plane crossing and
         // a position inside the aperture, so the wider query is only a sweep.
         previousEyes.values().removeIf(sample -> sample.tick < ticksExisted - 1);
-        AxisAlignedBB check = getEntityBoundingBox().grow(4.0D, 1.0D, 4.0D);
+        AxisAlignedBB check = portalBounds().grow(4.0D, 4.0D, 4.0D);
         for (Entity entity : world.getEntitiesInAABBexcluding(this, check, candidate ->
                 candidate != null && candidate.isEntityAlive() && !(candidate instanceof EntityChantPortal))) {
-            if (isCoolingDown(entity)) continue;
-            if (entity instanceof EntityPlayerMP && getDestinationDimension() != entity.dimension) {
+            if (!isLinked() || isCoolingDown(entity)) continue;
+            // A sleeping mob being carried belongs to its player. Let the player
+            // cross first; SleepManager then transfers and reattaches the mob on
+            // the destination side so its client spawn follows the player Respawn.
+            if (astramusfate.wizardry_tales.chanting.SleepManager.isCarriedEntity(entity)) continue;
+            if (entity instanceof EntityPlayerMP) {
                 int side = playerCrossing((EntityPlayerMP) entity);
                 if (side != 0) transfer(entity, side);
             } else if (crossedAperture(entity)) {
-                transfer(entity, getEntrySide(entity));
+                PortalTransform transform = travelTransform();
+                int side = transform.crossing(entity.prevPosX, entity.prevPosY + entity.height * 0.5D, entity.prevPosZ,
+                        entity.posX, entity.posY + entity.height * 0.5D, entity.posZ,
+                        Math.max(0.1D, width - entity.width), Math.max(0.1D, height - entity.height),
+                        getOpenProgress(1.0F));
+                if (side != 0) transfer(entity, side);
             }
         }
     }
@@ -265,6 +375,7 @@ public class EntityChantPortal extends Entity {
     /** Eligibility for a render-only hint. Travel always rechecks the server state and Forge veto. */
     public boolean isEligibleForPreview(EntityPlayerMP player) {
         return !world.isRemote && player.world == world && !isDead && !isClosing()
+                && isLinked()
                 && player.isEntityAlive() && !player.isRiding() && !player.isBeingRidden()
                 && !player.isPlayerSleeping() && !isCoolingDown(player)
                 && (expiresAt <= 0 || world.getTotalWorldTime() < expiresAt)
@@ -287,36 +398,11 @@ public class EntityChantPortal extends Entity {
     }
 
     private boolean crossedAperture(Entity entity) {
-        double yaw = Math.toRadians(rotationYaw);
-        double nx = -Math.sin(yaw);
-        double nz = Math.cos(yaw);
-        double previousSide = (entity.prevPosX - posX) * nx + (entity.prevPosZ - posZ) * nz;
-        double currentSide = (entity.posX - posX) * nx + (entity.posZ - posZ) * nz;
-        double entryTolerance = Math.max(0.35D, entity.width * 0.5D + 0.15D);
-        boolean crossedPlane = previousSide * currentSide <= 0.0D;
-        boolean touchingPlane = Math.abs(currentSide) <= entryTolerance;
-        if ((!crossedPlane && !touchingPlane)
-                || Math.abs(previousSide - currentSide) < 0.035D && !touchingPlane) return false;
-
-        double tangentX = nz;
-        double tangentZ = -nx;
-        double lateral = (entity.posX - posX) * tangentX + (entity.posZ - posZ) * tangentZ;
-        double apertureRadius = Math.max(0.0D, width * 0.5D - entity.width * 0.5D);
-        return Math.abs(lateral) <= apertureRadius
-                && entity.getEntityBoundingBox().maxY > posY + 0.05D
-                && entity.getEntityBoundingBox().minY < posY + height - 0.05D;
-    }
-
-    /** Returns the side of this portal the entity approached from. */
-    private int getEntrySide(Entity entity) {
-        double yaw = Math.toRadians(rotationYaw);
-        double nx = -Math.sin(yaw);
-        double nz = Math.cos(yaw);
-        double previousSide = (entity.prevPosX - posX) * nx + (entity.prevPosZ - posZ) * nz;
-        if (Math.abs(previousSide) > 1.0E-4D) return previousSide > 0.0D ? 1 : -1;
-
-        double currentSide = (entity.posX - posX) * nx + (entity.posZ - posZ) * nz;
-        return currentSide <= 0.0D ? 1 : -1;
+        PortalTransform transform = travelTransform();
+        return transform.crossing(entity.prevPosX, entity.prevPosY + entity.height * 0.5D, entity.prevPosZ,
+                entity.posX, entity.posY + entity.height * 0.5D, entity.posZ,
+                Math.max(0.1D, width - entity.width), Math.max(0.1D, height - entity.height),
+                getOpenProgress(1.0F)) != 0;
     }
 
     private boolean isCoolingDown(Entity entity) {
@@ -333,11 +419,14 @@ public class EntityChantPortal extends Entity {
         destinationY = transform.exitY;
         destinationZ = transform.exitZ;
         destinationYaw = getDestinationYaw();
-        // Linked portals face away from one another. Their 180 degree normal difference
-        // describes the aperture orientation, not a turn the traveller should make.
-        // Keep the traveller's facing and velocity continuous through the paired opening.
-        float yawDelta = transform.turn;
-        double deltaYaw = Math.toRadians(yawDelta);
+        if (!isLinked()) return;
+        PortalTransform.Vector mappedMotion = transform.mapVector(entity.motionX, entity.motionY, entity.motionZ);
+        PortalTransform.Vector mappedCenter = transform.mapEntityCenter(entity.posX, entity.posY, entity.posZ,
+                entity.height, entrySide).add(transform.exitNormal.scale(entrySide * (entity.width * 0.5D + 0.25D)));
+        double mappedX = mappedCenter.x;
+        double mappedY = mappedCenter.y - entity.height * 0.5D;
+        double mappedZ = mappedCenter.z;
+        float[] mappedLook = transform.mapLook(entity.rotationYaw, entity.rotationPitch);
         if (entity instanceof EntityPlayerMP && destinationDimension != entity.dimension) {
             EntityPlayerMP player = (EntityPlayerMP) entity;
             MinecraftServer server = player.getServer();
@@ -346,35 +435,25 @@ public class EntityChantPortal extends Entity {
                 PacketPortalViewChunks.rejectCrossing(player, this);
                 return;
             }
-            double motionX = transform.rotateX(player.motionX, player.motionZ);
-            double motionY = player.motionY;
-            double motionZ = transform.rotateZ(player.motionX, player.motionZ);
-            float yaw = MathHelper.wrapDegrees(player.rotationYaw + yawDelta);
-            double exitX = transform.mapX(player.posX, player.posZ);
-            double exitY = transform.mapY(player.posY);
-            double exitZ = transform.mapZ(player.posX, player.posZ);
-            if (!ChantPortalManager.canArrive(target, player, exitX, exitY, exitZ, destinationY)) {
-                // A wall, low ceiling or change to the floor can invalidate a
-                // lateral/jump offset. Try the original checked centre clearance.
-                double distance = entrySide * (player.width * 0.5D + 0.65D);
-                exitX = destinationX - Math.sin(Math.toRadians(destinationYaw)) * distance;
-                exitY = destinationY;
-                exitZ = destinationZ + Math.cos(Math.toRadians(destinationYaw)) * distance;
-                if (!ChantPortalManager.canArrive(target, player, exitX, exitY, exitZ, destinationY)) {
-                    PacketPortalViewChunks.rejectCrossing(player, this);
-                    return;
-                }
+            if (!ChantPortalManager.canArrive(target, player, mappedX, mappedY, mappedZ, destinationY)) {
+                PacketPortalViewChunks.rejectCrossing(player, this);
+                return;
             }
+            astramusfate.wizardry_tales.chanting.SleepManager.beginPortalTransfer(player);
             TalesTeleporter.teleportPlayerThroughChantPortal(player, destinationDimension,
-                    exitX, exitY, exitZ, yaw, getEntityId());
+                    mappedX, mappedY, mappedZ, mappedLook[0], mappedLook[1], getEntityId());
             if (player.dimension != destinationDimension) {
                 PacketPortalViewChunks.rejectCrossing(player, this);
                 return;
             }
+            // The dimension event may run while the seamless client still has
+            // the source world installed. Retry after the player transfer has
+            // fully completed so the carried mob's spawn reaches the new world.
+            astramusfate.wizardry_tales.chanting.SleepManager.followPlayerThroughPortal(player);
             previousEyes.remove(player.getEntityId());
-            player.motionX = motionX;
-            player.motionY = motionY;
-            player.motionZ = motionZ;
+            player.motionX = mappedMotion.x;
+            player.motionY = mappedMotion.y;
+            player.motionZ = mappedMotion.z;
             // Do not force a velocity packet from the server's often-zero walking
             // velocity. The matching client position confirmation carries motion.
             player.timeUntilPortal = 10;
@@ -383,22 +462,25 @@ public class EntityChantPortal extends Entity {
             return;
         }
 
-        double exitDistance = entrySide * (entity.width * 0.5D + 0.65D);
-        double exitX = destinationX - Math.sin(Math.toRadians(destinationYaw)) * exitDistance;
-        double exitZ = destinationZ + Math.cos(Math.toRadians(destinationYaw)) * exitDistance;
-        double motionX = entity.motionX * Math.cos(deltaYaw) - entity.motionZ * Math.sin(deltaYaw);
-        double motionZ = entity.motionX * Math.sin(deltaYaw) + entity.motionZ * Math.cos(deltaYaw);
+        double exitX = mappedX;
+        double exitY = mappedY;
+        double exitZ = mappedZ;
 
         if (destinationDimension == entity.dimension) {
-            float exitYaw = MathHelper.wrapDegrees(entity.rotationYaw + yawDelta);
-            entity.setLocationAndAngles(exitX, destinationY, exitZ, exitYaw, entity.rotationPitch);
+            if (entity instanceof EntityPlayerMP) {
+                astramusfate.wizardry_tales.chanting.SleepManager.beginPortalTransfer((EntityPlayerMP) entity);
+            }
+            entity.setLocationAndAngles(exitX, exitY, exitZ, mappedLook[0], mappedLook[1]);
             // Same-dimension teleports must correct the player's own client
             // immediately. Updating only the server entity lets normal player
             // movement packets pull them back to the entrance on the next tick.
             if (entity instanceof EntityPlayerMP) {
                 EntityPlayerMP player = (EntityPlayerMP) entity;
-                player.connection.setPlayerLocation(exitX, destinationY, exitZ,
-                        exitYaw, player.rotationPitch);
+                player.connection.setPlayerLocation(exitX, exitY, exitZ, mappedLook[0], mappedLook[1]);
+                // Same-dimension crossings do not fire PlayerChangedDimensionEvent.
+                // Move a sleeping mob carried by this player after the player reaches
+                // the exit, just as the cross-dimension path does after Respawn.
+                astramusfate.wizardry_tales.chanting.SleepManager.followPlayerThroughPortal(player);
             }
         } else {
             MinecraftServer server = entity.getServer();
@@ -412,13 +494,13 @@ public class EntityChantPortal extends Entity {
             // it is removed from the source dimension.
             Entity moved = entity.changeDimension(destinationDimension);
             if (moved == null) return;
-            moved.setLocationAndAngles(exitX, destinationY, exitZ,
-                    MathHelper.wrapDegrees(moved.rotationYaw + yawDelta), moved.rotationPitch);
+            moved.setLocationAndAngles(exitX, exitY, exitZ, mappedLook[0], mappedLook[1]);
             entity = moved;
         }
 
-        entity.motionX = motionX;
-        entity.motionZ = motionZ;
+        entity.motionX = mappedMotion.x;
+        entity.motionY = mappedMotion.y;
+        entity.motionZ = mappedMotion.z;
         entity.velocityChanged = true;
         entity.fallDistance = 0.0F;
         entity.getEntityData().setLong("wizardry_tales_portal_cooldown",
@@ -426,6 +508,19 @@ public class EntityChantPortal extends Entity {
         if (entity instanceof net.minecraft.entity.EntityLivingBase) {
             ((net.minecraft.entity.EntityLivingBase) entity).timeUntilPortal = 10;
         }
+    }
+
+    /** Axis-aligned broadphase around the oriented aperture, including its thickness. */
+    private AxisAlignedBB portalBounds() {
+        PortalTransform.Vector right = getPortalRight().scale(width * 0.5D);
+        PortalTransform.Vector up = getPortalUp().scale(height * 0.5D);
+        PortalTransform.Vector normal = getPortalNormal().scale(0.12D);
+        double xRadius = Math.abs(right.x) + Math.abs(up.x) + Math.abs(normal.x);
+        double yRadius = Math.abs(right.y) + Math.abs(up.y) + Math.abs(normal.y);
+        double zRadius = Math.abs(right.z) + Math.abs(up.z) + Math.abs(normal.z);
+        double centerY = getPortalCenterY();
+        return new AxisAlignedBB(posX - xRadius, centerY - yRadius, posZ - zRadius,
+                posX + xRadius, centerY + yRadius, posZ + zRadius);
     }
 
     @Override public AxisAlignedBB getCollisionBoundingBox() { return null; }
@@ -447,6 +542,18 @@ public class EntityChantPortal extends Entity {
         dataManager.set(LINK_ID, linkId);
         setPortalScale(scale);
         dataManager.set(CLOSING, tag.getBoolean("Closing"));
+        dataManager.set(PENDING, tag.getBoolean("PendingOperation"));
+        dataManager.set(PENDING_OPERATION_ID, tag.getString("PendingOperationId"));
+        dataManager.set(PENDING_OWNER, tag.getString("PendingOwner"));
+        pendingExpiresAtMillis = tag.getLong("PendingExpiresAtMillis");
+        if (tag.hasKey("PortalNormalX")) setPortalBasis(
+                new PortalTransform.Vector(tag.getDouble("PortalNormalX"), tag.getDouble("PortalNormalY"), tag.getDouble("PortalNormalZ")),
+                new PortalTransform.Vector(tag.getDouble("PortalUpX"), tag.getDouble("PortalUpY"), tag.getDouble("PortalUpZ")));
+        else setPortalBasis(PortalTransform.normalForYaw(rotationYaw), new PortalTransform.Vector(0.0D, 1.0D, 0.0D));
+        if (tag.hasKey("DestinationNormalX")) setDestinationBasis(
+                new PortalTransform.Vector(tag.getDouble("DestinationNormalX"), tag.getDouble("DestinationNormalY"), tag.getDouble("DestinationNormalZ")),
+                new PortalTransform.Vector(tag.getDouble("DestinationUpX"), tag.getDouble("DestinationUpY"), tag.getDouble("DestinationUpZ")));
+        else setDestinationBasis(PortalTransform.normalForYaw(destinationYaw), new PortalTransform.Vector(0.0D, 1.0D, 0.0D));
     }
     @Override protected void writeEntityToNBT(NBTTagCompound tag) {
         tag.setInteger("DestinationDimension", destinationDimension);
@@ -459,5 +566,17 @@ public class EntityChantPortal extends Entity {
         tag.setFloat("PortalScale", getPortalScale());
         tag.setString("LinkId", getLinkId());
         tag.setBoolean("Closing", isClosing());
+        tag.setBoolean("PendingOperation", isPending());
+        tag.setString("PendingOperationId", getPendingOperationId());
+        tag.setString("PendingOwner", dataManager.get(PENDING_OWNER));
+        tag.setLong("PendingExpiresAtMillis", pendingExpiresAtMillis);
+        PortalTransform.Vector normal = getPortalNormal(), up = getPortalUp();
+        PortalTransform.Vector destinationNormal = getDestinationNormal(), destinationUp = getDestinationUp();
+        tag.setDouble("PortalNormalX", normal.x); tag.setDouble("PortalNormalY", normal.y); tag.setDouble("PortalNormalZ", normal.z);
+        tag.setDouble("PortalUpX", up.x); tag.setDouble("PortalUpY", up.y); tag.setDouble("PortalUpZ", up.z);
+        tag.setDouble("DestinationNormalX", destinationNormal.x); tag.setDouble("DestinationNormalY", destinationNormal.y);
+        tag.setDouble("DestinationNormalZ", destinationNormal.z);
+        tag.setDouble("DestinationUpX", destinationUp.x); tag.setDouble("DestinationUpY", destinationUp.y);
+        tag.setDouble("DestinationUpZ", destinationUp.z);
     }
 }
